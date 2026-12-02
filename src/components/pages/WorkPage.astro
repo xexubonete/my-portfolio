@@ -52,6 +52,17 @@ const groups = groupByCompany(experienceByLang[lang])
             <span class="exp__dates">
               {group.start} – {group.end} · {group.location}
             </span>
+            {group.roles[0].logo && (
+              <img
+                class="exp__logo"
+                src={group.roles[0].logo}
+                alt=""
+                width="40"
+                height="40"
+                loading="lazy"
+                decoding="async"
+              />
+            )}
           </div>
           <div>
             {group.roles.map((role) => (
@@ -61,16 +72,20 @@ const groups = groupByCompany(experienceByLang[lang])
                 </div>
                 <h3 class="role__title">{role.position}</h3>
                 <p class="role__summary">{role.description}</p>
-                <ul class="role__tasks">
-                  {role.responsibilities.map((task) => (
-                    <li>{task}</li>
-                  ))}
-                </ul>
-                <div class="role__stack">
-                  {role.stack.map((item) => (
-                    <span class="tag">{item}</span>
-                  ))}
-                </div>
+                {role.responsibilities.length > 0 && (
+                  <ul class="role__tasks">
+                    {role.responsibilities.map((task) => (
+                      <li>{task}</li>
+                    ))}
+                  </ul>
+                )}
+                {role.stack.length > 0 && (
+                  <div class="role__stack">
+                    {role.stack.map((item) => (
+                      <span class="tag">{item}</span>
+                    ))}
+                  </div>
+                )}
               </article>
             ))}
           </div>

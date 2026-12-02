@@ -13,7 +13,8 @@ interface Props {
 const { lang, num } = Astro.props
 const { experience, a11y } = t(lang)
 const groups = groupByCompany(experienceByLang[lang])
-const endYear = (date: string) => date.slice(-4)
+const endYear = (date: string, start: string) =>
+  date === 'Present' || date === 'Actualidad' ? start.slice(-4) : date.slice(-4)
 ---
 
 <div
@@ -28,11 +29,11 @@ const endYear = (date: string) => date.slice(-4)
     </Fragment>
   </SectionHead>
   <div class="exp">
-    {groups.map((group, i) => {
+    {groups.map((group) => {
       const [latest] = group.roles
       return (
         <article class="exp__row">
-          <div class="exp__year">{endYear(group.end)}</div>
+          <div class="exp__year">{endYear(group.end, latest.start)}</div>
           <div class="exp__head">
             <a
               class="exp__company link-arrow"
@@ -57,10 +58,10 @@ const endYear = (date: string) => date.slice(-4)
             </div>
             <p class="exp__body">{latest.description}</p>
           </div>
-          {i === 0 && (
+          {latest.logo && (
             <img
               class="exp__logo"
-              src="/cafler-logo.png"
+              src={latest.logo}
               alt=""
               width="40"
               height="40"

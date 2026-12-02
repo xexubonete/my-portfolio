@@ -261,15 +261,19 @@ const profileText = T.profile.replace(
                     · {group.location}
                   </p>
                   <p class="cv-job-summary">{group.roles[0].description}</p>
-                  <ul>
-                    {group.roles[0].responsibilities.map((task) => (
-                      <li>{task}</li>
-                    ))}
-                  </ul>
-                  <p class="cv-stack-line">
-                    <span class="label">{stackLabel}</span>{' '}
-                    <Keywords items={group.roles[0].stack} />
-                  </p>
+                  {group.roles[0].responsibilities.length > 0 && (
+                    <ul>
+                      {group.roles[0].responsibilities.map((task) => (
+                        <li>{task}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {group.roles[0].stack.length > 0 && (
+                    <p class="cv-stack-line">
+                      <span class="label">{stackLabel}</span>{' '}
+                      <Keywords items={group.roles[0].stack} />
+                    </p>
+                  )}
                 </div>
               ) : (
                 <div class="cv-job">
