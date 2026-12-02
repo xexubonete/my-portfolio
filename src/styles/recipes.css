@@ -351,14 +351,12 @@
     display: none;
   }
 
-
   [data-reveal] .reveal,
   .reveal[data-reveal] {
     opacity: 1;
     transform: none;
   }
 }
-
 
 @keyframes tape-scroll {
   from {
