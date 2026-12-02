@@ -200,7 +200,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       basedValue: 'Elda, Alicante, España',
       experience: 'Experiencia',
       status: 'Estado',
-      available: 'Trabajando en Wayvant',
+      available: 'En Wayvant',
     },
     tape,
     experience: {
@@ -358,7 +358,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       basedValue: 'Elda, Alicante, Spain',
       experience: 'Experience',
       status: 'Status',
-      available: 'Working at Wayvant',
+      available: 'At Wayvant',
     },
     tape,
     experience: {
