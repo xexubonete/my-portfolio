@@ -39,7 +39,7 @@ export const SPANISH = [
     link: 'https://wayvant.io',
     logo: '/logos/wayvant.png',
     location: 'Madrid, España (remoto)',
-    position: 'Desarrollador Backend',
+    position: 'Backend Developer',
     start: '11/2026',
     end: 'Actualidad',
     description:

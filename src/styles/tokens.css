@@ -39,6 +39,8 @@
   --color-focus: #1d4ed8; /* blueprint blue, 5.8:1 on bg */
   --color-success: #1d7a3e;
   --color-success-soft: rgb(29 122 62 / 0.12);
+  --color-danger: #b42318;
+  --color-danger-soft: rgb(180 35 24 / 0.12);
   --color-selection: rgb(242 107 29 / 0.3);
 
   /* ── Type families ───────────────────────────────────────────────────── */
@@ -149,6 +151,8 @@
   --color-focus: #8db8ff; /* 9.4:1 on bg */
   --color-success: #5bd37d;
   --color-success-soft: rgb(91 211 125 / 0.14);
+  --color-danger: #ff7b7b;
+  --color-danger-soft: rgb(255 123 123 / 0.16);
   --color-selection: rgb(255 142 60 / 0.35);
 
   --shadow-s: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 1px rgb(0 0 0 / 0.3);
@@ -181,6 +185,8 @@
     --color-focus: #8db8ff;
     --color-success: #5bd37d;
     --color-success-soft: rgb(91 211 125 / 0.14);
+    --color-danger: #ff7b7b;
+    --color-danger-soft: rgb(255 123 123 / 0.16);
     --color-selection: rgb(255 142 60 / 0.35);
 
     --shadow-s: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 1px rgb(0 0 0 / 0.3);

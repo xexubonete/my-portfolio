@@ -77,16 +77,16 @@ const targets = [
     out: 'public/CV_Jesus_Bonete_ES.pdf',
     expect: 'Bonete',
     lang: 'es',
-    title: 'Jesús Bonete Sánchez — Currículum (Desarrollador Backend)',
-    subject: 'Currículum vitae — Desarrollador Backend',
+    title: 'Jesús Bonete Sánchez — Currículum (Desarrollador .NET Senior)',
+    subject: 'Currículum vitae — Desarrollador .NET Senior',
   },
   {
     url: `${BASE}/en/cv`,
     out: 'public/CV_Jesus_Bonete_EN.pdf',
     expect: 'Bonete',
     lang: 'en',
-    title: 'Jesús Bonete Sánchez — Resume (Backend Developer)',
-    subject: 'Resume — Backend Developer',
+    title: 'Jesús Bonete Sánchez — Resume (Senior .NET Developer)',
+    subject: 'Resume — Senior .NET Developer',
   },
 ]
 

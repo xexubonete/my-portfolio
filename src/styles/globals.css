@@ -55,6 +55,8 @@
   --color-focus: var(--color-focus);
   --color-success: var(--color-success);
   --color-success-soft: var(--color-success-soft);
+  --color-danger: var(--color-danger);
+  --color-danger-soft: var(--color-danger-soft);
   --color-white: #fff;
   --color-black: #000;
   --color-transparent: transparent;
