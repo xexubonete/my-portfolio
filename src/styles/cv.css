@@ -279,10 +279,10 @@
 
 .cv-main {
   grid-column: 1 / -1;
-  padding: 3.6mm 11mm 6mm calc(var(--strip) + 7mm);
+  padding: 3.6mm 11mm 3mm calc(var(--strip) + 7mm);
   display: flex;
   flex-direction: column;
-  gap: 2.6mm;
+  gap: 1.4mm;
 }
 
 /* Section titles: the word, then a hairline running to the edge of the zone. */
@@ -296,7 +296,7 @@
   display: flex;
   align-items: center;
   gap: 2.5mm;
-  margin-bottom: 1.5mm;
+  margin-bottom: 1mm;
 }
 
 .cv-section h2::after {
@@ -327,7 +327,7 @@
 }
 
 .cv-job + .cv-job {
-  margin-top: 2.3mm;
+  margin-top: 1mm;
 }
 
 /* The title, then its dates, as one line of text. A date pushed to the

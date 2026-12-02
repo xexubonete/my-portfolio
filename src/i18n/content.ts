@@ -172,7 +172,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
     meta: {
       title: 'Jesús Bonete - Portfolio',
       description:
-        'Jesús Bonete - Portfolio, Proyectos, CV, Sobre Mí, Contacto, Disponible, Experiencia, Estudios',
+        'Jesús Bonete - Portfolio, Proyectos, CV, Sobre Mí, Contacto, Experiencia, Estudios',
     },
     a11y: {
       skip: 'Saltar al contenido',
@@ -200,7 +200,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       basedValue: 'Elda, Alicante, España',
       experience: 'Experiencia',
       status: 'Estado',
-      available: 'Disponible',
+      available: 'Trabajando en Wayvant',
     },
     tape,
     experience: {
@@ -330,7 +330,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
     meta: {
       title: 'Jesús Bonete - Portfolio',
       description:
-        'Jesús Bonete - Portfolio, Projects, CV, About Me, Contact, Available, Experience, Study',
+        'Jesús Bonete - Portfolio, Projects, CV, About Me, Contact, Experience, Study',
     },
     a11y: {
       skip: 'Skip to content',
@@ -358,7 +358,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       basedValue: 'Elda, Alicante, Spain',
       experience: 'Experience',
       status: 'Status',
-      available: 'Available',
+      available: 'Working at Wayvant',
     },
     tape,
     experience: {

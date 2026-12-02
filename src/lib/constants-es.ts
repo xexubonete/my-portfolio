@@ -35,8 +35,22 @@ export const STUDIES = [
 
 export const SPANISH = [
   {
+    company: 'Wayvant',
+    link: 'https://wayvant.io',
+    logo: '/logos/wayvant.png',
+    location: 'Madrid, España (remoto)',
+    position: 'Desarrollador Backend',
+    start: '11/2026',
+    end: 'Actualidad',
+    description:
+      'Partner especialista de Google Cloud: proyectos de datos, infraestructura, colaboración y seguridad en Google Cloud.',
+    responsibilities: [],
+    stack: [],
+  },
+  {
     company: 'Cafler',
     link: 'https://cafler.com/',
+    logo: '/cafler-logo.png',
     location: 'Barcelona, España',
     position: 'Senior .NET Developer',
     start: '01/2026',
@@ -75,6 +89,7 @@ export const SPANISH = [
   {
     company: 'Savia by Berger-Levrault',
     link: 'https://www.savia.net/',
+    logo: '/logos/savia.png',
     location: 'Madrid, España',
     position: '.NET Developer',
     start: '05/2024',
@@ -107,6 +122,7 @@ export const SPANISH = [
   {
     company: 'NTT DATA',
     link: 'https://es.nttdata.com/',
+    logo: '/logos/nttdata.png',
     location: 'Alicante, España',
     position: '.NET Developer',
     start: '12/2023',
@@ -133,6 +149,7 @@ export const SPANISH = [
   {
     company: 'NTT DATA',
     link: 'https://es.nttdata.com/',
+    logo: '/logos/nttdata.png',
     location: 'Alicante, España',
     position: 'Junior .NET Developer',
     start: '06/2022',
@@ -155,6 +172,7 @@ export const SPANISH = [
   {
     company: 'NTT DATA',
     link: 'https://es.nttdata.com/',
+    logo: '/logos/nttdata.png',
     location: 'Alicante, España',
     position: 'Prácticas — Backend',
     start: '02/2022',

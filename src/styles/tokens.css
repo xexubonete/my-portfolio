@@ -37,7 +37,7 @@
   --color-accent-soft: rgb(242 107 29 / 0.14); /* tints, hover washes */
 
   --color-focus: #1d4ed8; /* blueprint blue, 5.8:1 on bg */
-  --color-success: #1d7a3e; /* "Available" beacon, 4.65:1 on bg */
+  --color-success: #1d7a3e;
   --color-success-soft: rgb(29 122 62 / 0.12);
   --color-selection: rgb(242 107 29 / 0.3);
 
