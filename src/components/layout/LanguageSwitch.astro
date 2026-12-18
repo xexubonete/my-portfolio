@@ -15,7 +15,7 @@ const order = [...LANGS].reverse()
 
 {/* Plain links to the same page in the other language: no script, and
     crawlers follow them. The active language is marked, not linked. */}
-<span class="lang-switch" aria-label={label}>
+<span class="lang-switch" role="group" aria-label={label}>
   {order.map((item) =>
     item === lang ? (
       <span aria-current="true" lang={item}>
