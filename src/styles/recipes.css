@@ -1002,6 +1002,8 @@ html.theme-transition *::after {
 }
 
 .company__tail .arrow {
+  display: inline-block;
+  vertical-align: middle;
   margin-left: 0.35em;
 }
 

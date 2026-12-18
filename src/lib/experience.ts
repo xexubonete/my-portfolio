@@ -32,7 +32,7 @@ export function formatYears(
 export function displayLocation(location: string): string {
   return location
     .replace(/, (?:España|Spain)(?= \(|$)/, '')
-    .replace(/ \((?:remoto|remote)\)$/, '')
+    .replace(/ \((?:(?:en )?remoto|remote)\)$/i, '')
 }
 /**
  * Separates a company name from a short "by ..." clarification for web headings.

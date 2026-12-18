@@ -70,9 +70,12 @@ describe('displayLocation', () => {
     assert.equal(displayLocation('Madrid, Spain'), 'Madrid')
   })
 
-  it('removes the remote qualifier in English and Spanish', () => {
+  it('removes remote qualifiers regardless of capitalization', () => {
+    assert.equal(displayLocation('Madrid, España (En remoto)'), 'Madrid')
+    assert.equal(displayLocation('Madrid, España (EN REMOTO)'), 'Madrid')
+    assert.equal(displayLocation('Madrid, Spain (Remote)'), 'Madrid')
+    assert.equal(displayLocation('Madrid, Spain (rEmOtE)'), 'Madrid')
     assert.equal(displayLocation('Madrid, España (remoto)'), 'Madrid')
-    assert.equal(displayLocation('Madrid, Spain (remote)'), 'Madrid')
   })
 })
 
