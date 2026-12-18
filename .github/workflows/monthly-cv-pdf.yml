@@ -1,0 +1,51 @@
+name: Monthly CV PDFs
+
+on:
+  schedule:
+    - cron: '0 7 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v2
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build site
+        run: pnpm build
+
+      - name: Regenerate CV PDFs
+        run: pnpm cv:pdf
+
+      - name: Open a PR if the PDFs changed
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          base: main
+          branch: automation/monthly-cv-pdf
+          delete-branch: true
+          add-paths: |
+            public/CV_Jesus_Bonete_ES.pdf
+            public/CV_Jesus_Bonete_EN.pdf
+          commit-message: 'chore(cv): refresh monthly resume PDFs'
+          title: 'chore(cv): refresh monthly resume PDFs'
+          body: |
+            Regenerated the Spanish and English CV PDFs from the current site data.
+            This pull request is created only when the generated PDFs change.
