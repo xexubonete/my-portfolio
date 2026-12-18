@@ -177,8 +177,8 @@
 }
 
 .cv-sheet--continuation .cv-main {
-  padding-bottom: 8mm;
-  gap: 5.5mm;
+  padding-bottom: 5mm;
+  gap: 4mm;
 }
 
 .cv-sheet--continuation .cv-main {
@@ -300,10 +300,10 @@
 
 .cv-main {
   grid-column: 1 / -1;
-  padding: 6mm 11mm 10mm calc(var(--strip) + 7mm);
+  padding: 6mm 11mm 6mm calc(var(--strip) + 7mm);
   display: flex;
   flex-direction: column;
-  gap: 4.5mm;
+  gap: 3.5mm;
 }
 
 /* Section titles: the word, then a hairline running to the edge of the zone. */
@@ -336,21 +336,23 @@
 
 .cv-tech-group {
   break-inside: avoid;
-  padding: 1.8mm 2mm;
+  padding: 1.2mm 2mm;
   border: 0.25mm solid var(--rule);
   background: rgb(239 233 220 / 45%);
 }
 
 .cv-tech-group .label {
+  display: inline;
   font-family: var(--font-mono);
   font-weight: 600;
   font-size: 8pt;
   color: var(--orange);
-  margin-bottom: 0.8mm;
+  margin-right: 1.5mm;
 }
 
 .cv-tech-group p {
-  line-height: 1.4;
+  display: inline;
+  line-height: 1.3;
 }
 
 .cv-keyword {
@@ -374,7 +376,7 @@
 }
 
 .cv-sheet--continuation .cv-company-block {
-  padding-block: 6mm;
+  padding-block: 4mm;
 }
 
 .cv-sheet--continuation .cv-company-block + .cv-company-block {
@@ -413,22 +415,22 @@
 
 .cv-role-item {
   break-inside: avoid;
-  padding: 2.5mm 0;
+  margin-left: 1mm;
+  padding: 2.5mm 0 2.5mm 3.5mm;
+  border-left: 0.45mm solid var(--orange);
 }
 
 .cv-role-item + .cv-role-item {
-  border-top: 0.25mm dashed var(--rule);
   margin-top: 1.5mm;
-  padding-top: 2.5mm;
 }
 
 .cv-sheet--continuation .cv-role-item {
-  padding-block: 5.5mm;
+  padding-block: 3.5mm;
+  padding-left: 3.5mm;
 }
 
 .cv-sheet--continuation .cv-role-item + .cv-role-item {
   margin-top: 2mm;
-  padding-top: 3.5mm;
 }
 
 .cv-job-head {
