@@ -1,7 +1,12 @@
 // Run with: pnpm test
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { formatYears, groupByCompany, yearsOfExperience } from './experience.ts'
+import {
+  displayLocation,
+  formatYears,
+  groupByCompany,
+  yearsOfExperience,
+} from './experience.ts'
 
 describe('yearsOfExperience', () => {
   it('counts full years since February 2022', () => {
@@ -55,6 +60,18 @@ describe('formatYears', () => {
       formatYears({ plus: 'Experience', exact: 'Experience' }),
       'Experience',
     )
+  })
+})
+
+describe('displayLocation', () => {
+  it('removes the country in English and Spanish', () => {
+    assert.equal(displayLocation('Barcelona, España'), 'Barcelona')
+    assert.equal(displayLocation('Madrid, Spain'), 'Madrid')
+  })
+
+  it('preserves the remote qualifier', () => {
+    assert.equal(displayLocation('Madrid, España (remoto)'), 'Madrid (remoto)')
+    assert.equal(displayLocation('Madrid, Spain (remote)'), 'Madrid (remote)')
   })
 })
 

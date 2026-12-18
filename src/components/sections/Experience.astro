@@ -3,7 +3,7 @@ import ExpYears from '@/components/ui/ExpYears.astro'
 import Glyph from '@/components/ui/Glyph.astro'
 import SectionHead from '@/components/ui/SectionHead.astro'
 import { experienceByLang, pagePath, t, type Lang } from '@/i18n'
-import { groupByCompany } from '@/lib/experience'
+import { displayLocation, groupByCompany } from '@/lib/experience'
 
 interface Props {
   lang: Lang
@@ -54,7 +54,7 @@ const endYear = (date: string, start: string) =>
               )}
             </div>
             <div class="exp__dates">
-              {group.start} – {group.end} · {group.location}
+              {group.start} – {group.end} · {displayLocation(group.location)}
             </div>
             <p class="exp__body">{latest.description}</p>
           </div>

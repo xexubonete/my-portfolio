@@ -28,6 +28,11 @@ export function formatYears(
   return (exact ? template.exact : template.plus).replace('{n}', String(years))
 }
 
+/** Removes the country from web experience locations while preserving remote status. */
+export function displayLocation(location: string): string {
+  return location.replace(/, (?:España|Spain)(?= \(|$)/, '')
+}
+
 export type CompanyGroup<Role> = {
   company: string
   location: string
