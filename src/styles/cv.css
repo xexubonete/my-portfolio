@@ -343,10 +343,11 @@
 
 .cv-tech-group .label {
   display: inline;
-  font-family: var(--font-mono);
-  font-weight: 600;
-  font-size: 8pt;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 9pt;
   color: var(--orange);
+  word-spacing: 0.2em;
   margin-right: 1.5mm;
 }
 
