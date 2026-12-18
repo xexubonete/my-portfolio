@@ -28,6 +28,29 @@ export function formatYears(
   return (exact ? template.exact : template.plus).replace('{n}', String(years))
 }
 
+/** Shows only the city for web experience locations. */
+export function displayLocation(location: string): string {
+  return location
+    .replace(/, (?:España|Spain)(?= \(|$)/, '')
+    .replace(/ \((?:(?:en )?remoto|remote)\)$/i, '')
+}
+/**
+ * Separates a company name from a short "by ..." clarification for web headings.
+ * The underlying company value remains unchanged for the CV and other consumers.
+ */
+export function splitCompanyName(company: string): {
+  name: string
+  clarification?: string
+} {
+  const separator = company.indexOf(' by ')
+  if (separator < 0) return { name: company }
+
+  return {
+    name: company.slice(0, separator),
+    clarification: company.slice(separator + 4),
+  }
+}
+
 export type CompanyGroup<Role> = {
   company: string
   location: string

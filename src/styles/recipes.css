@@ -315,8 +315,8 @@
   transform: none;
 }
 
-/* Horizontal tape of the stack: pure CSS, duplicated content, never pauses,
-   and stops entirely under reduced motion. */
+/* Horizontal tape of the stack: loops continuously, slows without jumping on
+   hover, and stops entirely under reduced motion. */
 .tape {
   display: flex;
   overflow: hidden;
@@ -940,6 +940,11 @@ html.theme-transition *::after {
 .btn__arrow {
   width: 1em;
   height: 1em;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.btn:hover .btn__arrow {
+  transform: translate(0.15em, -0.15em);
 }
 
 /* Experience rows: year in the margin, company, position, dates, one line. */
@@ -975,12 +980,38 @@ html.theme-transition *::after {
 }
 
 .exp__company {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  max-width: 100%;
   font-family: var(--font-display);
   font-weight: 700;
   font-stretch: 85%;
   font-size: var(--text-lg);
   letter-spacing: var(--tracking-heading);
   line-height: 1.1;
+}
+
+.company__name {
+  min-width: 0;
+}
+
+.company__tail {
+  white-space: nowrap;
+}
+
+.company__tail .arrow {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 0.35em;
+}
+
+.company__clarification {
+  color: var(--color-text-muted);
+  font-size: 0.72em;
+  font-weight: 500;
+  letter-spacing: normal;
 }
 
 .exp__company .arrow {
@@ -1013,11 +1044,12 @@ html.theme-transition *::after {
 }
 
 .exp__logo {
-  width: 2rem;
-  height: 2rem;
+  flex: 0 0 auto;
+  width: 1.5rem;
+  height: 1.5rem;
   border-radius: var(--radius-s);
   border: 1px solid var(--color-border);
-  margin-top: 0.15rem;
+  object-fit: contain;
 }
 
 /* Stack: label rows with a tag cloud beneath, as dense as a parts list. */
@@ -1473,6 +1505,20 @@ html.theme-transition *::after {
 
 .work-group__company {
   align-self: start;
+  min-width: 0;
+}
+
+.work-group__identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.work-group__identity .exp__logo {
+  width: 1.8rem;
+  height: 1.8rem;
 }
 
 @media (min-width: 48rem) {
@@ -1483,7 +1529,7 @@ html.theme-transition *::after {
 }
 
 .work-group__company .exp__company {
-  margin-top: var(--space-2);
+  min-width: 0;
   font-size: var(--text-3xl);
 }
 

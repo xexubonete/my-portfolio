@@ -25,3 +25,15 @@ const { tape } = t(lang)
     ))}
   </div>
 </div>
+
+<script>
+  const tape = document.querySelector('.tape')
+  const animation = tape?.querySelector('.tape__track')?.getAnimations()[0]
+
+  if (tape && animation) {
+    tape.addEventListener('pointerenter', () =>
+      animation.updatePlaybackRate(0.25),
+    )
+    tape.addEventListener('pointerleave', () => animation.updatePlaybackRate(1))
+  }
+</script>

@@ -3,7 +3,11 @@ import ExpYears from '@/components/ui/ExpYears.astro'
 import Glyph from '@/components/ui/Glyph.astro'
 import SectionHead from '@/components/ui/SectionHead.astro'
 import { experienceByLang, pagePath, t, type Lang } from '@/i18n'
-import { groupByCompany } from '@/lib/experience'
+import {
+  displayLocation,
+  groupByCompany,
+  splitCompanyName,
+} from '@/lib/experience'
 
 interface Props {
   lang: Lang
@@ -31,6 +35,11 @@ const endYear = (date: string, start: string) =>
   <div class="exp">
     {groups.map((group) => {
       const [latest] = group.roles
+      const { name, clarification } = splitCompanyName(group.company)
+      const arrowLabel = clarification ?? name
+      const lastSpace = arrowLabel.lastIndexOf(' ')
+      const beforeArrow = arrowLabel.slice(0, lastSpace + 1)
+      const lastWord = arrowLabel.slice(lastSpace + 1)
       return (
         <article class="exp__row">
           <div class="exp__year">{endYear(group.end, latest.start)}</div>
@@ -41,7 +50,40 @@ const endYear = (date: string, start: string) =>
               target="_blank"
               rel="noopener noreferrer"
             >
-              {group.company} <Glyph name="arrow" class="arrow" />
+              {latest.logo && (
+                <img
+                  class="exp__logo"
+                  src={latest.logo}
+                  alt=""
+                  width="40"
+                  height="40"
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
+              <span class="company__name">
+                {clarification ? (
+                  <>
+                    {name}
+                    <span class="company__clarification">
+                      {' '}
+                      by {beforeArrow}
+                      <span class="company__tail">
+                        {lastWord}
+                        <Glyph name="arrow" class="arrow" />
+                      </span>
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    {beforeArrow}
+                    <span class="company__tail">
+                      {lastWord}
+                      <Glyph name="arrow" class="arrow" />
+                    </span>
+                  </>
+                )}
+              </span>
               <span class="sr-only">{a11y.external}</span>
             </a>
             <div class="exp__position">
@@ -54,21 +96,10 @@ const endYear = (date: string, start: string) =>
               )}
             </div>
             <div class="exp__dates">
-              {group.start} – {group.end} · {group.location}
+              {group.start} – {group.end} · {displayLocation(group.location)}
             </div>
             <p class="exp__body">{latest.description}</p>
           </div>
-          {latest.logo && (
-            <img
-              class="exp__logo"
-              src={latest.logo}
-              alt=""
-              width="40"
-              height="40"
-              loading="lazy"
-              decoding="async"
-            />
-          )}
         </article>
       )
     })}
