@@ -199,11 +199,10 @@ async function render(browser, target) {
 
     // The text of the CV in source order: what an extractor has to give back
     // from the PDF, in this order.
-    const expected = await page.evaluate(
-      () =>
-        Array.from(document.querySelectorAll('.cv-sheet'))
-          .map((sheet) => sheet.innerText)
-          .join('\n'),
+    const expected = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('.cv-sheet'))
+        .map((sheet) => sheet.innerText)
+        .join('\n'),
     )
 
     // Written beside the real file and moved into place only once everything above

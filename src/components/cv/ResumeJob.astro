@@ -24,17 +24,27 @@ const { group, stackLabel } = Astro.props
     <>
       <div class="cv-job-head">
         <h3 class="cv-job-title">{group.roles[0].position}</h3>{' '}
-        <span class="cv-job-period">· {group.roles[0].start} – {group.roles[0].end}</span>
+        <span class="cv-job-period">
+          · {group.roles[0].start} – {group.roles[0].end}
+        </span>
       </div>
       <p class="cv-job-place">
-        <a class="cv-job-company" href={group.link} target="_blank" rel="noopener noreferrer">
+        <a
+          class="cv-job-company"
+          href={group.link}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           {group.company}
-        </a>{' '}· {group.location}
+        </a>{' '}
+        · {group.location}
       </p>
       <p class="cv-job-summary">{group.roles[0].description}</p>
       {group.roles[0].responsibilities.length > 0 && (
         <ul>
-          {group.roles[0].responsibilities.map((task) => <li>{task}</li>)}
+          {group.roles[0].responsibilities.map((task) => (
+            <li>{task}</li>
+          ))}
         </ul>
       )}
       {group.roles[0].stack.length > 0 && (
@@ -47,20 +57,33 @@ const { group, stackLabel } = Astro.props
   ) : (
     <>
       <h3 class="cv-job-title">
-        <a class="cv-job-company" href={group.link} target="_blank" rel="noopener noreferrer">
+        <a
+          class="cv-job-company"
+          href={group.link}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           {group.company}
         </a>{' '}
-        <span class="cv-job-place">· {group.location} · {group.start} – {group.end}</span>
+        <span class="cv-job-place">
+          · {group.location} · {group.start} – {group.end}
+        </span>
       </h3>
       <div class="cv-roles">
         {group.roles.map((role) => (
           <div class="cv-role-item">
             <div class="cv-job-head">
               <h4 class="cv-job-title">{role.position}</h4>{' '}
-              <span class="cv-job-period">· {role.start} – {role.end}</span>
+              <span class="cv-job-period">
+                · {role.start} – {role.end}
+              </span>
             </div>
             <p class="cv-job-summary">{role.description}</p>
-            <ul>{role.responsibilities.map((task) => <li>{task}</li>)}</ul>
+            <ul>
+              {role.responsibilities.map((task) => (
+                <li>{task}</li>
+              ))}
+            </ul>
             <p class="cv-stack-line">
               <span class="label">{stackLabel}</span>{' '}
               <Keywords items={role.stack} />

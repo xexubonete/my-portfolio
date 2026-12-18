@@ -248,8 +248,12 @@ const profileText = T.profile.replace(
         <div class="cv-panel cv-panel--continued"></div>
 
         <header class="cv-header cv-header--continued">
-          <h1 class="cv-name">Jesús <span>Bonete Sánchez</span></h1>
-          <p class="cv-page-number">{lang === 'es' ? 'Página 2' : 'Page 2'} / 2</p>
+          <h1 class="cv-name">
+            Jesús <span>Bonete Sánchez</span>
+          </h1>
+          <p class="cv-page-number">
+            {lang === 'es' ? 'Página 2' : 'Page 2'} / 2
+          </p>
         </header>
 
         <main class="cv-main">
@@ -268,7 +272,8 @@ const profileText = T.profile.replace(
                 <span class="cv-job-period">· 2020 – 2022</span>
               </div>
               <p class="cv-job-place">
-                <span class="cv-job-company">IES Mare Nostrum</span> · {T.eduPlace}
+                <span class="cv-job-company">IES Mare Nostrum</span> ·{' '}
+                {T.eduPlace}
               </p>
             </div>
           </section>
