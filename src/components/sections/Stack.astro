@@ -19,14 +19,9 @@ const { skills } = t(lang)
 >
   <SectionHead num={num} title={skills.title} id="stack-title" />
   <div class="stack">
-    {skills.groups.map((group, i) => (
+    {skills.groups.map((group) => (
       <div class="stack__group">
-        <h3 class="stack__label">
-          <span class="section-num">
-            {num}.{i + 1}
-          </span>
-          {group.label}
-        </h3>
+        <h3 class="stack__label">{group.label}</h3>
         <ul class="stack__items">
           {group.items.map((item) => (
             <li class="tag">{item}</li>
