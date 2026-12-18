@@ -3,7 +3,12 @@ import ExpYears from '@/components/ui/ExpYears.astro'
 import Glyph from '@/components/ui/Glyph.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import { experienceByLang, pagePath, t, type Lang } from '@/i18n'
-import { formatYears, groupByCompany } from '@/lib/experience'
+import {
+  displayLocation,
+  formatYears,
+  groupByCompany,
+  splitCompanyName,
+} from '@/lib/experience'
 import { WORK as WORK_EN } from '@/lib/constants'
 import { WORK as WORK_ES } from '@/lib/constants-es'
 
@@ -36,61 +41,78 @@ const groups = groupByCompany(experienceByLang[lang])
         <p>{description}</p>
       </header>
 
-      {groups.map((group, i) => (
-        <section class="work-group">
-          <div class="work-group__company">
-            <span class="section-num">{String(i + 1).padStart(2, '0')}</span>{' '}
-            <a
-              class="exp__company link-arrow"
-              href={group.link}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {group.company} <Glyph name="arrow" class="arrow" />
-              <span class="sr-only">{a11y.external}</span>
-            </a>
-            <span class="exp__dates">
-              {group.start} – {group.end} · {group.location}
-            </span>
-            {group.roles[0].logo && (
-              <img
-                class="exp__logo"
-                src={group.roles[0].logo}
-                alt=""
-                width="40"
-                height="40"
-                loading="lazy"
-                decoding="async"
-              />
-            )}
-          </div>
-          <div>
-            {group.roles.map((role) => (
-              <article class="role">
-                <div class="exp__dates">
-                  {role.start} – {role.end}
-                </div>
-                <h3 class="role__title">{role.position}</h3>
-                <p class="role__summary">{role.description}</p>
-                {role.responsibilities.length > 0 && (
-                  <ul class="role__tasks">
-                    {role.responsibilities.map((task) => (
-                      <li>{task}</li>
-                    ))}
-                  </ul>
+      {groups.map((group, i) => {
+        const { name, clarification } = splitCompanyName(group.company)
+        const logo = group.roles[0].logo
+        return (
+          <section class="work-group">
+            <div class="work-group__company">
+              <div class="work-group__identity">
+                <span class="section-num">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                {logo && (
+                  <img
+                    class="exp__logo"
+                    src={logo}
+                    alt=""
+                    width="40"
+                    height="40"
+                    loading="lazy"
+                    decoding="async"
+                  />
                 )}
-                {role.stack.length > 0 && (
-                  <div class="role__stack">
-                    {role.stack.map((item) => (
-                      <span class="tag">{item}</span>
-                    ))}
+                <a
+                  class="exp__company link-arrow"
+                  href={group.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span class="company__name">
+                    {name}
+                    {clarification && (
+                      <span class="company__clarification">
+                        {' '}
+                        by {clarification}
+                      </span>
+                    )}
+                  </span>
+                  <Glyph name="arrow" class="arrow" />
+                  <span class="sr-only">{a11y.external}</span>
+                </a>
+              </div>
+              <span class="exp__dates">
+                {group.start} – {group.end} · {displayLocation(group.location)}
+              </span>
+            </div>
+            <div>
+              {group.roles.map((role) => (
+                <article class="role">
+                  <div class="exp__dates">
+                    {role.start} – {role.end}
                   </div>
-                )}
-              </article>
-            ))}
-          </div>
-        </section>
-      ))}
+                  <h3 class="role__title">{role.position}</h3>
+                  <p class="role__summary">{role.description}</p>
+                  {role.responsibilities.length > 0 && (
+                    <ul class="role__tasks">
+                      {role.responsibilities.map((task) => (
+                        <li>{task}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {role.stack.length > 0 && (
+                    <div class="role__stack">
+                      {role.stack.map((item) => (
+                        <span class="tag">{item}</span>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+        )
+      })}
 
       <p class="page-foot">
         <a class="btn btn--outline" href={pagePath(lang, 'home')}>

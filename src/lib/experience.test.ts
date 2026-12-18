@@ -1,7 +1,13 @@
 // Run with: pnpm test
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { formatYears, groupByCompany, yearsOfExperience } from './experience.ts'
+import {
+  displayLocation,
+  formatYears,
+  groupByCompany,
+  splitCompanyName,
+  yearsOfExperience,
+} from './experience.ts'
 
 describe('yearsOfExperience', () => {
   it('counts full years since February 2022', () => {
@@ -55,6 +61,31 @@ describe('formatYears', () => {
       formatYears({ plus: 'Experience', exact: 'Experience' }),
       'Experience',
     )
+  })
+})
+
+describe('displayLocation', () => {
+  it('removes the country in English and Spanish', () => {
+    assert.equal(displayLocation('Barcelona, España'), 'Barcelona')
+    assert.equal(displayLocation('Madrid, Spain'), 'Madrid')
+  })
+
+  it('removes the remote qualifier in English and Spanish', () => {
+    assert.equal(displayLocation('Madrid, España (remoto)'), 'Madrid')
+    assert.equal(displayLocation('Madrid, Spain (remote)'), 'Madrid')
+  })
+})
+
+describe('splitCompanyName', () => {
+  it('separates a "by" clarification from the company name', () => {
+    assert.deepEqual(splitCompanyName('Savia by Berger-Levrault'), {
+      name: 'Savia',
+      clarification: 'Berger-Levrault',
+    })
+  })
+
+  it('leaves company names without a clarification unchanged', () => {
+    assert.deepEqual(splitCompanyName('Wayvant'), { name: 'Wayvant' })
   })
 })
 
