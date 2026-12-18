@@ -112,11 +112,11 @@
   align-items: center;
 }
 
-/* One column of text and a tinted panel: a block with the portrait beside
-   the header, continued as a strip down the left edge. The panel is
-   decoration only. Every word of the CV is in the column, in source order,
-   so a text extractor has a single column to read however it rebuilds the
-   page. */
+/* A wrapper around two physical sheets; its child sheets stay in source order. */
+.cv-resume {
+  display: contents;
+}
+
 .cv-sheet {
   --panel: 36mm;
   --strip: 9mm;
@@ -132,6 +132,8 @@
   width: 210mm;
   min-height: 297mm;
   max-width: 100%;
+  break-after: page;
+  page-break-after: always;
   /* The paper carries the drafting grid of the site's hero (.grid-bg in
      recipes.css): the same 1px lines on a 3rem cell, in the paper value of
      --color-grid, ink at 7%. It is a background image, so it adds nothing to
@@ -154,8 +156,8 @@
     3rem 3rem;
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 9.5pt;
-  line-height: 1.25;
+  font-size: 10pt;
+  line-height: 1.35;
   /* Chromium positions each word in the PDF instead of writing the spaces,
      and poppler's raw mode only sees a word break in a gap wider than this
      font's own space. A hair more keeps the words apart in every extractor. */
@@ -165,6 +167,22 @@
   grid-template-rows: auto 1fr;
   box-shadow: var(--shadow-sheet);
   overflow: hidden;
+}
+
+.cv-sheet--continuation {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  font-size: 11pt;
+  line-height: 1.45;
+}
+
+.cv-sheet--continuation .cv-main {
+  padding-bottom: 8mm;
+  gap: 5.5mm;
+}
+
+.cv-sheet--continuation .cv-main {
+  grid-column: 1;
 }
 
 .cv-panel {
@@ -205,7 +223,8 @@
    note on word-spacing in .cv-sheet. */
 .cv-name,
 .cv-section h2,
-.cv-job-title {
+.cv-job-title,
+.cv-company-name {
   word-spacing: 0.1em;
 }
 
@@ -229,6 +248,8 @@
 
 .cv-contact {
   color: var(--ink-muted);
+  font-size: 9.5pt;
+  line-height: 1.2;
 }
 
 .cv-role + .cv-contact {
@@ -279,10 +300,10 @@
 
 .cv-main {
   grid-column: 1 / -1;
-  padding: 3.6mm 11mm 3mm calc(var(--strip) + 7mm);
+  padding: 6mm 11mm 10mm calc(var(--strip) + 7mm);
   display: flex;
   flex-direction: column;
-  gap: 1.4mm;
+  gap: 4.5mm;
 }
 
 /* Section titles: the word, then a hairline running to the edge of the zone. */
@@ -306,40 +327,126 @@
   background: var(--rule);
 }
 
-/* Technical skills: one labelled line per group, its keywords as plain
-   comma-separated text an ATS can match. A keyword never breaks across two
-   lines, so "Entity Framework Core" is always extracted whole. */
-.cv-tech-group + .cv-tech-group {
-  margin-top: 0.5mm;
+/* Grouped technical skill keywords stay in one logical reading column. */
+.cv-tech-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 2mm;
+}
+
+.cv-tech-group {
+  break-inside: avoid;
+  padding: 1.8mm 2mm;
+  border: 0.25mm solid var(--rule);
+  background: rgb(239 233 220 / 45%);
 }
 
 .cv-tech-group .label {
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 8pt;
   color: var(--orange);
+  margin-bottom: 0.8mm;
+}
+
+.cv-tech-group p {
+  line-height: 1.4;
 }
 
 .cv-keyword {
   white-space: nowrap;
+  border-radius: 1mm;
+  background: var(--paper-2);
 }
 
 .cv-summary b {
   color: var(--orange);
 }
 
-.cv-job + .cv-job {
-  margin-top: 1mm;
+.cv-company-block {
+  break-inside: avoid;
+  padding: 3.5mm 0;
+  border-bottom: 0.35mm solid var(--rule);
 }
 
-/* The title, then its dates, as one line of text. A date pushed to the
-   right edge is a block of its own to an extractor that rebuilds the page,
-   and comes out lines away from the title it belongs to. */
+.cv-company-block + .cv-company-block {
+  margin-top: 1.2mm;
+}
+
+.cv-sheet--continuation .cv-company-block {
+  padding-block: 6mm;
+}
+
+.cv-sheet--continuation .cv-company-block + .cv-company-block {
+  margin-top: 3mm;
+}
+
+.cv-company-head {
+  padding-bottom: 1.5mm;
+  margin-bottom: 1.6mm;
+  border-bottom: 0.25mm solid var(--rule);
+}
+
+.cv-company-name {
+  font-family: var(--font-display);
+  font-size: 13pt;
+  line-height: 1.1;
+  font-weight: 700;
+}
+
+.cv-company-name a {
+  color: var(--orange);
+  text-decoration: none;
+}
+
+.cv-company-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5mm;
+  font-family: var(--font-mono);
+  font-size: 8pt;
+  line-height: 1.2;
+  color: var(--ink-muted);
+  text-align: left;
+}
+
+.cv-role-item {
+  break-inside: avoid;
+  padding: 2.5mm 0;
+}
+
+.cv-role-item + .cv-role-item {
+  border-top: 0.25mm dashed var(--rule);
+  margin-top: 1.5mm;
+  padding-top: 2.5mm;
+}
+
+.cv-sheet--continuation .cv-role-item {
+  padding-block: 5.5mm;
+}
+
+.cv-sheet--continuation .cv-role-item + .cv-role-item {
+  margin-top: 2mm;
+  padding-top: 3.5mm;
+}
+
+.cv-job-head {
+  display: block;
+}
+
+/* Role dates follow the title in the same text run for reliable extraction. */
+.cv-sheet--continuation .cv-job-title {
+  font-size: 12pt;
+}
+
 .cv-job-title {
   display: inline;
   font-family: var(--font-display);
   font-weight: 700;
   font-stretch: 90%;
-  font-size: 11pt;
-  line-height: 1.2;
+  font-size: 11.5pt;
+  line-height: 1.25;
   letter-spacing: -0.01em;
 }
 
@@ -355,6 +462,7 @@
 }
 
 .cv-job-period {
+  margin-left: 0.5em;
   font-family: var(--font-mono);
   font-size: 8.5pt;
   font-variant-numeric: tabular-nums;
@@ -397,11 +505,15 @@
 
 /* One line of plain text per role instead of a tag cloud: still every stack
    keyword, as flowing text an ATS can match. */
+.cv-sheet--continuation .cv-stack-line {
+  font-size: 10pt;
+}
+
 .cv-stack-line {
-  font-size: 8.5pt;
-  line-height: 1.25;
+  font-size: 9pt;
+  line-height: 1.4;
   color: var(--ink-muted);
-  margin-top: 0.6mm;
+  margin-top: 1.2mm;
   text-wrap: wrap;
 }
 
@@ -412,23 +524,11 @@
   color: var(--orange);
 }
 
-/* Several roles at one company: indented under it, along a rule. */
-.cv-roles {
-  margin-top: 1.2mm;
-  padding-left: 3.5mm;
-  border-left: 0.3mm solid var(--rule);
-  display: flex;
-  flex-direction: column;
-  gap: 1.3mm;
-}
-
-.cv-roles .cv-job-title {
-  font-size: 10pt;
-}
-
 @media (max-width: 48rem) {
   .cv-sheet {
     min-height: 0;
+    break-after: auto;
+    page-break-after: auto;
   }
 
   /* Narrow screens: the portrait above the header, no strip. */
@@ -465,7 +565,14 @@
   .cv-sheet {
     box-shadow: none;
     width: 100%;
-    min-height: 100vh;
+    min-height: 297mm;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .cv-sheet:last-of-type {
+    break-after: auto;
+    page-break-after: auto;
   }
 
   /* Chromium's print-to-PDF places every glyph with its own advance,
