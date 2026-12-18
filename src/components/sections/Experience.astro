@@ -3,7 +3,11 @@ import ExpYears from '@/components/ui/ExpYears.astro'
 import Glyph from '@/components/ui/Glyph.astro'
 import SectionHead from '@/components/ui/SectionHead.astro'
 import { experienceByLang, pagePath, t, type Lang } from '@/i18n'
-import { displayLocation, groupByCompany } from '@/lib/experience'
+import {
+  displayLocation,
+  groupByCompany,
+  splitCompanyName,
+} from '@/lib/experience'
 
 interface Props {
   lang: Lang
@@ -31,6 +35,7 @@ const endYear = (date: string, start: string) =>
   <div class="exp">
     {groups.map((group) => {
       const [latest] = group.roles
+      const { name, clarification } = splitCompanyName(group.company)
       return (
         <article class="exp__row">
           <div class="exp__year">{endYear(group.end, latest.start)}</div>
@@ -41,7 +46,27 @@ const endYear = (date: string, start: string) =>
               target="_blank"
               rel="noopener noreferrer"
             >
-              {group.company} <Glyph name="arrow" class="arrow" />
+              {latest.logo && (
+                <img
+                  class="exp__logo"
+                  src={latest.logo}
+                  alt=""
+                  width="40"
+                  height="40"
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
+              <span class="company__name">
+                {name}
+                {clarification && (
+                  <span class="company__clarification">
+                    {' '}
+                    by {clarification}
+                  </span>
+                )}
+              </span>
+              <Glyph name="arrow" class="arrow" />
               <span class="sr-only">{a11y.external}</span>
             </a>
             <div class="exp__position">
@@ -58,17 +83,6 @@ const endYear = (date: string, start: string) =>
             </div>
             <p class="exp__body">{latest.description}</p>
           </div>
-          {latest.logo && (
-            <img
-              class="exp__logo"
-              src={latest.logo}
-              alt=""
-              width="40"
-              height="40"
-              loading="lazy"
-              decoding="async"
-            />
-          )}
         </article>
       )
     })}

@@ -5,6 +5,7 @@ import {
   displayLocation,
   formatYears,
   groupByCompany,
+  splitCompanyName,
   yearsOfExperience,
 } from './experience.ts'
 
@@ -72,6 +73,19 @@ describe('displayLocation', () => {
   it('removes the remote qualifier in English and Spanish', () => {
     assert.equal(displayLocation('Madrid, España (remoto)'), 'Madrid')
     assert.equal(displayLocation('Madrid, Spain (remote)'), 'Madrid')
+  })
+})
+
+describe('splitCompanyName', () => {
+  it('separates a "by" clarification from the company name', () => {
+    assert.deepEqual(splitCompanyName('Savia by Berger-Levrault'), {
+      name: 'Savia',
+      clarification: 'Berger-Levrault',
+    })
+  })
+
+  it('leaves company names without a clarification unchanged', () => {
+    assert.deepEqual(splitCompanyName('Wayvant'), { name: 'Wayvant' })
   })
 })
 

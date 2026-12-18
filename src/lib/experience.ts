@@ -34,6 +34,22 @@ export function displayLocation(location: string): string {
     .replace(/, (?:España|Spain)(?= \(|$)/, '')
     .replace(/ \((?:remoto|remote)\)$/, '')
 }
+/**
+ * Separates a company name from a short "by ..." clarification for web headings.
+ * The underlying company value remains unchanged for the CV and other consumers.
+ */
+export function splitCompanyName(company: string): {
+  name: string
+  clarification?: string
+} {
+  const separator = company.indexOf(' by ')
+  if (separator < 0) return { name: company }
+
+  return {
+    name: company.slice(0, separator),
+    clarification: company.slice(separator + 4),
+  }
+}
 
 export type CompanyGroup<Role> = {
   company: string
