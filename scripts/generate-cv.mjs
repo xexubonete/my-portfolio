@@ -200,7 +200,10 @@ async function render(browser, target) {
     // The text of the CV in source order: what an extractor has to give back
     // from the PDF, in this order.
     const expected = await page.evaluate(
-      () => document.querySelector('.cv-sheet')?.innerText ?? '',
+      () =>
+        Array.from(document.querySelectorAll('.cv-sheet'))
+          .map((sheet) => sheet.innerText)
+          .join('\n'),
     )
 
     // Written beside the real file and moved into place only once everything above
@@ -218,12 +221,12 @@ async function render(browser, target) {
     // wording as the page content.
     const pdfDoc = await PDFDocument.load(pdfBytes)
 
-    // The CV is one A4 page. Content that grew past it would otherwise spill
-    // onto a second page without a word.
-    if (pdfDoc.getPageCount() !== 1) {
+    // Each sheet is one designed A4 page; overflow or a trailing blank page
+    // must fail rather than silently changing the two-page CV.
+    if (pdfDoc.getPageCount() !== 2) {
       throw new Error(
-        `the CV takes ${pdfDoc.getPageCount()} pages instead of 1; ` +
-          `shorten the content or tighten src/styles/cv.css`,
+        `the CV takes ${pdfDoc.getPageCount()} pages instead of 2; ` +
+          `adjust src/styles/cv.css`,
       )
     }
 

@@ -279,10 +279,32 @@
 
 .cv-main {
   grid-column: 1 / -1;
-  padding: 3.6mm 11mm 3mm calc(var(--strip) + 7mm);
+  padding: 3.6mm 11mm 7mm calc(var(--strip) + 7mm);
   display: flex;
   flex-direction: column;
-  gap: 1.4mm;
+  gap: 3mm;
+}
+
+.cv-sheet--second {
+  break-before: page;
+  page-break-before: always;
+}
+
+.cv-header--continued {
+  align-self: end;
+  margin-bottom: 0;
+  padding-bottom: 3mm;
+}
+
+.cv-header--continued .cv-name {
+  font-size: 19pt;
+}
+
+.cv-page-number {
+  margin-top: 1mm;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 8pt;
 }
 
 /* Section titles: the word, then a hairline running to the edge of the zone. */
@@ -327,7 +349,22 @@
 }
 
 .cv-job + .cv-job {
-  margin-top: 1mm;
+  margin-top: 3mm;
+}
+
+.cv-job,
+.cv-role-item {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.cv-job-summary,
+.cv-job li {
+  line-height: 1.4;
+}
+
+.cv-role-item + .cv-role-item {
+  margin-top: 2mm;
 }
 
 /* The title, then its dates, as one line of text. A date pushed to the
@@ -431,6 +468,11 @@
     min-height: 0;
   }
 
+  .cv-sheet--second {
+    break-before: auto;
+    page-break-before: auto;
+  }
+
   /* Narrow screens: the portrait above the header, no strip. */
   .cv-sheet {
     --strip: 0mm;
@@ -462,10 +504,22 @@
     display: none;
   }
 
+  .cv-page {
+    gap: 0;
+  }
+
   .cv-sheet {
     box-shadow: none;
-    width: 100%;
-    min-height: 100vh;
+    width: 210mm;
+    height: 297mm;
+    min-height: 297mm;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .cv-sheet:last-of-type {
+    break-after: auto;
+    page-break-after: auto;
   }
 
   /* Chromium's print-to-PDF places every glyph with its own advance,

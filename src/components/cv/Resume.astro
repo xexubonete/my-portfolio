@@ -3,6 +3,7 @@ import '@/styles/globals.css'
 import '@/styles/cv.css'
 import ThemeScript from '@/components/layout/ThemeScript.astro'
 import Keywords from '@/components/cv/Keywords.astro'
+import ResumeJob from '@/components/cv/ResumeJob.astro'
 import LanguageSwitch from '@/components/layout/LanguageSwitch.astro'
 import Glyph from '@/components/ui/Glyph.astro'
 import Sprite from '@/components/ui/Sprite.astro'
@@ -70,7 +71,7 @@ const T = {
     back: 'Back to site',
     pdf: '/CV_Jesus_Bonete_EN.pdf',
     location: 'Elda, Alicante, Spain',
-    profileTitle: 'Summary',
+    profileTitle: 'Professional Summary',
     profile:
       'Senior .NET developer with {EXP} of experience building robust and scalable services, specialized in clean architectures, microservices and database optimization. AI is at the core of how I work: I integrate LLMs and assistants like Claude or GitHub Copilot into my daily workflow to build faster, automate tasks and raise code quality.',
     langTitle: 'Languages',
@@ -79,7 +80,7 @@ const T = {
     english: 'English',
     englishLevel: 'B2',
     techSkillsTitle: 'Technical Skills',
-    expTitle: 'Experience',
+    expTitle: 'Professional Experience',
     eduTitle: 'Education',
     eduName: 'Web Application Development (DAW)',
     eduPlace: 'Alicante, Spain',
@@ -139,6 +140,9 @@ const profileText = T.profile.replace(
       .is-embed .cv-sheet {
         box-shadow: none;
       }
+      .is-embed .cv-sheet--second {
+        display: none;
+      }
     </style>
   </head>
   <body>
@@ -166,7 +170,7 @@ const profileText = T.profile.replace(
           left edge -- holds nothing an extractor can read, so the whole CV
           is a single column in source order: whatever way a PDF parser
           rebuilds the page, there is no second column to interleave. */}
-      <article class="cv-sheet">
+      <article class="cv-sheet cv-sheet--first">
         <div class="cv-panel">
           <img class="cv-photo" src="/me.png" alt="Jesús Bonete" />
         </div>
@@ -232,91 +236,28 @@ const profileText = T.profile.replace(
           </section>
 
           <section class="cv-section">
-            <h2>{T.langTitle}</h2>
-            <p class="cv-languages">
-              {T.spanish}: {T.spanishLevel} · {T.english}: {T.englishLevel}
-            </p>
+            <h2>{T.expTitle}</h2>
+            {companyGroups.slice(0, 2).map((group) => (
+              <ResumeJob group={group} stackLabel={stackLabel} />
+            ))}
           </section>
+        </main>
+      </article>
 
+      <article class="cv-sheet cv-sheet--second">
+        <div class="cv-panel cv-panel--continued"></div>
+
+        <header class="cv-header cv-header--continued">
+          <h1 class="cv-name">Jesús <span>Bonete Sánchez</span></h1>
+          <p class="cv-page-number">{lang === 'es' ? 'Página 2' : 'Page 2'} / 2</p>
+        </header>
+
+        <main class="cv-main">
           <section class="cv-section">
             <h2>{T.expTitle}</h2>
-            {companyGroups.map((group) =>
-              group.roles.length === 1 ? (
-                <div class="cv-job">
-                  <div class="cv-job-head">
-                    <h3 class="cv-job-title">{group.roles[0].position}</h3>{' '}
-                    <span class="cv-job-period">
-                      · {group.roles[0].start} – {group.roles[0].end}
-                    </span>
-                  </div>
-                  <p class="cv-job-place">
-                    <a
-                      class="cv-job-company"
-                      href={group.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {group.company}
-                    </a>{' '}
-                    · {group.location}
-                  </p>
-                  <p class="cv-job-summary">{group.roles[0].description}</p>
-                  {group.roles[0].responsibilities.length > 0 && (
-                    <ul>
-                      {group.roles[0].responsibilities.map((task) => (
-                        <li>{task}</li>
-                      ))}
-                    </ul>
-                  )}
-                  {group.roles[0].stack.length > 0 && (
-                    <p class="cv-stack-line">
-                      <span class="label">{stackLabel}</span>{' '}
-                      <Keywords items={group.roles[0].stack} />
-                    </p>
-                  )}
-                </div>
-              ) : (
-                <div class="cv-job">
-                  {/* The company's whole period stays in the title line: the
-                      date column on the right is one date per role. */}
-                  <h3 class="cv-job-title">
-                    <a
-                      class="cv-job-company"
-                      href={group.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {group.company}
-                    </a>{' '}
-                    <span class="cv-job-place">
-                      · {group.location} · {group.start} – {group.end}
-                    </span>
-                  </h3>
-                  <div class="cv-roles">
-                    {group.roles.map((role) => (
-                      <div class="cv-role-item">
-                        <div class="cv-job-head">
-                          <h4 class="cv-job-title">{role.position}</h4>{' '}
-                          <span class="cv-job-period">
-                            · {role.start} – {role.end}
-                          </span>
-                        </div>
-                        <p class="cv-job-summary">{role.description}</p>
-                        <ul>
-                          {role.responsibilities.map((task) => (
-                            <li>{task}</li>
-                          ))}
-                        </ul>
-                        <p class="cv-stack-line">
-                          <span class="label">{stackLabel}</span>{' '}
-                          <Keywords items={role.stack} />
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ),
-            )}
+            {companyGroups.slice(2).map((group) => (
+              <ResumeJob group={group} stackLabel={stackLabel} />
+            ))}
           </section>
 
           <section class="cv-section">
@@ -327,10 +268,16 @@ const profileText = T.profile.replace(
                 <span class="cv-job-period">· 2020 – 2022</span>
               </div>
               <p class="cv-job-place">
-                <span class="cv-job-company">IES Mare Nostrum</span> ·{' '}
-                {T.eduPlace}
+                <span class="cv-job-company">IES Mare Nostrum</span> · {T.eduPlace}
               </p>
             </div>
+          </section>
+
+          <section class="cv-section">
+            <h2>{T.langTitle}</h2>
+            <p class="cv-languages">
+              {T.spanish}: {T.spanishLevel} · {T.english}: {T.englishLevel}
+            </p>
           </section>
         </main>
       </article>
