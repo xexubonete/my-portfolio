@@ -154,8 +154,8 @@
     3rem 3rem;
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 9.5pt;
-  line-height: 1.25;
+  font-size: 10pt;
+  line-height: 1.4;
   /* Chromium positions each word in the PDF instead of writing the spaces,
      and poppler's raw mode only sees a word break in a gap wider than this
      font's own space. A hair more keeps the words apart in every extractor. */
@@ -190,6 +190,8 @@
   margin: 0 11mm 0 6mm;
   padding: 6.5mm 0 3mm;
   border-bottom: 0.5mm solid var(--ink);
+  font-size: 9.5pt;
+  line-height: 1.25;
 }
 
 .cv-name {
@@ -229,6 +231,7 @@
 
 .cv-contact {
   color: var(--ink-muted);
+  font-size: 9.5pt;
 }
 
 .cv-role + .cv-contact {
@@ -279,15 +282,39 @@
 
 .cv-main {
   grid-column: 1 / -1;
-  padding: 3.6mm 11mm 7mm calc(var(--strip) + 7mm);
+  padding: 4.5mm 11mm 8mm calc(var(--strip) + 7mm);
   display: flex;
   flex-direction: column;
-  gap: 3mm;
+  gap: 5mm;
 }
 
 .cv-sheet--second {
   break-before: page;
   page-break-before: always;
+  font-size: 11.5pt;
+  line-height: 1.7;
+}
+
+.cv-sheet--second .cv-main {
+  gap: 12mm;
+}
+
+.cv-sheet--second .cv-section h2 {
+  margin-bottom: 3.5mm;
+}
+
+.cv-sheet--second .cv-role-item + .cv-role-item {
+  margin-top: 12mm;
+}
+
+.cv-sheet--second .cv-job li {
+  line-height: 1.7;
+}
+
+.cv-sheet--second .cv-stack-line {
+  margin-top: 3.5mm;
+  font-size: 10pt;
+  line-height: 1.6;
 }
 
 .cv-header--continued {
@@ -318,7 +345,7 @@
   display: flex;
   align-items: center;
   gap: 2.5mm;
-  margin-bottom: 1mm;
+  margin-bottom: 1.8mm;
 }
 
 .cv-section h2::after {
@@ -332,7 +359,7 @@
    comma-separated text an ATS can match. A keyword never breaks across two
    lines, so "Entity Framework Core" is always extracted whole. */
 .cv-tech-group + .cv-tech-group {
-  margin-top: 0.5mm;
+  margin-top: 1.4mm;
 }
 
 .cv-tech-group .label {
@@ -349,7 +376,7 @@
 }
 
 .cv-job + .cv-job {
-  margin-top: 3mm;
+  margin-top: 4.5mm;
 }
 
 .cv-job,
@@ -364,7 +391,7 @@
 }
 
 .cv-role-item + .cv-role-item {
-  margin-top: 2mm;
+  margin-top: 3mm;
 }
 
 /* The title, then its dates, as one line of text. A date pushed to the
@@ -435,8 +462,8 @@
 /* One line of plain text per role instead of a tag cloud: still every stack
    keyword, as flowing text an ATS can match. */
 .cv-stack-line {
-  font-size: 8.5pt;
-  line-height: 1.25;
+  font-size: 9pt;
+  line-height: 1.4;
   color: var(--ink-muted);
   margin-top: 0.6mm;
   text-wrap: wrap;

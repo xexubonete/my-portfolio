@@ -237,7 +237,7 @@ const profileText = T.profile.replace(
 
           <section class="cv-section">
             <h2>{T.expTitle}</h2>
-            {companyGroups.slice(0, 2).map((group) => (
+            {companyGroups.slice(0, 3).map((group) => (
               <ResumeJob group={group} stackLabel={stackLabel} />
             ))}
           </section>
@@ -259,7 +259,7 @@ const profileText = T.profile.replace(
         <main class="cv-main">
           <section class="cv-section">
             <h2>{T.expTitle}</h2>
-            {companyGroups.slice(2).map((group) => (
+            {companyGroups.slice(3).map((group) => (
               <ResumeJob group={group} stackLabel={stackLabel} />
             ))}
           </section>
