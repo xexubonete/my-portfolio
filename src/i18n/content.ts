@@ -161,7 +161,6 @@ const tape = [
   'DDD',
   'Azure Cosmos DB',
   'Claude',
-  'GitHub Copilot',
   'Gemini',
   'Google Antigravity',
 ]
@@ -198,14 +197,14 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       lead: 'Hola, soy <b>Jesús Bonete</b>, desarrollador backend enfocado en crear aplicaciones eficientes y escalables.',
       paragraphs: [
         'Me especializo en servicios robustos y seguros, optimización de bases de datos e integración impecable con el frontend desde el servidor. La IA es el núcleo de mi forma de trabajar: la integro en mi día a día para desarrollar más rápido, automatizar tareas repetitivas y elevar la calidad del código sin sacrificar buenas prácticas.',
-        'Saco el máximo partido de LLMs, agentes y asistentes como Claude, GitHub Copilot, Gemini o Google Antigravity para acelerar cada fase, de la arquitectura al despliegue, tomando mejores decisiones en menos tiempo. Cuido el código limpio, la arquitectura sólida y el crecimiento en cada proyecto. Apasionado de la tecnología, siempre busco nuevos retos.',
+        'Saco el máximo partido de LLMs, agentes y asistentes como Claude, Gemini o Google Antigravity para acelerar cada fase, de la arquitectura al despliegue, tomando mejores decisiones en menos tiempo. Cuido el código limpio, la arquitectura sólida y el crecimiento en cada proyecto. Apasionado de la tecnología, siempre busco nuevos retos.',
       ],
       photoAlt: 'memoji de Jesús Bonete',
     },
     titleBlock: {
       role: 'Puesto',
       based: 'Ubicación',
-      basedValue: 'Elda, Alicante, España',
+      basedValue: 'Elda, Alicante (Spain)',
       experience: 'Experiencia',
       status: 'Estado',
       available: 'En Wayvant',
@@ -273,7 +272,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
         {
           emoji: '🤖',
           label: 'Integración de LLMs',
-          text: 'Conectar modelos como Claude o GPT a servicios y APIs backend de forma segura y eficiente.',
+          text: 'Conectar modelos como Claude, GPT o Gemini a servicios y APIs backend de forma segura y eficiente.',
         },
         {
           emoji: '🧠',
@@ -368,14 +367,14 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       lead: "Hi, I'm <b>Jesús Bonete</b>, a backend dev focused on building efficient and scalable applications.",
       paragraphs: [
         'I specialize in robust, secure services, database optimization and seamless integration with the frontend from the server side. AI is at the core of how I work: I weave it into my daily workflow to build faster, automate repetitive tasks and raise code quality without compromising best practices.',
-        "I make the most of LLMs, agents and assistants like Claude, GitHub Copilot, Gemini, and Google Antigravity to speed up every phase, from architecture to deployment, making better decisions in less time. I care about clean code, solid architecture and growing with every project. Passionate about technology, I'm always after new challenges.",
+        "I make the most of LLMs, agents and assistants like Claude, Gemini, and Google Antigravity to speed up every phase, from architecture to deployment, making better decisions in less time. I care about clean code, solid architecture and growing with every project. Passionate about technology, I'm always after new challenges.",
       ],
       photoAlt: 'memoji of Jesús Bonete',
     },
     titleBlock: {
       role: 'Role',
       based: 'Based',
-      basedValue: 'Elda, Alicante, Spain',
+      basedValue: 'Elda, Alicante (Spain)',
       experience: 'Experience',
       status: 'Status',
       available: 'At Wayvant',
@@ -443,7 +442,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
         {
           emoji: '🤖',
           label: 'LLM integration',
-          text: 'Connecting models like Claude or GPT to backend services and APIs securely and efficiently.',
+          text: 'Connecting models like Claude, GPT or Gemini to backend services and APIs securely and efficiently.',
         },
         {
           emoji: '🧠',

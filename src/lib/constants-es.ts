@@ -45,7 +45,7 @@ export const SPANISH = [
     description:
       'Aplicación web del sector bancario para la asistencia a la firma notarial.',
     responsibilities: [
-      'Diseño y desarrollo de servicios backend con arquitectura Vertical Slice y hexagonal, aplicando DDD.',
+      'Diseño, desarrollo y mantenimiento de servicios backend con arquitectura Vertical Slice y hexagonal, aplicando DDD.',
       'Desarrollo asistido por IA con Gemini y Google Antigravity.',
     ],
     stack: [
@@ -76,7 +76,7 @@ export const SPANISH = [
       'Sistema operativo con IA para el sector de la automoción y servicios backend para un marketplace de servicios del automóvil.',
     responsibilities: [
       'Diseño y desarrollo de servicios backend bajo arquitectura de microservicios y comunicación gRPC.',
-      'Desarrollo asistido por IA con Claude y GitHub Copilot PRO.',
+      'Desarrollo asistido por IA con Claude.',
     ],
     stack: [
       '.NET 10',
@@ -116,7 +116,6 @@ export const SPANISH = [
     responsibilities: [
       'Desarrollo de evolutivos y nuevas funcionalidades; optimización de tiempos de consulta a base de datos.',
       'Resolución de bugs, creación de distintos tipos de tests y aplicación de buenas prácticas.',
-      'Desarrollo asistido por IA con GitHub Copilot.',
     ],
     stack: [
       '.NET 8',

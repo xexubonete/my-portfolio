@@ -315,8 +315,8 @@
   transform: none;
 }
 
-/* Horizontal tape of the stack: pure CSS, duplicated content, never pauses,
-   and stops entirely under reduced motion. */
+/* Horizontal tape of the stack: loops continuously, slows without jumping on
+   hover, and stops entirely under reduced motion. */
 .tape {
   display: flex;
   overflow: hidden;
@@ -940,6 +940,11 @@ html.theme-transition *::after {
 .btn__arrow {
   width: 1em;
   height: 1em;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.btn:hover .btn__arrow {
+  transform: translate(0.15em, -0.15em);
 }
 
 /* Experience rows: year in the margin, company, position, dates, one line. */
@@ -990,6 +995,14 @@ html.theme-transition *::after {
 
 .company__name {
   min-width: 0;
+}
+
+.company__tail {
+  white-space: nowrap;
+}
+
+.company__tail .arrow {
+  margin-left: 0.35em;
 }
 
 .company__clarification {

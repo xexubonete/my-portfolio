@@ -43,6 +43,10 @@ const groups = groupByCompany(experienceByLang[lang])
 
       {groups.map((group, i) => {
         const { name, clarification } = splitCompanyName(group.company)
+        const arrowLabel = clarification ?? name
+        const lastSpace = arrowLabel.lastIndexOf(' ')
+        const beforeArrow = arrowLabel.slice(0, lastSpace + 1)
+        const lastWord = arrowLabel.slice(lastSpace + 1)
         const logo = group.roles[0].logo
         return (
           <section class="work-group">
@@ -69,15 +73,27 @@ const groups = groupByCompany(experienceByLang[lang])
                   rel="noopener noreferrer"
                 >
                   <span class="company__name">
-                    {name}
-                    {clarification && (
-                      <span class="company__clarification">
-                        {' '}
-                        by {clarification}
-                      </span>
+                    {clarification ? (
+                      <>
+                        {name}
+                        <span class="company__clarification">
+                          {' '}by {beforeArrow}
+                          <span class="company__tail">
+                            {lastWord}
+                            <Glyph name="arrow" class="arrow" />
+                          </span>
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        {beforeArrow}
+                        <span class="company__tail">
+                          {lastWord}
+                          <Glyph name="arrow" class="arrow" />
+                        </span>
+                      </>
                     )}
                   </span>
-                  <Glyph name="arrow" class="arrow" />
                   <span class="sr-only">{a11y.external}</span>
                 </a>
               </div>

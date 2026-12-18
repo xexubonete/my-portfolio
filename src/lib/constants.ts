@@ -53,7 +53,7 @@ export const EXPERIENCE = [
     description:
       'Banking-sector web application for notarial signing assistance.',
     responsibilities: [
-      'Design and development of backend services with Vertical Slice and hexagonal architecture, applying DDD.',
+      'Design, development and maintenance of backend services with Vertical Slice and hexagonal architecture, applying DDD.',
       'AI-assisted development with Gemini and Google Antigravity.',
     ],
     stack: [
@@ -84,7 +84,7 @@ export const EXPERIENCE = [
       'AI-powered Operating System for the automotive industry and backend services for a car-services marketplace.',
     responsibilities: [
       'Design and development of backend services with microservices architecture and gRPC.',
-      'AI-assisted development with Claude and GitHub Copilot PRO.',
+      'AI-assisted development with Claude.',
     ],
     stack: [
       '.NET 10',
@@ -124,7 +124,6 @@ export const EXPERIENCE = [
     responsibilities: [
       'Development of enhancements and new features; optimization of database query times.',
       'Bug fixing, creation of different types of tests and best practices.',
-      'AI-assisted development with GitHub Copilot.',
     ],
     stack: [
       '.NET 8',
