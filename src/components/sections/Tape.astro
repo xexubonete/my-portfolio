@@ -31,7 +31,9 @@ const { tape } = t(lang)
   const animation = tape?.querySelector('.tape__track')?.getAnimations()[0]
 
   if (tape && animation) {
-    tape.addEventListener('pointerenter', () => animation.updatePlaybackRate(0.25))
+    tape.addEventListener('pointerenter', () =>
+      animation.updatePlaybackRate(0.25),
+    )
     tape.addEventListener('pointerleave', () => animation.updatePlaybackRate(1))
   }
 </script>
