@@ -12,6 +12,7 @@
     "cv:pdf": "astro build && node scripts/generate-cv.mjs",
     "dev": "astro dev",
     "format": "prettier -w . --cache",
+    "og:images": "node scripts/generate-og-images.mjs",
     "preview": "astro preview",
     "start": "astro dev",
     "test": "node --test \"scripts/**/*.test.mjs\" \"src/**/*.test.ts\"",
