@@ -1349,6 +1349,10 @@ html.theme-transition *::after {
   .contact {
     grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
   }
+
+  .contact__aside picture {
+    transform: translate(-11px, 7px);
+  }
 }
 
 .contact__links {
@@ -1417,7 +1421,12 @@ html.theme-transition *::after {
 
 .contact__aside {
   display: grid;
-  place-items: end center;
+  place-items: center;
+}
+
+.contact__aside picture {
+  display: grid;
+  place-items: center;
 }
 
 .contact__portrait {
