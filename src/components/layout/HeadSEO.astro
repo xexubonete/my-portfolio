@@ -3,6 +3,7 @@ import '@/styles/globals.css'
 import { LANGS, pagePath, type Lang, type PageId } from '@/i18n'
 
 interface Props {
+  lang: Lang
   title?: string | undefined
   description?: string | undefined
   ogImage?: URL | undefined
@@ -11,18 +12,22 @@ interface Props {
 }
 
 // Astro.site is set in astro.config.mjs; the fallback only matters in isolation.
-const canonicalURL = new URL(
-  Astro.url.pathname,
-  Astro.site ?? 'https://xexubonete.dev',
-)
+const SITE = Astro.site ?? 'https://xexubonete.dev'
+const canonicalURL = new URL(Astro.url.pathname, SITE)
+
+// One brand card per language (scripts/generate-og-images.mjs), matching the
+// name and job title the CV header uses (src/components/cv/Resume.astro).
+const OG_IMAGE_ALT: Record<Lang, string> = {
+  es: 'Jesús Bonete Sánchez — Desarrollador .NET Senior',
+  en: 'Jesús Bonete Sánchez — Senior .NET Developer',
+}
 
 const {
+  lang,
   title,
   description,
   alternates,
-  ogImage = new URL(
-    'https://img.icons8.com/?size=100&id=9918&format=png&color=000000',
-  ),
+  ogImage = new URL(`/og-${lang}.png`, SITE),
 } = Astro.props
 ---
 
@@ -52,9 +57,13 @@ const {
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={OG_IMAGE_ALT[lang]} />
 
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:url" content={canonicalURL} />
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
 <meta property="twitter:image" content={ogImage} />
+<meta property="twitter:image:alt" content={OG_IMAGE_ALT[lang]} />
