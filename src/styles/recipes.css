@@ -1424,7 +1424,12 @@ html.theme-transition *::after {
 
 .contact__aside {
   display: grid;
-  place-items: end center;
+  place-items: center;
+}
+
+.contact__aside picture {
+  display: grid;
+  place-items: center;
 }
 
 .contact__portrait {
