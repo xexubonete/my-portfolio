@@ -1,0 +1,75 @@
+name: External link check
+
+on:
+  schedule:
+    # Monday 06:00 UTC.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: link-check
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  ISSUE_TITLE: 'Enlaces externos rotos'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v2
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build site
+        run: pnpm build
+
+      - name: Check external links
+        id: check
+        continue-on-error: true
+        run: pnpm check:links -- --out=/tmp/link-report.md
+
+      - name: Open or update the broken-links issue
+        if: steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          existing=$(gh issue list --state open --json number,title \
+            --jq ".[] | select(.title == \"$ISSUE_TITLE\") | .number" | head -n1)
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --body-file /tmp/link-report.md
+            gh issue comment "$existing" --body "Todavía hay enlaces rotos; ver cuerpo actualizado arriba."
+          else
+            gh issue create --title "$ISSUE_TITLE" --body-file /tmp/link-report.md
+          fi
+
+      - name: Close the broken-links issue if everything is fine
+        if: steps.check.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          existing=$(gh issue list --state open --json number,title \
+            --jq ".[] | select(.title == \"$ISSUE_TITLE\") | .number" | head -n1)
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "Todos los enlaces externos responden correctamente; cerrando."
+            gh issue close "$existing"
+          fi
+
+      - name: Fail the job if links were broken
+        if: steps.check.outcome == 'failure'
+        run: exit 1
