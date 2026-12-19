@@ -41,7 +41,26 @@ jobs:
       - name: Regenerate CV PDFs
         run: pnpm cv:pdf
 
-      - name: Open a PR if the PDFs changed
+      - name: Compare PDF text with main
+        id: compare-pdf-text
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main
+          changed=false
+          for pdf in public/CV_Jesus_Bonete_ES.pdf public/CV_Jesus_Bonete_EN.pdf; do
+            baseline_pdf=$(mktemp)
+            git show "origin/main:$pdf" > "$baseline_pdf"
+            baseline_text=$(pdftotext "$baseline_pdf" - | tr -s '[:space:]' ' ')
+            generated_text=$(pdftotext "$pdf" - | tr -s '[:space:]' ' ')
+            rm -f "$baseline_pdf"
+            if [[ "$baseline_text" != "$generated_text" ]]; then
+              changed=true
+            fi
+          done
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+      - name: Open a PR if the PDF text changed
+        if: steps.compare-pdf-text.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -55,4 +74,4 @@ jobs:
           title: 'chore(cv): refresh monthly resume PDFs'
           body: |
             Regenerated the Spanish and English CV PDFs from the current site data.
-            This pull request is created only when the generated PDFs change.
+            This pull request is created only when the extracted CV text differs from main.
