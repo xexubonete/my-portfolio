@@ -49,10 +49,10 @@ describe('collectExternalLinks', () => {
     }
     const byUrl = collectExternalLinks(pages, 'xexubonete.dev')
 
-    assert.deepEqual(
-      [...byUrl.get('https://github.com/xexubonete')].sort(),
-      ['/en/index.html', '/es/index.html'],
-    )
+    assert.deepEqual([...byUrl.get('https://github.com/xexubonete')].sort(), [
+      '/en/index.html',
+      '/es/index.html',
+    ])
     assert.deepEqual([...byUrl.get('https://cafler.com/')], ['/en/work.html'])
   })
 })

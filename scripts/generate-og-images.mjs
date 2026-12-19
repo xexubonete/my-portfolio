@@ -166,7 +166,11 @@ try {
     await writeFile(tmpHtml, html(copy))
 
     const page = await browser.newPage()
-    await page.setViewport({ width: WIDTH, height: HEIGHT, deviceScaleFactor: SCALE })
+    await page.setViewport({
+      width: WIDTH,
+      height: HEIGHT,
+      deviceScaleFactor: SCALE,
+    })
     await page.goto(pathToFileURL(tmpHtml).href, { waitUntil: 'load' })
     await page.evaluate(() => document.fonts.ready)
 

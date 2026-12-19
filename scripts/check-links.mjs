@@ -127,9 +127,8 @@ for (const file of files) {
   pages[path.relative(dir, file)] = await readFile(file, 'utf8')
 }
 
-const siteHost = new URL(
-  process.env.SITE_URL ?? 'https://xexubonete.dev',
-).hostname
+const siteHost = new URL(process.env.SITE_URL ?? 'https://xexubonete.dev')
+  .hostname
 const byUrl = collectExternalLinks(pages, siteHost)
 const urls = [...byUrl.keys()].sort()
 
