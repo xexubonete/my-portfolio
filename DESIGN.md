@@ -213,7 +213,7 @@ current status as a `.beacon` pill. Then eyebrow `welcome`, the name as two
 stacked lines of `--text-hero` (60 → 136 px) in condensed Bricolage, `Bonete`
 in orange paint; the laptop memoji sits beside it in its own grid column
 (5.5 → 13 rem), so the two never overlap at any width. Under that: the lead
-sentence in display type, and *one* short paragraph at `--text-sm` — the
+sentence in display type, and _one_ short paragraph at `--text-sm` — the
 second paragraph that used to run beside it moved to the "About me" column,
 so the first view reads as a page, not a dashboard. Last, three actions:
 `.btn--accent` (write), `.btn--outline` (download the CV) and a `.link-arrow`
@@ -336,10 +336,10 @@ tape, and animating `width`/`height`/`top`/`left`. Two additions since the
 "minimal first view" pass break the old "no cursor followers" rule on
 purpose — both are progressive, JS-only layers that never block content:
 
-| Where               | What                                                                                                                                  | Token                       |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| First visit, once   | `jesús` sets, a dot falls into `jesús.`, the overlay fades — ~1.9 s, skippable by click/key/scroll, `sessionStorage`-gated, never under reduced motion or no-JS. | `--ease-spring`, `--ease-out` |
-| Pointer, fine only  | A soft accent-tinted glow follows the cursor, one rAF loop writing `--x`/`--y` into a `transform` (never `top`/`left`). `pointer-events: none`, z-index behind all content. Off on coarse/touch pointers and under reduced motion. | — |
+| Where              | What                                                                                                                                                                                                                               | Token                         |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| First visit, once  | `jesús` sets, a dot falls into `jesús.`, the overlay fades — ~1.9 s, skippable by click/key/scroll, `sessionStorage`-gated, never under reduced motion or no-JS.                                                                   | `--ease-spring`, `--ease-out` |
+| Pointer, fine only | A soft accent-tinted glow follows the cursor, one rAF loop writing `--x`/`--y` into a `transform` (never `top`/`left`). `pointer-events: none`, z-index behind all content. Off on coarse/touch pointers and under reduced motion. | —                             |
 
 `src/components/layout/IntroAnimation.astro` and `CursorGlow.astro` carry
 both; their recipes live in `recipes.css` under "Intro" and "Cursor glow".

@@ -109,15 +109,18 @@ const items = [
       var steps = []
       for (var i = 0; i <= 20; i++) steps.push(i / 20)
 
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          var target = targets.filter(function (t) {
-            return t.el === entry.target
-          })[0]
-          if (target) target.ratio = entry.intersectionRatio
-        })
-        updateActive()
-      }, { threshold: steps })
+      var io = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            var target = targets.filter(function (t) {
+              return t.el === entry.target
+            })[0]
+            if (target) target.ratio = entry.intersectionRatio
+          })
+          updateActive()
+        },
+        { threshold: steps },
+      )
 
       targets.forEach(function (target) {
         io.observe(target.el)
