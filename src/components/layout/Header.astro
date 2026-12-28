@@ -14,8 +14,9 @@ const { nav, a11y } = t(lang)
 
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href={pagePath(lang, 'home')} aria-label={nav.home}>
+    <a class="brand" href={pagePath(lang, 'home')}>
       <span class="brand__label">{nav.brand}</span>
+      <span class="sr-only">— {nav.home}</span>
     </a>
     <nav class="site-nav" aria-label={a11y.mainNav}>
       <a

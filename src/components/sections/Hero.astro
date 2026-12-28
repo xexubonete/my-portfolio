@@ -1,34 +1,86 @@
 ---
 import ExpYears from '@/components/ui/ExpYears.astro'
-import { experienceByLang, t, type Lang } from '@/i18n'
+import Glyph from '@/components/ui/Glyph.astro'
+import { experienceByLang, pagePath, t, type Lang } from '@/i18n'
 
 interface Props {
   lang: Lang
 }
 
 const { lang } = Astro.props
-const { intro, titleBlock, experience } = t(lang)
+const { intro, titleBlock, experience, contact, cv, a11y } = t(lang)
 
 // The title block mirrors the most recent role, so it follows constants*.ts.
 const [latest] = experienceByLang[lang]
+const emailItem = contact.items.find((item) => item.href.startsWith('mailto:'))!
+const cvPath = pagePath(lang, 'cv')
 ---
 
 <section class="hero" id="hero" aria-labelledby="hero-title">
   <div class="wrap">
+    <p class="hero__meta eyebrow rise">
+      <span>
+        <span class="sr-only">{titleBlock.based}: </span>
+        {titleBlock.basedValue}
+      </span>
+      <span aria-hidden="true">·</span>
+      {/* Hidden until the client script fills in Elda's local time, so a
+          visitor with no JavaScript never sees a stale build-time clock. */}
+      <span class="hero__clock-wrap" hidden>
+        <span>
+          <span class="sr-only">{a11y.localTime}: </span>
+          <span class="hero__clock" data-clock="Europe/Madrid"></span>
+        </span>
+        <span aria-hidden="true">·</span>
+      </span>
+      <span>
+        <span class="sr-only">{titleBlock.status}: </span>
+        <span class="beacon">{titleBlock.available}</span>
+      </span>
+    </p>
+
     <div class="hero__top">
       <div class="hero__name-block">
-        <p class="eyebrow eyebrow--accent rise">{intro.eyebrow}</p>
+        <p class="hero__greeting rise" style="--reveal-delay: 60ms">
+          {intro.eyebrow}
+        </p>
         <h1 class="hero__name" id="hero-title">
-          <span class="rise" style="--reveal-delay: 80ms">
+          <span class="rise" style="--reveal-delay: 140ms">
             {intro.name[0]}
-          </span>
-          <span class="accent-line rise" style="--reveal-delay: 160ms">
-            {intro.name[1]}
+            <span class="accent-line">.</span>
           </span>
         </h1>
+        <p class="lead rise" style="--reveal-delay: 220ms">
+          {intro.lead}
+        </p>
+        <p class="prose rise" style="--reveal-delay: 280ms">
+          {intro.paragraphs[0]}
+        </p>
+        <div class="hero__actions rise" style="--reveal-delay: 340ms">
+          <a class="btn btn--accent" href={emailItem.href}>
+            {emailItem.label}
+            <Glyph name="arrow" class="arrow btn__arrow" />
+          </a>
+          <a
+            class="btn btn--outline"
+            href={cvPath}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {cv.download}
+            <Glyph name="arrow-down" class="arrow btn__arrow" />
+            <span class="sr-only">{a11y.external}</span>
+          </a>
+          <a class="link-arrow" href="#experience">
+            {experience.heroCta}
+            <Glyph name="arrow-down" class="arrow" />
+          </a>
+        </div>
       </div>
-      <div class="hero__portrait rise" style="--reveal-delay: 280ms">
+
+      <aside class="hero__card rise" style="--reveal-delay: 400ms">
         <img
+          class="hero__portrait"
           src="/me.png"
           alt={intro.photoAlt}
           width="420"
@@ -36,37 +88,19 @@ const [latest] = experienceByLang[lang]
           fetchpriority="high"
           decoding="async"
         />
-      </div>
-    </div>
-
-    <dl class="title-block rise" style="--reveal-delay: 360ms">
-      <div class="title-block__field">
-        <dt class="eyebrow">{titleBlock.role}</dt>
-        <dd class="title-block__value">{latest.position}</dd>
-      </div>
-      <div class="title-block__field">
-        <dt class="eyebrow">{titleBlock.based}</dt>
-        <dd class="title-block__value">{titleBlock.basedValue}</dd>
-      </div>
-      <div class="title-block__field">
-        <dt class="eyebrow">{titleBlock.experience}</dt>
-        <dd class="title-block__value">
-          <ExpYears template={experience.years} />
-        </dd>
-      </div>
-      <div class="title-block__field">
-        <dt class="eyebrow">{titleBlock.status}</dt>
-        <dd class="title-block__value">
-          <span class="beacon">{titleBlock.available}</span>
-        </dd>
-      </div>
-    </dl>
-
-    <div class="hero__intro rise" style="--reveal-delay: 440ms">
-      <p class="lead" set:html={intro.lead} />
-      {intro.paragraphs.map((paragraph) => (
-        <p class="prose">{paragraph}</p>
-      ))}
+        <dl class="hero__card-fields">
+          <div class="hero__card-field">
+            <dt class="eyebrow">{titleBlock.role}</dt>
+            <dd>{latest.position}</dd>
+          </div>
+          <div class="hero__card-field">
+            <dt class="eyebrow">{titleBlock.experience}</dt>
+            <dd>
+              <ExpYears template={experience.years} />
+            </dd>
+          </div>
+        </dl>
+      </aside>
     </div>
   </div>
 </section>

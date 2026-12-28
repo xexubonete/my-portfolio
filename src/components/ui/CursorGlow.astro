@@ -1,0 +1,44 @@
+{/*
+  A soft ambient glow that follows the pointer across the whole page. It
+  sits behind every other element (z-index: -1 in the root stacking
+  context, see recipes.css), updates only CSS custom properties from a
+  rAF-batched pointermove listener, and never attaches on touch/coarse
+  pointers or under reduced motion — matching the CSS media guard in
+  recipes.css so neither layer does the work alone.
+*/}
+<div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+
+<script is:inline>
+  ;(function () {
+    var glow = document.getElementById('cursor-glow')
+    if (!glow) return
+
+    var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!fine || reduced) return
+
+    var pending = false
+    var x = 0
+    var y = 0
+
+    function apply() {
+      pending = false
+      glow.style.setProperty('--gx', x + 'px')
+      glow.style.setProperty('--gy', y + 'px')
+    }
+
+    window.addEventListener(
+      'pointermove',
+      function (event) {
+        x = event.clientX
+        y = event.clientY
+        glow.classList.add('is-active')
+        if (!pending) {
+          pending = true
+          requestAnimationFrame(apply)
+        }
+      },
+      { passive: true },
+    )
+  })()
+</script>

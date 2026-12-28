@@ -9,6 +9,7 @@ import Projects from '@/components/sections/Projects.astro'
 import Quote from '@/components/sections/Quote.astro'
 import Stack from '@/components/sections/Stack.astro'
 import Tape from '@/components/sections/Tape.astro'
+import PipelineRail from '@/components/ui/PipelineRail.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import { t, type Lang } from '@/i18n'
 
@@ -27,8 +28,10 @@ const { meta } = t(lang)
   page="home"
   title={meta.title}
   description={meta.description}
+  showIntro
 >
   <main id="main">
+    <PipelineRail lang={lang} />
     <Hero lang={lang} />
     <Tape lang={lang} />
 

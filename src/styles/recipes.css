@@ -542,7 +542,7 @@ html.theme-transition *::after {
 /* Hero ─────────────────────────────────────────────────────────────────── */
 .hero {
   position: relative;
-  padding-block: var(--space-6) var(--space-7);
+  padding-block: var(--space-8) var(--space-8);
   overflow: clip;
 }
 
@@ -562,17 +562,49 @@ html.theme-transition *::after {
   position: relative;
 }
 
-/* Name on the left, the portrait in its own column on the right. Both are
-   grid items, so nothing overlaps at any width. */
+/* The meta line: location, live local time and the status beacon. Plain
+   mono, no field labels (those survive as sr-only text for screen readers). */
+.hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0 0 var(--space-6);
+}
+
+.hero__clock-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.hero__meta .beacon {
+  margin-left: 0.1em;
+}
+
+/* Name block on top, the compact card beside it from 60rem up. */
 .hero__top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-4);
-  align-items: end;
+  gap: var(--space-7);
+  align-items: start;
+}
+
+@media (min-width: 60rem) {
+  .hero__top {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+  }
+}
+
+.hero__greeting {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-body);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  color: var(--color-text-muted);
 }
 
 .hero__name {
-  margin: var(--space-2) 0 0;
+  margin: 0 0 var(--space-5);
   font-size: var(--text-hero);
   line-height: 0.86;
   font-family: var(--font-display);
@@ -583,7 +615,7 @@ html.theme-transition *::after {
   text-wrap: balance;
 }
 
-.hero__name span {
+.hero__name > span {
   display: block;
 }
 
@@ -591,89 +623,63 @@ html.theme-transition *::after {
   color: var(--color-accent-vivid);
 }
 
-/* The memoji: cropped by a circle, registration marks at the corners, sized
-   to the two lines of the name so the pair reads as one block. */
-.hero__portrait {
-  position: relative;
-  width: clamp(5.5rem, 3rem + 11vw, 13rem);
-  aspect-ratio: 1;
-  margin: 0.5rem 0.5rem 0 0;
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-6);
 }
 
-.hero__portrait img {
-  width: 100%;
-  height: 100%;
+/* The compact card: a small portrait beside (phones) or above (desktop) the
+   role and years-of-experience fields — what the title block used to do,
+   now beside the text instead of spanning full width under it. */
+.hero__card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+}
+
+@media (min-width: 60rem) {
+  .hero__card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.hero__card .hero__portrait {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
   object-fit: cover;
   object-position: center 20%;
-  border-radius: 50%;
   background: var(--color-surface-2);
   border: 1px solid var(--color-border-strong);
 }
 
-.hero__portrait::before,
-.hero__portrait::after {
-  content: '';
-  position: absolute;
-  width: 1rem;
-  height: 1rem;
-  border: 0 solid var(--color-text);
-  pointer-events: none;
-}
-
-.hero__portrait::before {
-  top: -0.5rem;
-  left: -0.5rem;
-  border-top-width: 1px;
-  border-left-width: 1px;
-}
-
-.hero__portrait::after {
-  bottom: -0.5rem;
-  right: -0.5rem;
-  border-bottom-width: 1px;
-  border-right-width: 1px;
-}
-
-/* Title block: the mono field box of a drawing sheet. */
-.title-block {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: var(--space-5);
-  border-top: 1px solid var(--color-border-strong);
-  border-bottom: 1px solid var(--color-border-strong);
-}
-
-@media (min-width: 48rem) {
-  .title-block {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+@media (min-width: 60rem) {
+  .hero__card .hero__portrait {
+    width: 5rem;
+    height: 5rem;
   }
 }
 
-.title-block__field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-4) var(--space-3) 0;
+.hero__card-fields {
+  display: grid;
+  gap: var(--space-3);
   min-width: 0;
 }
 
-.title-block__field + .title-block__field {
-  padding-left: var(--space-4);
-  border-left: 1px solid var(--color-border);
+.hero__card-field dt {
+  margin-bottom: 0.2em;
 }
 
-@media (max-width: 47.99rem) {
-  .title-block__field:nth-child(odd) {
-    border-left: 0;
-    padding-left: 0;
-  }
-
-  .title-block__field:nth-child(n + 3) {
-    border-top: 1px solid var(--color-border);
-  }
-}
-
-.title-block__value {
+.hero__card-field dd {
   font-family: var(--font-body);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -681,39 +687,8 @@ html.theme-transition *::after {
   overflow-wrap: anywhere;
 }
 
-.title-block__value .beacon {
-  margin-top: 0.1em;
-}
-
-/* Intro: the lead sentence and the two paragraphs as three columns on the
-   desktop sheet, lead + one column on tablets, a stack on phones. */
-.hero__intro {
-  display: grid;
-  gap: var(--space-4) var(--space-6);
-  margin-top: var(--space-5);
-}
-
-@media (min-width: 48rem) {
-  .hero__intro {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
-
-  .hero__intro .lead {
-    grid-row: span 2;
-  }
-}
-
-@media (min-width: 64rem) {
-  .hero__intro {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .hero__intro .lead {
-    grid-row: auto;
-  }
-}
-
 .lead {
+  margin-top: 0;
   font-family: var(--font-display);
   font-weight: 500;
   font-stretch: 90%;
@@ -721,6 +696,7 @@ html.theme-transition *::after {
   line-height: 1.2;
   letter-spacing: var(--tracking-heading);
   text-wrap: balance;
+  max-width: var(--content-narrow);
 }
 
 .lead b,
@@ -730,9 +706,11 @@ html.theme-transition *::after {
 }
 
 .prose {
+  margin-top: var(--space-4);
+  max-width: var(--content-narrow);
   font-size: var(--text-base);
   line-height: var(--leading-normal);
-  color: var(--color-text);
+  color: var(--color-text-muted);
 }
 
 @media (min-width: 48rem) {
@@ -1691,4 +1669,141 @@ html.theme-transition *::after {
 
 .not-found__portrait {
   width: clamp(7rem, 8rem + 10vw, 20rem);
+}
+
+/* Intro overlay ─────────────────────────────────────────────────────────── 
+   "jesús" types in, a dot falls to close it, then the whole thing fades to
+   reveal the real page beneath (see IntroOverlay.astro for the lifecycle:
+   once per session, skippable, removed entirely under reduced motion or
+   with no JavaScript). Fixed and full-viewport, so it never shifts layout. */
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg);
+  opacity: 1;
+  transition: opacity 260ms var(--ease-out);
+}
+
+.intro-overlay.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-name {
+  margin: 0;
+  color: var(--color-text);
+}
+
+.intro-letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.35em);
+  animation: intro-letter-in 420ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+.intro-dot {
+  display: inline-block;
+  color: var(--color-accent);
+  opacity: 0;
+  transform: translateY(-2.4em) scale(0.5);
+  animation: intro-dot-fall 480ms var(--ease-spring) both;
+  animation-delay: 560ms;
+}
+
+@keyframes intro-letter-in {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes intro-dot-fall {
+  60% {
+    opacity: 1;
+    transform: translateY(0.08em) scale(1.2);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-overlay {
+    display: none !important;
+  }
+}
+
+/* Cursor glow ───────────────────────────────────────────────────────────── 
+   A soft radial wash that follows the pointer, set from rAF-batched CSS
+   custom properties only (--gx/--gy): no layout-triggering properties ever
+   change. Decorative, so it sits low in paint order (z-index: -1 within the
+   root stacking context) and never intercepts input. */
+.cursor-glow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    40rem circle at var(--gx, 50%) var(--gy, 35%),
+    color-mix(in srgb, var(--color-accent) 14%, transparent),
+    transparent 70%
+  );
+  transition: opacity var(--duration-slow) var(--ease-out);
+}
+
+.cursor-glow.is-active {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-glow {
+    display: none;
+  }
+}
+
+/* Pipeline rail ──────────────────────────────────────────────────────────
+   The own-idea motion piece: section numbers as CI/CD pipeline stages. Every
+   segment is a real anchor link (works with no CSS/JS at all); the fill and
+   the "current" highlight are a progressive enhancement from one
+   IntersectionObserver in PipelineRail.astro. */
+.pipeline {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 60;
+  display: flex;
+  gap: 2px;
+  height: 4px;
+}
+
+.pipeline__stage {
+  flex: 1;
+  background: var(--color-border);
+  transition: background-color var(--duration-base) var(--ease-out);
+}
+
+.pipeline__stage:hover,
+.pipeline__stage:focus-visible {
+  background: var(--color-accent);
+}
+
+.pipeline__stage.is-done {
+  background: var(--color-accent);
+}
+
+.pipeline__stage.is-current {
+  background: var(--color-accent-vivid);
+}
+
+@media (max-width: 47.99rem) {
+  .pipeline {
+    height: 3px;
+  }
 }

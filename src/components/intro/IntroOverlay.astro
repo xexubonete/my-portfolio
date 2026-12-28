@@ -1,0 +1,98 @@
+{/*
+  The splash before the portfolio: lowercase "jesús" types in, a dot falls
+  into place to close it, then the overlay fades to reveal the real hero
+  underneath (already in the HTML — nothing here is load-bearing content).
+
+  Shown once per browser session, skipped entirely under reduced motion or
+  with JavaScript off, and skippable at any point by a click, a key or a
+  scroll/wheel/touch. It never shifts layout: it is `position: fixed` on top
+  of a page that is already fully laid out.
+
+  Keep the JS `DURATION` below in step with the CSS animation delays in
+  recipes.css (.intro-letter / .intro-dot): last letter delay + its duration,
+  then the dot's delay + its duration, then a short hold.
+*/}
+<div class="intro-overlay" id="intro-overlay" aria-hidden="true">
+  <p class="intro-name display-hero display">
+    <span class="intro-letter" style="--i: 0">
+      j
+    </span>
+    <span class="intro-letter" style="--i: 1">
+      e
+    </span>
+    <span class="intro-letter" style="--i: 2">
+      s
+    </span>
+    <span class="intro-letter" style="--i: 3">
+      ú
+    </span>
+    <span class="intro-letter" style="--i: 4">
+      s
+    </span>
+    <span class="intro-dot">.</span>
+  </p>
+</div>
+
+<noscript>
+  <style>
+    .intro-overlay {
+      display: none;
+    }
+  </style>
+</noscript>
+
+<script is:inline>
+  ;(function () {
+    var overlay = document.getElementById('intro-overlay')
+    if (!overlay) return
+
+    var KEY = 'jb-intro-shown'
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    var shown = false
+    try {
+      shown = sessionStorage.getItem(KEY) === '1'
+    } catch (e) {
+      /* Storage blocked (private mode, etc.): treat as not shown. */
+    }
+
+    if (reduced || shown) {
+      overlay.remove()
+      return
+    }
+
+    try {
+      sessionStorage.setItem(KEY, '1')
+    } catch (e) {
+      /* Nothing to persist; it will just play again next load. */
+    }
+
+    // Keep in sync with the .intro-letter / .intro-dot timings in
+    // recipes.css: dot delay (560ms) + its duration (480ms) + a short hold.
+    var DURATION = 1600
+    var finished = false
+    var timer = window.setTimeout(finish, DURATION)
+
+    function finish() {
+      if (finished) return
+      finished = true
+      window.clearTimeout(timer)
+      overlay.classList.add('is-leaving')
+      var remove = function () {
+        overlay.removeEventListener('transitionend', remove)
+        overlay.remove()
+      }
+      overlay.addEventListener('transitionend', remove)
+      // Safety net in case transitionend never fires.
+      window.setTimeout(function () {
+        if (overlay.isConnected) overlay.remove()
+      }, 500)
+    }
+
+    var opts = { once: true, passive: true }
+    document.addEventListener('click', finish, { once: true })
+    document.addEventListener('keydown', finish, { once: true })
+    document.addEventListener('scroll', finish, opts)
+    document.addEventListener('wheel', finish, opts)
+    document.addEventListener('touchstart', finish, opts)
+  })()
+</script>

@@ -36,6 +36,10 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   font-size: var(--text-base);
+  /* Establishes body's own stacking context (with no positioning side
+     effects) so a z-index: -1 descendant, like the cursor glow, paints
+     above body's own background instead of being hidden behind it. */
+  isolation: isolate;
   transition:
     background-color var(--duration-base) var(--ease-out),
     color var(--duration-base) var(--ease-out);

@@ -1,0 +1,86 @@
+---
+// Own motion idea: the page's quiet section numbers (01, 02, …) read as the
+// stages of a CI/CD pipeline — the exact kind of thing on the captain's own
+// stack (Azure DevOps Pipelines, Jenkins, GitHub Actions). A thin bar fixed
+// under the header lights up each stage as its section scrolls into view,
+// and doubles as a real in-page jump list: every segment is a plain anchor,
+// so it works with no JavaScript and no CSS too.
+import { t, type Lang } from '@/i18n'
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const { experience, skills, projects, goals, profile, contact, a11y } = t(lang)
+
+const stages = [
+  { num: '01', id: 'experience', label: experience.sectionTitle },
+  { num: '02', id: 'stack', label: skills.title },
+  { num: '03', id: 'projects', label: projects.title },
+  { num: '04', id: 'goals', label: goals.title },
+  { num: '05', id: 'profile', label: profile.title },
+  { num: '06', id: 'contact', label: contact.title },
+]
+---
+
+<nav class="pipeline" aria-label={a11y.sectionNav} id="pipeline-rail">
+  {stages.map((stage) => (
+    <a
+      class="pipeline__stage"
+      href={`#${stage.id}`}
+      data-target={stage.id}
+      title={`${stage.num} — ${stage.label}`}
+    >
+      <span class="sr-only">
+        {stage.num} — {stage.label}
+      </span>
+    </a>
+  ))}
+</nav>
+
+<script is:inline>
+  ;(function () {
+    // Rendered above the sections it targets, so its own ids may not exist
+    // in the DOM yet when this classic script runs during parsing.
+    var init = function () {
+      var rail = document.getElementById('pipeline-rail')
+      if (!rail) return
+      var stages = Array.prototype.slice.call(
+        rail.querySelectorAll('.pipeline__stage'),
+      )
+      var targets = stages.map(function (el) {
+        return document.getElementById(el.dataset.target)
+      })
+
+      if (!('IntersectionObserver' in window)) return
+
+      var setCurrent = function (index) {
+        stages.forEach(function (el, i) {
+          el.classList.toggle('is-done', i < index)
+          el.classList.toggle('is-current', i === index)
+        })
+      }
+
+      var io = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return
+            var index = targets.indexOf(entry.target)
+            if (index !== -1) setCurrent(index)
+          })
+        },
+        { rootMargin: '-45% 0px -45% 0px' },
+      )
+      targets.forEach(function (target) {
+        if (target) io.observe(target)
+      })
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init)
+    } else {
+      init()
+    }
+  })()
+</script>

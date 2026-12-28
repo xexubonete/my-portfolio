@@ -2,6 +2,8 @@
 import Footer from '@/components/layout/Footer.astro'
 import HeadSEO from '@/components/layout/HeadSEO.astro'
 import Header from '@/components/layout/Header.astro'
+import IntroOverlay from '@/components/intro/IntroOverlay.astro'
+import CursorGlow from '@/components/ui/CursorGlow.astro'
 import Sprite from '@/components/ui/Sprite.astro'
 import { t, type Lang, type PageId } from '@/i18n'
 
@@ -11,9 +13,18 @@ interface Props {
   title: string
   description: string
   ogImage?: URL | undefined
+  /** Only the home page plays the "jesús." splash. */
+  showIntro?: boolean
 }
 
-const { lang, page, title, description, ogImage } = Astro.props
+const {
+  lang,
+  page,
+  title,
+  description,
+  ogImage,
+  showIntro = false,
+} = Astro.props
 const { a11y } = t(lang)
 ---
 
@@ -39,6 +50,8 @@ const { a11y } = t(lang)
     </noscript>
   </head>
   <body>
+    {showIntro && <IntroOverlay />}
+    <CursorGlow />
     <Sprite />
     <a class="skip-link" href="#main">
       {a11y.skip}
@@ -60,6 +73,31 @@ const { a11y } = t(lang)
         document.querySelectorAll('[data-exp-plus]').forEach(function (el) {
           el.textContent = el.dataset[key].replace('{n}', years)
         })
+
+        // The hero's live local time: no build-time value is rendered (it
+        // would go stale between builds), so the clock and its leading
+        // separator stay hidden until this runs.
+        var clocks = document.querySelectorAll('[data-clock]')
+        if (clocks.length && 'Intl' in window) {
+          var formatters = {}
+          var tick = function () {
+            clocks.forEach(function (el) {
+              var zone = el.dataset.clock
+              var fmt =
+                formatters[zone] ||
+                (formatters[zone] = new Intl.DateTimeFormat([], {
+                  timeZone: zone,
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  hour12: false,
+                }))
+              el.textContent = fmt.format(new Date())
+              el.closest('.hero__clock-wrap').hidden = false
+            })
+          }
+          tick()
+          setInterval(tick, 30000)
+        }
 
         // Reveal on scroll: one IntersectionObserver, fires once per section.
         var sections = document.querySelectorAll('[data-reveal]')

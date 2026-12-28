@@ -12,6 +12,10 @@ type Content = {
     external: string
     openCv: string
     cvPreview: string
+    /** sr-only label prefixing the hero's live Elda clock. */
+    localTime: string
+    /** Accessible name for the pipeline rail's quick-nav landmark. */
+    sectionNav: string
   }
   nav: { brand: string; home: string }
   intro: {
@@ -45,6 +49,8 @@ type Content = {
     pageLead: string
     roles: string
     viewMore: string
+    /** The hero's "see experience" action, scrolling to this section. */
+    heroCta: string
     stack: string
     eyebrow: string
     back: string
@@ -188,15 +194,16 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       external: '(se abre en una pestaña nueva)',
       openCv: 'Abrir el CV',
       cvPreview: 'Vista previa del CV',
+      localTime: 'Hora local en Elda',
+      sectionNav: 'Navegación por secciones',
     },
     nav: { brand: 'dotnet developer', home: 'Inicio' },
     intro: {
-      eyebrow: 'bienvenido',
+      eyebrow: 'Hola, soy',
       name: ['Jesús', 'Bonete'],
-      lead: 'Hola, soy <b>Jesús Bonete</b>, desarrollador backend enfocado en crear aplicaciones eficientes y escalables.',
+      lead: 'Desarrollador backend enfocado en crear aplicaciones eficientes y escalables.',
       paragraphs: [
         'Me especializo en servicios robustos y seguros, optimización de bases de datos e integración impecable con el frontend desde el servidor. La IA es el núcleo de mi forma de trabajar: la integro en mi día a día para desarrollar más rápido, automatizar tareas repetitivas y elevar la calidad del código sin sacrificar buenas prácticas.',
-        'Saco el máximo partido de LLMs, agentes y asistentes como Claude, Gemini o Google Antigravity para acelerar cada fase, de la arquitectura al despliegue, tomando mejores decisiones en menos tiempo. Cuido el código limpio, la arquitectura sólida y el crecimiento en cada proyecto. Apasionado de la tecnología, siempre busco nuevos retos.',
       ],
       photoAlt: 'memoji de Jesús Bonete',
     },
@@ -217,6 +224,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       pageLead: 'Experiencia laboral',
       roles: 'puestos',
       viewMore: 'Ver más',
+      heroCta: 'Ver experiencia',
       stack: 'Stack:',
       eyebrow: '01 — Experiencia',
       back: 'Volver al inicio',
@@ -255,6 +263,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
     about: {
       title: 'Sobre mí',
       paragraphs: [
+        'Saco el máximo partido de LLMs, agentes y asistentes como Claude, Gemini o Google Antigravity para acelerar cada fase, de la arquitectura al despliegue, tomando mejores decisiones en menos tiempo. Cuido el código limpio, la arquitectura sólida y el crecimiento en cada proyecto. Apasionado de la tecnología, siempre busco nuevos retos.',
         'Mas allá de la programación, me apasiona entrenar🏋️‍♂️ y llevar una vida saludable🍏.',
         'Otra afición que practico es jugar a airsoft🎖️ los fines de semana.',
       ],
@@ -354,15 +363,16 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       external: '(opens in a new tab)',
       openCv: 'Open the CV',
       cvPreview: 'CV preview',
+      localTime: 'Local time in Elda',
+      sectionNav: 'Section navigation',
     },
     nav: { brand: 'dotnet developer', home: 'Home' },
     intro: {
-      eyebrow: 'welcome',
+      eyebrow: "Hi, I'm",
       name: ['Jesús', 'Bonete'],
-      lead: "Hi, I'm <b>Jesús Bonete</b>, a backend dev focused on building efficient and scalable applications.",
+      lead: 'A backend dev focused on building efficient and scalable applications.',
       paragraphs: [
         'I specialize in robust, secure services, database optimization and seamless integration with the frontend from the server side. AI is at the core of how I work: I weave it into my daily workflow to build faster, automate repetitive tasks and raise code quality without compromising best practices.',
-        "I make the most of LLMs, agents and assistants like Claude, Gemini, and Google Antigravity to speed up every phase, from architecture to deployment, making better decisions in less time. I care about clean code, solid architecture and growing with every project. Passionate about technology, I'm always after new challenges.",
       ],
       photoAlt: 'memoji of Jesús Bonete',
     },
@@ -383,6 +393,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       pageLead: 'Work experience',
       roles: 'roles',
       viewMore: 'View more',
+      heroCta: 'View experience',
       stack: 'Stack:',
       eyebrow: '01 — Experience',
       back: 'Back home',
@@ -421,6 +432,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
     about: {
       title: 'About me',
       paragraphs: [
+        "I make the most of LLMs, agents and assistants like Claude, Gemini, and Google Antigravity to speed up every phase, from architecture to deployment, making better decisions in less time. I care about clean code, solid architecture and growing with every project. Passionate about technology, I'm always after new challenges.",
         "Beyond coding, I'm passionate about the gym 🏋️‍♂️ and living a healthy lifestyle 🍏.",
         'Another hobby of mine is playing airsoft 🎖️ on weekends.',
       ],
