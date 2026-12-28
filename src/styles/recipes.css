@@ -476,13 +476,14 @@ html.theme-transition *::after {
     color var(--duration-fast) var(--ease-out);
 }
 
-.lang-switch a:hover {
-  color: var(--color-text);
+.lang-switch a:hover,
+.lang-switch a:focus-visible {
+  color: var(--color-accent);
 }
 
 .lang-switch [aria-current='true'] {
-  background: var(--color-text);
-  color: var(--color-bg);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
 }
 
 /* Theme toggle: a 36px round button; the glyph is inline SVG. */
@@ -1493,8 +1494,9 @@ html.theme-transition *::after {
   gap: var(--space-4);
 }
 
-.site-footer a:hover {
-  color: var(--color-text);
+.site-footer a:hover,
+.site-footer a:focus-visible {
+  color: var(--color-accent);
 }
 
 /* Work page ─────────────────────────────────────────────────────────────── */
