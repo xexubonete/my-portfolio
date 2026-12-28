@@ -981,8 +981,8 @@ html.theme-transition *::after {
 
 .exp__company {
   display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
+  align-items: flex-start;
+  flex-wrap: nowrap;
   gap: 0.35em;
   max-width: 100%;
   font-family: var(--font-display);
@@ -995,6 +995,7 @@ html.theme-transition *::after {
 
 .company__name {
   min-width: 0;
+  flex: 1 1 auto;
 }
 
 .company__tail {
@@ -1349,10 +1350,6 @@ html.theme-transition *::after {
   .contact {
     grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
   }
-
-  .contact__aside picture {
-    transform: translate(-11px, 7px);
-  }
 }
 
 .contact__links {
@@ -1431,6 +1428,12 @@ html.theme-transition *::after {
 
 .contact__portrait {
   width: min(100%, 12rem);
+  /* me_chillin.png's opaque pixels sit low and slightly left of its 420x420
+     canvas (alpha bounding box [1,64]-[413,419]): centre those pixels in the
+     cell, not the transparent canvas, by translating back by half the gap
+     on each axis. Percentages of the image's own box, so this holds at every
+     rendered size. */
+  transform: translate(0.714%, -7.5%);
 }
 
 @media (max-width: 47.99rem) {
@@ -1476,9 +1479,21 @@ html.theme-transition *::after {
   margin-top: var(--space-3);
   font-size: var(--text-4xl);
   font-weight: 700;
+  /* A metric-matched fallback for this specific condensed stretch: see
+     src/styles/fonts.css. */
+  font-family:
+    'Bricolage Grotesque', 'Bricolage Grotesque Condensed Fallback',
+    'Helvetica Neue', Arial, sans-serif;
   font-stretch: 80%;
   letter-spacing: var(--tracking-display);
   line-height: 0.95;
+}
+
+.page-title h1 .accent-word {
+  /* A metric-matched fallback tuned for this line: see src/styles/fonts.css. */
+  font-family:
+    'Instrument Serif', 'Instrument Serif Work Title Fallback', Georgia,
+    'Times New Roman', serif;
 }
 
 .page-title p + h1 + p {
@@ -1512,8 +1527,8 @@ html.theme-transition *::after {
 
 .work-group__identity {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  align-items: flex-start;
+  flex-wrap: nowrap;
   gap: var(--space-2);
   min-width: 0;
 }
@@ -1532,6 +1547,7 @@ html.theme-transition *::after {
 
 .work-group__company .exp__company {
   min-width: 0;
+  flex: 1 1 auto;
   font-size: var(--text-3xl);
 }
 

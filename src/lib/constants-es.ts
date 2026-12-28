@@ -2,7 +2,6 @@ import type { Page } from './types'
 
 // Work Page
 export const WORK: Page = {
-  TITLE: 'Experiencia laboral (+4 años)',
   DESCRIPTION: 'Sitios en los que he trabajado',
 }
 
@@ -10,7 +9,7 @@ export const STUDIES = [
   {
     title: 'Web Developer',
     institution: 'DAW',
-    link: 'https://todofp.es/que-estudiar/loe/informatica-comunicaciones/des-aplicaciones-web.html',
+    link: 'https://todofp.es/que-estudiar/familias-profesionales/informatica-comunicaciones/des-aplicaciones-web.html',
     date: '2020 - 2022',
   },
   {

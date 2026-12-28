@@ -5,7 +5,6 @@ import BaseLayout from '@/layouts/BaseLayout.astro'
 import { experienceByLang, pagePath, t, type Lang } from '@/i18n'
 import {
   displayLocation,
-  formatYears,
   groupByCompany,
   splitCompanyName,
 } from '@/lib/experience'
@@ -25,7 +24,7 @@ const groups = groupByCompany(experienceByLang[lang])
 <BaseLayout
   lang={lang}
   page="work"
-  title={formatYears(experience.pageTitle)}
+  title={experience.pageTitle}
   description={description}
 >
   <main id="main">

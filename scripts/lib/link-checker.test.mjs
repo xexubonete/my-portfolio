@@ -2,8 +2,11 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
+  botWallReason,
   collectExternalLinks,
   externalLinksIn,
+  isBotWall,
+  isDead,
   isDocumentedException,
   isOk,
 } from './link-checker.mjs'
@@ -83,11 +86,65 @@ describe('isOk', () => {
     assert.equal(isOk('https://example.com', 500), false)
   })
 
-  it('accepts LinkedIn 999 as the documented exception', () => {
-    assert.equal(isOk('https://www.linkedin.com/in/x', 999), true)
+  it('does not special-case LinkedIn 999: that is a bot wall, not "ok"', () => {
+    assert.equal(isOk('https://www.linkedin.com/in/x', 999), false)
   })
 
   it('rejects a non-numeric status (network error marker)', () => {
     assert.equal(isOk('https://example.com', null), false)
+  })
+})
+
+describe('isDead', () => {
+  it('treats 404 and 410 as proof the resource is gone', () => {
+    assert.equal(isDead(404), true)
+    assert.equal(isDead(410), true)
+  })
+
+  it('does not treat other statuses as dead', () => {
+    assert.equal(isDead(403), false)
+    assert.equal(isDead(500), false)
+    assert.equal(isDead(200), false)
+  })
+})
+
+describe('isBotWall', () => {
+  it('flags the LinkedIn 999 exception', () => {
+    assert.equal(isBotWall('https://www.linkedin.com/in/x', 999), true)
+  })
+
+  it('flags bare 401, 403 and 429 on any host', () => {
+    assert.equal(isBotWall('https://example.com', 401), true)
+    assert.equal(isBotWall('https://example.com', 403), true)
+    assert.equal(isBotWall('https://example.com', 429), true)
+  })
+
+  it('flags a Cloudflare interactive challenge', () => {
+    assert.equal(isBotWall('https://example.com', 403, 'challenge'), true)
+  })
+
+  it('does not flag a dead link or an ordinary success', () => {
+    assert.equal(isBotWall('https://example.com', 404), false)
+    assert.equal(isBotWall('https://example.com', 200), false)
+  })
+})
+
+describe('botWallReason', () => {
+  it('names the LinkedIn exception', () => {
+    assert.equal(
+      botWallReason('https://www.linkedin.com/in/x', 999),
+      'LinkedIn anti-bot (999)',
+    )
+  })
+
+  it('names a Cloudflare challenge', () => {
+    assert.equal(
+      botWallReason('https://example.com', 403, 'challenge'),
+      'Cloudflare challenge',
+    )
+  })
+
+  it('falls back to the bare status', () => {
+    assert.equal(botWallReason('https://example.com', 401), 'HTTP 401')
   })
 })

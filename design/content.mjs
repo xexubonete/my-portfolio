@@ -109,7 +109,6 @@ export const TAPE = [
   'PostgreSQL',
   'CosmoDB',
   'Claude',
-  'GitHub Copilot',
 ]
 
 /** Consecutive roles at the same company become one group (NTT DATA = 3). */
@@ -168,7 +167,7 @@ export const CONTENT = {
       lead: "Hi, I'm <b>Jesús Bonete</b>, a backend dev focused on building efficient and scalable applications.",
       paragraphs: [
         'I specialize in robust, secure services, database optimization and seamless integration with the frontend from the server side. AI is at the core of how I work: I weave it into my daily workflow to build faster, automate repetitive tasks and raise code quality without compromising best practices.',
-        "I make the most of LLMs, agents and assistants like Claude or GitHub Copilot to speed up every phase, from architecture to deployment, making better decisions in less time. I care about clean code, solid architecture and growing with every project. Passionate about technology, I'm always after new challenges.",
+        "I make the most of LLMs, agents and assistants like Claude to speed up every phase, from architecture to deployment, making better decisions in less time. I care about clean code, solid architecture and growing with every project. Passionate about technology, I'm always after new challenges.",
       ],
     },
     cv: {
@@ -284,7 +283,7 @@ export const CONTENT = {
       location: 'Elda, Alicante, Spain',
       profileTitle: 'Profile',
       profile:
-        'Senior .NET developer with <b>4+ years</b> of experience building robust and scalable services. Specialized in clean architectures, microservices and database optimization. AI is at the core of how I work: I integrate LLMs and assistants like Claude or GitHub Copilot into my daily workflow to build faster, automate tasks and raise code quality without compromising best practices.',
+        'Senior .NET developer with <b>4+ years</b> of experience building robust and scalable services. Specialized in clean architectures, microservices and database optimization. AI is at the core of how I work: I integrate LLMs and assistants like Claude into my daily workflow to build faster, automate tasks and raise code quality without compromising best practices.',
       contactTitle: 'Contact',
       dataTitle: 'Details',
       nat: 'Nationality',
@@ -358,7 +357,7 @@ export const CONTENT = {
       lead: 'Hola, soy <b>Jesús Bonete</b>, desarrollador backend enfocado en crear aplicaciones eficientes y escalables.',
       paragraphs: [
         'Me especializo en servicios robustos y seguros, optimización de bases de datos e integración impecable con el frontend desde el servidor. La IA es el núcleo de mi forma de trabajar: la integro en mi día a día para desarrollar más rápido, automatizar tareas repetitivas y elevar la calidad del código sin sacrificar buenas prácticas.',
-        'Saco el máximo partido de LLMs, agentes y asistentes como Claude o GitHub Copilot para acelerar cada fase, de la arquitectura al despliegue, tomando mejores decisiones en menos tiempo. Cuido el código limpio, la arquitectura sólida y el crecimiento en cada proyecto. Apasionado de la tecnología, siempre busco nuevos retos.',
+        'Saco el máximo partido de LLMs, agentes y asistentes como Claude para acelerar cada fase, de la arquitectura al despliegue, tomando mejores decisiones en menos tiempo. Cuido el código limpio, la arquitectura sólida y el crecimiento en cada proyecto. Apasionado de la tecnología, siempre busco nuevos retos.',
       ],
     },
     cv: {
@@ -474,7 +473,7 @@ export const CONTENT = {
       location: 'Elda, Alicante, España',
       profileTitle: 'Perfil',
       profile:
-        'Desarrollador .NET senior con <b>más de 4 años</b> de experiencia construyendo servicios robustos y escalables. Especializado en arquitecturas limpias, microservicios y optimización de bases de datos. La IA es el núcleo de mi forma de trabajar: integro LLMs y asistentes como Claude o GitHub Copilot en mi día a día para desarrollar más rápido, automatizar tareas y elevar la calidad del código sin sacrificar buenas prácticas.',
+        'Desarrollador .NET senior con <b>más de 4 años</b> de experiencia construyendo servicios robustos y escalables. Especializado en arquitecturas limpias, microservicios y optimización de bases de datos. La IA es el núcleo de mi forma de trabajar: integro LLMs y asistentes como Claude en mi día a día para desarrollar más rápido, automatizar tareas y elevar la calidad del código sin sacrificar buenas prácticas.',
       contactTitle: 'Contacto',
       dataTitle: 'Datos',
       nat: 'Nacionalidad',

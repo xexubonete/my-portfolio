@@ -11,8 +11,10 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import {
+  botWallReason,
   collectExternalLinks,
-  isDocumentedException,
+  isBotWall,
+  isDead,
   isOk,
 } from './lib/link-checker.mjs'
 
@@ -41,8 +43,12 @@ async function htmlFiles(dir) {
     .map((entry) => path.join(entry.parentPath ?? entry.path, entry.name))
 }
 
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
 async function fetchStatus(url) {
   let lastError = null
+  let lastStatus = null
+  let lastCfMitigated = null
   for (let attempt = 1; attempt <= RETRIES; attempt++) {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
@@ -55,17 +61,24 @@ async function fetchStatus(url) {
       })
       // The body is not needed; draining it lets Node release the connection.
       await res.arrayBuffer().catch(() => {})
-      return { status: res.status, error: null }
+      lastStatus = res.status
+      lastCfMitigated = res.headers.get('cf-mitigated')
+      // A rate limit or a transient server error is worth a retry; a bot
+      // wall or a hard failure (including 404/410) is not going to change.
+      if ((res.status === 429 || res.status >= 500) && attempt < RETRIES) {
+        await delay(RETRY_DELAY_MS * attempt)
+        continue
+      }
+      return { status: res.status, error: null, cfMitigated: lastCfMitigated }
     } catch (error) {
       lastError = error
-      if (attempt < RETRIES) {
-        await new Promise((resolve) =>
-          setTimeout(resolve, RETRY_DELAY_MS * attempt),
-        )
-      }
+      if (attempt < RETRIES) await delay(RETRY_DELAY_MS * attempt)
     } finally {
       clearTimeout(timer)
     }
+  }
+  if (lastStatus !== null) {
+    return { status: lastStatus, error: null, cfMitigated: lastCfMitigated }
   }
   return { status: null, error: lastError?.message ?? 'unknown error' }
 }
@@ -85,7 +98,7 @@ async function checkAll(urls) {
   return results
 }
 
-function formatReport({ broken, exceptions, checkedAt, totalLinks }) {
+function formatReport({ broken, unverifiable, checkedAt, totalLinks }) {
   const lines = [
     `Comprobación de enlaces externos — ${checkedAt}`,
     '',
@@ -94,7 +107,7 @@ function formatReport({ broken, exceptions, checkedAt, totalLinks }) {
   ]
 
   if (broken.length === 0) {
-    lines.push('Todos los enlaces externos responden correctamente. ✅')
+    lines.push('Todos los enlaces externos verificables responden correctamente. ✅')
   } else {
     lines.push(`${broken.length} enlace(s) roto(s):`, '')
     lines.push('| URL | Estado | Encontrado en |')
@@ -104,15 +117,16 @@ function formatReport({ broken, exceptions, checkedAt, totalLinks }) {
     }
   }
 
-  if (exceptions.length > 0) {
+  if (unverifiable.length > 0) {
     lines.push(
       '',
-      '> **Excepción documentada:** LinkedIn responde `999` al tráfico que ' +
-        'detecta como bot (nuestras propias comprobaciones incluidas), ' +
-        'rompa o no el enlace de verdad; se trata como aviso, no como fallo:',
+      '> **Sin verificar:** estos enlaces responden con un bloqueo anti-bot ' +
+        'conocido (control de acceso o desafío), no con una prueba de que ' +
+        'estén rotos; un navegador real probablemente los pasaría. Se listan ' +
+        'como aviso, nunca como fallo:',
     )
-    for (const item of exceptions) {
-      lines.push(`> - ${item.url} — ${item.pages.join(', ')}`)
+    for (const item of unverifiable) {
+      lines.push(`> - ${item.url} — ${item.reason} — ${item.pages.join(', ')}`)
     }
   }
 
@@ -136,21 +150,36 @@ const results = await checkAll(urls)
 results.sort((a, b) => a.url.localeCompare(b.url))
 
 const broken = []
-const exceptions = []
+const unverifiable = []
 for (const result of results) {
   const pages = [...byUrl.get(result.url)].sort()
+  if (isOk(result.url, result.status)) continue
   if (result.error) {
+    // A network, DNS or connection error that survived every retry: the
+    // closest thing to proof the link is actually gone.
     broken.push({ url: result.url, status: `error: ${result.error}`, pages })
-  } else if (isDocumentedException(result.url, result.status)) {
-    exceptions.push({ url: result.url, pages })
-  } else if (!isOk(result.url, result.status)) {
+  } else if (isDead(result.status)) {
     broken.push({ url: result.url, status: result.status, pages })
+  } else if (isBotWall(result.url, result.status, result.cfMitigated)) {
+    unverifiable.push({
+      url: result.url,
+      reason: botWallReason(result.url, result.status, result.cfMitigated),
+      pages,
+    })
+  } else {
+    // An unexpected status (e.g. a 5xx that didn't clear after retries):
+    // worth a look, but not a confirmed dead link either.
+    unverifiable.push({
+      url: result.url,
+      reason: `HTTP ${result.status}`,
+      pages,
+    })
   }
 }
 
 const report = formatReport({
   broken,
-  exceptions,
+  unverifiable,
   checkedAt: new Date().toISOString(),
   totalLinks: urls.length,
 })

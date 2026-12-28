@@ -9,7 +9,6 @@ export const LINKS = {
 
 // Work Page
 export const WORK: Page = {
-  TITLE: 'Work experience (+4 years)',
   DESCRIPTION: 'Places I have worked.',
 }
 
@@ -18,7 +17,7 @@ export const STUDIES = [
   {
     title: 'Web Developer',
     institution: 'DAW',
-    link: 'https://todofp.es/que-estudiar/loe/informatica-comunicaciones/des-aplicaciones-web.html',
+    link: 'https://todofp.es/que-estudiar/familias-profesionales/informatica-comunicaciones/des-aplicaciones-web.html',
     date: '2020 - 2022',
   },
   {
@@ -81,7 +80,7 @@ export const EXPERIENCE = [
     start: '01/2026',
     end: '09/2026',
     description:
-      'AI-powered Operating System for the automotive industry and backend services for a car-services marketplace.',
+      'AI-powered Operating System for the automotive industry and backend services for a car services marketplace.',
     responsibilities: [
       'Design and development of backend services with microservices architecture and gRPC.',
       'AI-assisted development with Claude.',

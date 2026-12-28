@@ -1,6 +1,7 @@
 ---
 import '@/styles/globals.css'
 import '@/styles/cv.css'
+import HeadSEO from '@/components/layout/HeadSEO.astro'
 import ThemeScript from '@/components/layout/ThemeScript.astro'
 import Keywords from '@/components/cv/Keywords.astro'
 import LanguageSwitch from '@/components/layout/LanguageSwitch.astro'
@@ -63,6 +64,9 @@ const T = {
     eduTitle: 'Formación',
     eduName: 'Desarrollo de Aplicaciones Web (DAW)',
     eduPlace: 'Alicante, España',
+    pageTitle: 'CV — Jesús Bonete Sánchez',
+    pageDescription:
+      'CV de Jesús Bonete Sánchez, Desarrollador .NET Senior: experiencia, stack técnico y formación.',
   },
   en: {
     role: 'Senior .NET Developer',
@@ -83,6 +87,9 @@ const T = {
     eduTitle: 'Education',
     eduName: 'Web Application Development (DAW)',
     eduPlace: 'Alicante, Spain',
+    pageTitle: 'CV — Jesús Bonete Sánchez',
+    pageDescription:
+      'Resume of Jesús Bonete Sánchez, Senior .NET Developer: experience, tech stack and education.',
   },
 }[lang]
 
@@ -117,10 +124,12 @@ const profileText = T.profile.replace(
     the theme like the rest of the site. */}
 <html lang={lang}>
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>CV — Jesús Bonete Sánchez</title>
-    <link rel="icon" type="image/png" href="/me.png" />
+    <HeadSEO
+      lang={lang}
+      title={T.pageTitle}
+      description={T.pageDescription}
+      alternates={{ lang, page: 'cv' }}
+    />
     <ThemeScript />
     <script is:inline>
       // Embedded as the home-page preview: no toolbar, no padding, no shadow.
