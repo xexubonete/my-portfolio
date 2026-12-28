@@ -9,6 +9,9 @@ interface Props {
   ogImage?: URL | undefined
   /** When given, every language version of the page is announced to crawlers. */
   alternates?: { lang: Lang; page: PageId } | undefined
+  /** The site (home, /work, 404) is always dark; the CV keeps its paper
+      design (light), whatever the site's theme. */
+  scheme?: 'dark' | 'light' | undefined
 }
 
 // Astro.site is set in astro.config.mjs; the fallback only matters in isolation.
@@ -28,6 +31,7 @@ const {
   description,
   alternates,
   ogImage = new URL(`/og-${lang}.png`, SITE),
+  scheme = 'dark',
 } = Astro.props
 ---
 
@@ -36,7 +40,8 @@ const {
 <meta name="googlebot" content="index, follow" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="generator" content={Astro.generator} />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content={scheme} />
+{scheme === 'dark' && <meta name="theme-color" content="#0c1117" />}
 <link rel="canonical" href={canonicalURL} />
 <link rel="icon" type="image/png" href="/me.png" />
 {alternates &&
