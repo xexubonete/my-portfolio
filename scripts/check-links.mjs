@@ -107,7 +107,9 @@ function formatReport({ broken, unverifiable, checkedAt, totalLinks }) {
   ]
 
   if (broken.length === 0) {
-    lines.push('Todos los enlaces externos verificables responden correctamente. ✅')
+    lines.push(
+      'Todos los enlaces externos verificables responden correctamente. ✅',
+    )
   } else {
     lines.push(`${broken.length} enlace(s) roto(s):`, '')
     lines.push('| URL | Estado | Encontrado en |')
