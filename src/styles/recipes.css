@@ -965,11 +965,17 @@ html.theme-transition *::after {
 }
 
 .exp__year {
+  /* Don't stretch to the row's full height (grid default): its box must
+     stay exactly one line tall to centre against the logo and the name. */
+  align-self: start;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   letter-spacing: var(--tracking-mono);
   color: var(--color-text-muted);
-  padding-top: 0.45em;
+  /* Match the first line box of the company name (line-height 1.1 at
+     --text-lg) so the year, the logo and the name's first line share one
+     vertical centre line, however many lines the name wraps to. */
+  line-height: calc(var(--text-lg) * 1.1);
 }
 
 .exp__head {
@@ -1055,6 +1061,11 @@ html.theme-transition *::after {
   border-radius: var(--radius-s);
   border: 1px solid var(--color-border);
   object-fit: contain;
+}
+
+/* Centred against the company name's first-line box (see .exp__year). */
+.exp__company > .exp__logo {
+  margin-top: calc((var(--text-lg) * 1.1 - 1.5rem) / 2);
 }
 
 /* Stack: label rows with a tag cloud beneath, as dense as a parts list. */
@@ -1261,16 +1272,28 @@ html.theme-transition *::after {
 }
 
 .chips li {
+  font-size: var(--text-xs);
+}
+
+/* A chip with no link keeps its own box. A linked chip's box lives on the
+   anchor instead, so the whole visible chip (border, padding, background)
+   is the clickable area, not just its text content. */
+.chips li:not(:has(a)) {
   padding: 0.3em 0.6em;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-s);
-  font-size: var(--text-xs);
+}
+
+.chips a {
+  padding: 0.3em 0.6em;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
   transition:
     border-color var(--duration-fast) var(--ease-out),
     color var(--duration-fast) var(--ease-out);
 }
 
-.chips li:has(a):hover {
+.chips a:hover {
   border-color: var(--color-accent);
   color: var(--color-accent);
 }
@@ -1537,9 +1560,18 @@ html.theme-transition *::after {
   min-width: 0;
 }
 
+/* Centred against the company name's first-line box: line-height 1.1 at
+   --text-3xl (see .work-group__company .exp__company below), so the
+   number, the logo and the name's first line share one vertical centre
+   line however many lines the name wraps to. */
+.work-group__identity .section-num {
+  line-height: calc(var(--text-3xl) * 1.1);
+}
+
 .work-group__identity .exp__logo {
   width: 1.8rem;
   height: 1.8rem;
+  margin-top: calc((var(--text-3xl) * 1.1 - 1.8rem) / 2);
 }
 
 @media (min-width: 48rem) {
