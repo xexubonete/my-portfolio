@@ -8,7 +8,6 @@ type Content = {
   a11y: {
     skip: string
     mainNav: string
-    toggleTheme: string
     switchLanguage: string
     external: string
     openCv: string
@@ -38,7 +37,8 @@ type Content = {
   tape: string[]
   experience: {
     title: YearsTemplate
-    pageTitle: YearsTemplate
+    /** Static: a frozen year count would be stale in <title>/og:title. */
+    pageTitle: string
     /** The bare figure: "+4 years". */
     years: YearsTemplate
     sectionTitle: string
@@ -184,7 +184,6 @@ export const CONTENT: Record<'es' | 'en', Content> = {
     a11y: {
       skip: 'Saltar al contenido',
       mainNav: 'Principal',
-      toggleTheme: 'Cambiar tema',
       switchLanguage: 'Idioma',
       external: '(se abre en una pestaña nueva)',
       openCv: 'Abrir el CV',
@@ -212,10 +211,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
     tape,
     experience: {
       title: { plus: 'Experiencia (+{n}a)', exact: 'Experiencia ({n}a)' },
-      pageTitle: {
-        plus: 'Experiencia laboral (+{n} años)',
-        exact: 'Experiencia laboral ({n} años)',
-      },
+      pageTitle: 'Experiencia laboral',
       years: { plus: '+{n} años', exact: '{n} años' },
       sectionTitle: 'Experiencia',
       pageLead: 'Experiencia laboral',
@@ -354,7 +350,6 @@ export const CONTENT: Record<'es' | 'en', Content> = {
     a11y: {
       skip: 'Skip to content',
       mainNav: 'Primary',
-      toggleTheme: 'Toggle theme',
       switchLanguage: 'Language',
       external: '(opens in a new tab)',
       openCv: 'Open the CV',
@@ -382,10 +377,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
     tape,
     experience: {
       title: { plus: 'Experience (+{n}yr)', exact: 'Experience ({n}yr)' },
-      pageTitle: {
-        plus: 'Work experience (+{n} years)',
-        exact: 'Work experience ({n} years)',
-      },
+      pageTitle: 'Work experience',
       years: { plus: '+{n} years', exact: '{n} years' },
       sectionTitle: 'Experience',
       pageLead: 'Work experience',

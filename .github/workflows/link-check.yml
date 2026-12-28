@@ -42,18 +42,37 @@ jobs:
       - name: Check external links
         id: check
         continue-on-error: true
-        run: pnpm check:links -- --out=/tmp/link-report.md
+        run: pnpm check:links --out=/tmp/link-report.md
 
       - name: Open or update the broken-links issue
         if: steps.check.outcome == 'failure'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # check-links.mjs only exits non-zero for broken links after it has
+          # written the report; a missing file here means it crashed first
+          # (build error, bad args...), which is a different problem than a
+          # broken link and should not be reported as a tracking issue.
+          if [ ! -s /tmp/link-report.md ]; then
+            echo "::error::link check failed before writing a report; see the job log above."
+            exit 1
+          fi
+
+          extract_broken() {
+            grep -oE '^\| https?://[^ ]+' "$1" 2>/dev/null | sed 's/^| //' | sort
+          }
+          extract_broken /tmp/link-report.md > /tmp/broken-now.txt
+
           existing=$(gh issue list --state open --json number,title \
             --jq ".[] | select(.title == \"$ISSUE_TITLE\") | .number" | head -n1)
           if [ -n "$existing" ]; then
+            gh issue view "$existing" --json body --jq .body \
+              > /tmp/existing-body.md 2>/dev/null || : > /tmp/existing-body.md
+            extract_broken /tmp/existing-body.md > /tmp/broken-before.txt
             gh issue edit "$existing" --body-file /tmp/link-report.md
-            gh issue comment "$existing" --body "Todavía hay enlaces rotos; ver cuerpo actualizado arriba."
+            if ! diff -q /tmp/broken-before.txt /tmp/broken-now.txt > /dev/null; then
+              gh issue comment "$existing" --body "El conjunto de enlaces rotos ha cambiado; ver cuerpo actualizado arriba."
+            fi
           else
             gh issue create --title "$ISSUE_TITLE" --body-file /tmp/link-report.md
           fi

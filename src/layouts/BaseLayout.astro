@@ -2,7 +2,6 @@
 import Footer from '@/components/layout/Footer.astro'
 import HeadSEO from '@/components/layout/HeadSEO.astro'
 import Header from '@/components/layout/Header.astro'
-import ThemeScript from '@/components/layout/ThemeScript.astro'
 import Sprite from '@/components/ui/Sprite.astro'
 import { t, type Lang, type PageId } from '@/i18n'
 
@@ -18,7 +17,9 @@ const { lang, page, title, description, ogImage } = Astro.props
 const { a11y } = t(lang)
 ---
 
-<html lang={lang}>
+{/* The site is always dark: no toggle, no stored preference, no FOUC
+    guard needed. */}
+<html lang={lang} data-theme="dark">
   <head>
     <HeadSEO
       lang={lang}
@@ -27,7 +28,6 @@ const { a11y } = t(lang)
       ogImage={ogImage}
       alternates={{ lang, page }}
     />
-    <ThemeScript />
     <noscript>
       <style>
         /* Without JavaScript nothing would ever reveal: show it all. */

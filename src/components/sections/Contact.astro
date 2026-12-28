@@ -22,15 +22,22 @@ const { contact } = t(lang)
         id="contact-title"
       />
       <ul class="contact__links">
-        {contact.items.map((item) => (
-          <li>
-            <a href={item.href} target="_blank" rel="noopener noreferrer">
-              <span class="contact__label">{item.label}</span>
-              <small>{item.detail}</small>
-              <Glyph name="arrow" class="arrow" />
-            </a>
-          </li>
-        ))}
+        {contact.items.map((item) => {
+          const external = !/^(?:tel|mailto):/.test(item.href)
+          return (
+            <li>
+              <a
+                href={item.href}
+                target={external ? '_blank' : undefined}
+                rel={external ? 'noopener noreferrer' : undefined}
+              >
+                <span class="contact__label">{item.label}</span>
+                <small>{item.detail}</small>
+                <Glyph name="arrow" class="arrow" />
+              </a>
+            </li>
+          )
+        })}
       </ul>
     </div>
     <div class="contact__aside">

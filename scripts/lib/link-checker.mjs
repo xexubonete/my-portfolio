@@ -75,6 +75,32 @@ export function isDocumentedException(url, status) {
 /** True when a checked status counts as the link being reachable. */
 export function isOk(url, status) {
   if (typeof status !== 'number') return false
-  if (status >= 200 && status < 400) return true
-  return isDocumentedException(url, status)
+  return status >= 200 && status < 400
+}
+
+/**
+ * A status that means the resource itself is gone, not merely that some
+ * middlebox refused this request. The only statuses this project fails on.
+ */
+export function isDead(status) {
+  return status === 404 || status === 410
+}
+
+/**
+ * A response that looks like a bot wall rather than proof the link is
+ * broken: a known anti-automation block (Cloudflare's interactive challenge,
+ * LinkedIn's 999, or a bare 401/403/429) that a browser would likely pass.
+ * Reported as a warning, never as a failure.
+ */
+export function isBotWall(url, status, cfMitigated) {
+  if (isDocumentedException(url, status)) return true
+  if (status === 401 || status === 403 || status === 429) return true
+  return /challenge/i.test(cfMitigated ?? '')
+}
+
+/** A short, human-readable reason a link could not be fully verified. */
+export function botWallReason(url, status, cfMitigated) {
+  if (isDocumentedException(url, status)) return 'LinkedIn anti-bot (999)'
+  if (/challenge/i.test(cfMitigated ?? '')) return 'Cloudflare challenge'
+  return `HTTP ${status}`
 }

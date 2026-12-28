@@ -73,6 +73,23 @@
   line-gap-override: 0%;
 }
 
+/* .page-title h1 renders Bricolage Grotesque at font-stretch: 80% (a
+   condensed cut); the fallback above has no condensed axis, so it paints far
+   wider and the title wraps onto a different number of lines before the real
+   font swaps in, shifting every section below it (first-load CLS). This
+   fallback is scaled down to match the condensed glyphs' width instead, with
+   ascent/descent re-scaled to land on the same line height as the fallback
+   above. */
+@font-face {
+  font-family: 'Bricolage Grotesque Condensed Fallback';
+  font-stretch: 80%;
+  src: local('Helvetica Neue'), local('Arial');
+  size-adjust: 78%;
+  ascent-override: 116%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+}
+
 @font-face {
   font-family: 'Instrument Sans Fallback';
   src: local('Helvetica Neue'), local('Arial');
@@ -89,6 +106,21 @@
   size-adjust: 94%;
   ascent-override: 86%;
   descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+/* .page-title .accent-word (the "+N years" figure) is short text set right
+   after the condensed title on one line; the generic serif fallback above
+   paints noticeably wider than Instrument Serif at this size, which can tip
+   that line over into a wrap before the real font swaps in (first-load CLS
+   on /work). Scaled down to match that line's width instead. */
+@font-face {
+  font-family: 'Instrument Serif Work Title Fallback';
+  font-style: italic;
+  src: local('Georgia Italic'), local('Times New Roman Italic');
+  size-adjust: 75%;
+  ascent-override: 108%;
+  descent-override: 28%;
   line-gap-override: 0%;
 }
 

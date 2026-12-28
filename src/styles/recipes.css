@@ -476,13 +476,14 @@ html.theme-transition *::after {
     color var(--duration-fast) var(--ease-out);
 }
 
-.lang-switch a:hover {
-  color: var(--color-text);
+.lang-switch a:hover,
+.lang-switch a:focus-visible {
+  color: var(--color-accent);
 }
 
 .lang-switch [aria-current='true'] {
-  background: var(--color-text);
-  color: var(--color-bg);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
 }
 
 /* Theme toggle: a 36px round button; the glyph is inline SVG. */
@@ -965,11 +966,17 @@ html.theme-transition *::after {
 }
 
 .exp__year {
+  /* Don't stretch to the row's full height (grid default): its box must
+     stay exactly one line tall to centre against the logo and the name. */
+  align-self: start;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   letter-spacing: var(--tracking-mono);
   color: var(--color-text-muted);
-  padding-top: 0.45em;
+  /* Match the first line box of the company name (line-height 1.1 at
+     --text-lg) so the year, the logo and the name's first line share one
+     vertical centre line, however many lines the name wraps to. */
+  line-height: calc(var(--text-lg) * 1.1);
 }
 
 .exp__head {
@@ -981,8 +988,8 @@ html.theme-transition *::after {
 
 .exp__company {
   display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
+  align-items: flex-start;
+  flex-wrap: nowrap;
   gap: 0.35em;
   max-width: 100%;
   font-family: var(--font-display);
@@ -995,6 +1002,7 @@ html.theme-transition *::after {
 
 .company__name {
   min-width: 0;
+  flex: 1 1 auto;
 }
 
 .company__tail {
@@ -1009,9 +1017,13 @@ html.theme-transition *::after {
 
 .company__clarification {
   color: var(--color-text-muted);
-  font-size: 0.72em;
+  font-size: 0.5em;
   font-weight: 500;
   letter-spacing: normal;
+}
+
+.company__by {
+  white-space: nowrap;
 }
 
 .exp__company .arrow {
@@ -1050,6 +1062,11 @@ html.theme-transition *::after {
   border-radius: var(--radius-s);
   border: 1px solid var(--color-border);
   object-fit: contain;
+}
+
+/* Centred against the company name's first-line box (see .exp__year). */
+.exp__company > .exp__logo {
+  margin-top: calc((var(--text-lg) * 1.1 - 1.5rem) / 2);
 }
 
 /* Stack: label rows with a tag cloud beneath, as dense as a parts list. */
@@ -1256,16 +1273,28 @@ html.theme-transition *::after {
 }
 
 .chips li {
+  font-size: var(--text-xs);
+}
+
+/* A chip with no link keeps its own box. A linked chip's box lives on the
+   anchor instead, so the whole visible chip (border, padding, background)
+   is the clickable area, not just its text content. */
+.chips li:not(:has(a)) {
   padding: 0.3em 0.6em;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-s);
-  font-size: var(--text-xs);
+}
+
+.chips a {
+  padding: 0.3em 0.6em;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
   transition:
     border-color var(--duration-fast) var(--ease-out),
     color var(--duration-fast) var(--ease-out);
 }
 
-.chips li:has(a):hover {
+.chips a:hover {
   border-color: var(--color-accent);
   color: var(--color-accent);
 }
@@ -1349,10 +1378,6 @@ html.theme-transition *::after {
   .contact {
     grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
   }
-
-  .contact__aside picture {
-    transform: translate(-11px, 7px);
-  }
 }
 
 .contact__links {
@@ -1431,6 +1456,12 @@ html.theme-transition *::after {
 
 .contact__portrait {
   width: min(100%, 12rem);
+  /* me_chillin.png's opaque pixels sit low and slightly left of its 420x420
+     canvas (alpha bounding box [1,64]-[413,419]): centre those pixels in the
+     cell, not the transparent canvas, by translating back by half the gap
+     on each axis. Percentages of the image's own box, so this holds at every
+     rendered size. */
+  transform: translate(0.714%, -7.5%);
 }
 
 @media (max-width: 47.99rem) {
@@ -1463,8 +1494,9 @@ html.theme-transition *::after {
   gap: var(--space-4);
 }
 
-.site-footer a:hover {
-  color: var(--color-text);
+.site-footer a:hover,
+.site-footer a:focus-visible {
+  color: var(--color-accent);
 }
 
 /* Work page ─────────────────────────────────────────────────────────────── */
@@ -1476,9 +1508,21 @@ html.theme-transition *::after {
   margin-top: var(--space-3);
   font-size: var(--text-4xl);
   font-weight: 700;
+  /* A metric-matched fallback for this specific condensed stretch: see
+     src/styles/fonts.css. */
+  font-family:
+    'Bricolage Grotesque', 'Bricolage Grotesque Condensed Fallback',
+    'Helvetica Neue', Arial, sans-serif;
   font-stretch: 80%;
   letter-spacing: var(--tracking-display);
   line-height: 0.95;
+}
+
+.page-title h1 .accent-word {
+  /* A metric-matched fallback tuned for this line: see src/styles/fonts.css. */
+  font-family:
+    'Instrument Serif', 'Instrument Serif Work Title Fallback', Georgia,
+    'Times New Roman', serif;
 }
 
 .page-title p + h1 + p {
@@ -1512,15 +1556,24 @@ html.theme-transition *::after {
 
 .work-group__identity {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  align-items: flex-start;
+  flex-wrap: nowrap;
   gap: var(--space-2);
   min-width: 0;
+}
+
+/* Centred against the company name's first-line box: line-height 1.1 at
+   --text-3xl (see .work-group__company .exp__company below), so the
+   number, the logo and the name's first line share one vertical centre
+   line however many lines the name wraps to. */
+.work-group__identity .section-num {
+  line-height: calc(var(--text-3xl) * 1.1);
 }
 
 .work-group__identity .exp__logo {
   width: 1.8rem;
   height: 1.8rem;
+  margin-top: calc((var(--text-3xl) * 1.1 - 1.8rem) / 2);
 }
 
 @media (min-width: 48rem) {
@@ -1532,6 +1585,7 @@ html.theme-transition *::after {
 
 .work-group__company .exp__company {
   min-width: 0;
+  flex: 1 1 auto;
   font-size: var(--text-3xl);
 }
 

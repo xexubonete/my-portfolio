@@ -1,7 +1,6 @@
 ---
 import Glyph from '@/components/ui/Glyph.astro'
 import LanguageSwitch from './LanguageSwitch.astro'
-import ThemeToggle from './ThemeToggle.astro'
 import { LINKS, pagePath, t, type Lang, type PageId } from '@/i18n'
 
 interface Props {
@@ -38,7 +37,6 @@ const { nav, a11y } = t(lang)
         <span class="sr-only">{a11y.external}</span>
       </a>
       <LanguageSwitch lang={lang} page={page} label={a11y.switchLanguage} />
-      <ThemeToggle label={a11y.toggleTheme} />
     </nav>
   </div>
 </header>
