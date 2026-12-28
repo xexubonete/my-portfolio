@@ -12,16 +12,21 @@ type Content = {
     external: string
     openCv: string
     cvPreview: string
+    /** sr-only prefix read before the live local time in the hero meta line. */
+    localTime: string
   }
   nav: { brand: string; home: string }
   intro: {
-    eyebrow: string
+    /** "Hola, soy" / "Hi, I'm" — precedes the big name. */
+    greeting: string
     /** The name, one line per word, so the surname can be set in orange. */
     name: [string, string]
-    /** The first sentence, set as the lead. */
-    lead: string
-    /** The rest of the introduction, flowed in columns. */
+    /** The one-line value proposition under the name. */
+    tagline: string
+    /** The single short paragraph kept in the hero; more detail lives in About. */
     paragraphs: string[]
+    /** Labels for the hero's three actions: write, download the CV, jump to experience. */
+    actions: { write: string; cv: string; experience: string }
     photoAlt: string
   }
   /** The title block under the name: the fields of a drawing's corner box. */
@@ -134,6 +139,7 @@ const devops = [
 ]
 const tools = ['Postman', 'Bruno', 'Team Explorer']
 
+// Note: Astro.props.lang is 'es' | 'en'; see Lang in ./routes.ts.
 const quote = {
   text: 'The only way to go fast, is to go well.',
   accent: 'go well.',
@@ -188,16 +194,22 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       external: '(se abre en una pestaña nueva)',
       openCv: 'Abrir el CV',
       cvPreview: 'Vista previa del CV',
+      localTime: 'hora local',
     },
     nav: { brand: 'dotnet developer', home: 'Inicio' },
     intro: {
-      eyebrow: 'bienvenido',
+      greeting: 'Hola, soy',
       name: ['Jesús', 'Bonete'],
-      lead: 'Hola, soy <b>Jesús Bonete</b>, desarrollador backend enfocado en crear aplicaciones eficientes y escalables.',
+      tagline:
+        'Desarrollador backend centrado en crear aplicaciones eficientes y escalables.',
       paragraphs: [
         'Me especializo en servicios robustos y seguros, optimización de bases de datos e integración impecable con el frontend desde el servidor. La IA es el núcleo de mi forma de trabajar: la integro en mi día a día para desarrollar más rápido, automatizar tareas repetitivas y elevar la calidad del código sin sacrificar buenas prácticas.',
-        'Saco el máximo partido de LLMs, agentes y asistentes como Claude, Gemini o Google Antigravity para acelerar cada fase, de la arquitectura al despliegue, tomando mejores decisiones en menos tiempo. Cuido el código limpio, la arquitectura sólida y el crecimiento en cada proyecto. Apasionado de la tecnología, siempre busco nuevos retos.',
       ],
+      actions: {
+        write: 'Escríbeme',
+        cv: 'Descargar CV',
+        experience: 'Ver experiencia',
+      },
       photoAlt: 'memoji de Jesús Bonete',
     },
     titleBlock: {
@@ -257,6 +269,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       paragraphs: [
         'Mas allá de la programación, me apasiona entrenar🏋️‍♂️ y llevar una vida saludable🍏.',
         'Otra afición que practico es jugar a airsoft🎖️ los fines de semana.',
+        'Saco el máximo partido de LLMs, agentes y asistentes como Claude, Gemini o Google Antigravity para acelerar cada fase, de la arquitectura al despliegue, tomando mejores decisiones en menos tiempo. Cuido el código limpio, la arquitectura sólida y el crecimiento en cada proyecto. Apasionado de la tecnología, siempre busco nuevos retos.',
       ],
     },
     goals: {
@@ -354,16 +367,22 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       external: '(opens in a new tab)',
       openCv: 'Open the CV',
       cvPreview: 'CV preview',
+      localTime: 'local time',
     },
     nav: { brand: 'dotnet developer', home: 'Home' },
     intro: {
-      eyebrow: 'welcome',
+      greeting: "Hi, I'm",
       name: ['Jesús', 'Bonete'],
-      lead: "Hi, I'm <b>Jesús Bonete</b>, a backend dev focused on building efficient and scalable applications.",
+      tagline:
+        'Backend developer focused on building efficient and scalable applications.',
       paragraphs: [
         'I specialize in robust, secure services, database optimization and seamless integration with the frontend from the server side. AI is at the core of how I work: I weave it into my daily workflow to build faster, automate repetitive tasks and raise code quality without compromising best practices.',
-        "I make the most of LLMs, agents and assistants like Claude, Gemini, and Google Antigravity to speed up every phase, from architecture to deployment, making better decisions in less time. I care about clean code, solid architecture and growing with every project. Passionate about technology, I'm always after new challenges.",
       ],
+      actions: {
+        write: 'Email me',
+        cv: 'Download CV',
+        experience: 'See experience',
+      },
       photoAlt: 'memoji of Jesús Bonete',
     },
     titleBlock: {
@@ -423,6 +442,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       paragraphs: [
         "Beyond coding, I'm passionate about the gym 🏋️‍♂️ and living a healthy lifestyle 🍏.",
         'Another hobby of mine is playing airsoft 🎖️ on weekends.',
+        "I make the most of LLMs, agents and assistants like Claude, Gemini, and Google Antigravity to speed up every phase, from architecture to deployment, making better decisions in less time. I care about clean code, solid architecture and growing with every project. Passionate about technology, I'm always after new challenges.",
       ],
     },
     goals: {

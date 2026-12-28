@@ -1,5 +1,6 @@
 ---
 import ExpYears from '@/components/ui/ExpYears.astro'
+import Glyph from '@/components/ui/Glyph.astro'
 import { experienceByLang, t, type Lang } from '@/i18n'
 
 interface Props {
@@ -7,66 +8,138 @@ interface Props {
 }
 
 const { lang } = Astro.props
-const { intro, titleBlock, experience } = t(lang)
+const { intro, titleBlock, experience, a11y, contact } = t(lang)
 
 // The title block mirrors the most recent role, so it follows constants*.ts.
 const [latest] = experienceByLang[lang]
+
+const mailHref = contact.items.find((item) =>
+  item.href.startsWith('mailto:'),
+)?.href
+
+const CV_PDF: Record<Lang, string> = {
+  es: '/CV_Jesus_Bonete_ES.pdf',
+  en: '/CV_Jesus_Bonete_EN.pdf',
+}
+
+// Server-rendered so there is a truthful value with no JS; the script below
+// replaces it with the real live time once it can run.
+const localTimeFormatter = new Intl.DateTimeFormat(
+  lang === 'es' ? 'es-ES' : 'en-GB',
+  {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Europe/Madrid',
+  },
+)
 ---
 
 <section class="hero" id="hero" aria-labelledby="hero-title">
   <div class="wrap">
-    <div class="hero__top">
-      <div class="hero__name-block">
-        <p class="eyebrow eyebrow--accent rise">{intro.eyebrow}</p>
-        <h1 class="hero__name" id="hero-title">
-          <span class="rise" style="--reveal-delay: 80ms">
-            {intro.name[0]}
-          </span>
-          <span class="accent-line rise" style="--reveal-delay: 160ms">
-            {intro.name[1]}
-          </span>
+    <div class="hero__grid">
+      <div class="hero__main">
+        <p class="hero__meta rise">
+          <span class="hero__meta-dot" aria-hidden="true"></span>
+          {titleBlock.basedValue} ·{' '}
+          <span class="sr-only">{a11y.localTime}: </span>
+          <time data-local-time>
+            {localTimeFormatter.format(new Date())}
+          </time> · {titleBlock.available}
+        </p>
+
+        <p class="hero__greeting rise" style="--reveal-delay: 80ms">
+          {intro.greeting}
+        </p>
+        <h1
+          class="hero__name rise"
+          id="hero-title"
+          style="--reveal-delay: 140ms"
+        >
+          {intro.name[0]}
+          <span class="hero__dot">.</span>
         </h1>
+
+        <p class="hero__tagline rise" style="--reveal-delay: 220ms">
+          {intro.tagline}
+        </p>
+        <p class="hero__body rise" style="--reveal-delay: 280ms">
+          {intro.paragraphs[0]}
+        </p>
+
+        <div class="hero__actions rise" style="--reveal-delay: 360ms">
+          <a class="btn btn--accent" href={mailHref}>
+            {intro.actions.write}
+            <Glyph name="arrow" class="arrow btn__arrow" />
+          </a>
+          <a
+            class="btn btn--outline"
+            href={CV_PDF[lang]}
+            download
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {intro.actions.cv}
+            <Glyph name="chevron-down" class="arrow icon--down btn__arrow" />
+            <span class="sr-only">{a11y.external}</span>
+          </a>
+          <a class="link-arrow" href="#experience">
+            {intro.actions.experience}
+            <Glyph name="chevron-down" class="arrow icon--down" />
+          </a>
+        </div>
       </div>
-      <div class="hero__portrait rise" style="--reveal-delay: 280ms">
-        <img
-          src="/me.png"
-          alt={intro.photoAlt}
-          width="420"
-          height="420"
-          fetchpriority="high"
-          decoding="async"
-        />
-      </div>
+
+      <aside class="hero__card rise" style="--reveal-delay: 180ms">
+        <div class="hero__portrait">
+          <img
+            src="/me.png"
+            alt={intro.photoAlt}
+            width="140"
+            height="140"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </div>
+        <div>
+          <p class="hero__card-name">
+            {intro.name[0]} {intro.name[1]}
+          </p>
+          <p class="hero__card-role">
+            {latest.position} · <ExpYears template={experience.years} />
+          </p>
+        </div>
+      </aside>
     </div>
 
-    <dl class="title-block rise" style="--reveal-delay: 360ms">
-      <div class="title-block__field">
-        <dt class="eyebrow">{titleBlock.role}</dt>
-        <dd class="title-block__value">{latest.position}</dd>
-      </div>
-      <div class="title-block__field">
-        <dt class="eyebrow">{titleBlock.based}</dt>
-        <dd class="title-block__value">{titleBlock.basedValue}</dd>
-      </div>
-      <div class="title-block__field">
-        <dt class="eyebrow">{titleBlock.experience}</dt>
-        <dd class="title-block__value">
-          <ExpYears template={experience.years} />
-        </dd>
-      </div>
-      <div class="title-block__field">
-        <dt class="eyebrow">{titleBlock.status}</dt>
-        <dd class="title-block__value">
-          <span class="beacon">{titleBlock.available}</span>
-        </dd>
-      </div>
-    </dl>
-
-    <div class="hero__intro rise" style="--reveal-delay: 440ms">
-      <p class="lead" set:html={intro.lead} />
-      {intro.paragraphs.map((paragraph) => (
-        <p class="prose">{paragraph}</p>
-      ))}
-    </div>
+    <p class="hero__watermark" aria-hidden="true">
+      {intro.name[0]}.
+    </p>
   </div>
 </section>
+
+<script is:inline>
+  ;(function () {
+    var el = document.querySelector('[data-local-time]')
+    if (!el) return
+    var fmt
+    try {
+      fmt = new Intl.DateTimeFormat(
+        document.documentElement.lang === 'es' ? 'es-ES' : 'en-GB',
+        {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+          timeZone: 'Europe/Madrid',
+        },
+      )
+    } catch (_) {
+      return
+    }
+    function tick() {
+      el.textContent = fmt.format(new Date())
+    }
+    tick()
+    setInterval(tick, 30000)
+  })()
+</script>

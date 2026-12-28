@@ -2,6 +2,8 @@
 import Footer from '@/components/layout/Footer.astro'
 import HeadSEO from '@/components/layout/HeadSEO.astro'
 import Header from '@/components/layout/Header.astro'
+import IntroOverlay from '@/components/intro/IntroOverlay.astro'
+import CursorGlow from '@/components/ui/CursorGlow.astro'
 import Sprite from '@/components/ui/Sprite.astro'
 import { t, type Lang, type PageId } from '@/i18n'
 
@@ -21,6 +23,24 @@ const { a11y } = t(lang)
     guard needed. */}
 <html lang={lang} data-theme="dark">
   <head>
+    {/* Runs before anything else: decides, synchronously and before first
+        paint, whether the intro plays. Reduced motion or an intro already
+        shown this session means the class is never added, so the overlay
+        rule below (`display: none` by default) keeps it off entirely —
+        nothing to skip for a no-JS visitor or a crawler, nothing to undo. */}
+    <script is:inline>
+      ;(function () {
+        try {
+          var reduced =
+            window.matchMedia &&
+            matchMedia('(prefers-reduced-motion: reduce)').matches
+          var seen = sessionStorage.getItem('introShown')
+          if (!reduced && !seen) {
+            document.documentElement.classList.add('show-intro')
+          }
+        } catch (_) {}
+      })()
+    </script>
     <HeadSEO
       lang={lang}
       title={title}
@@ -39,7 +59,9 @@ const { a11y } = t(lang)
     </noscript>
   </head>
   <body>
+    <CursorGlow />
     <Sprite />
+    <IntroOverlay />
     <a class="skip-link" href="#main">
       {a11y.skip}
     </a>

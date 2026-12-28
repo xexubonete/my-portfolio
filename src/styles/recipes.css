@@ -223,32 +223,6 @@
   text-decoration-color: var(--color-accent);
 }
 
-/* Status beacon. */
-.beacon {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  padding: 0.35em 0.75em 0.35em 0.6em;
-  border: 1px solid color-mix(in srgb, var(--color-danger) 45%, transparent);
-  border-radius: var(--radius-pill);
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  line-height: 1;
-}
-
-.beacon::before {
-  content: '';
-  width: 0.5em;
-  height: 0.5em;
-  border-radius: 50%;
-  background: currentColor;
-}
-
 /* Sheet: a raised piece of paper (CV preview, 404 panel). */
 .sheet {
   background: var(--color-surface);
@@ -542,7 +516,7 @@ html.theme-transition *::after {
 /* Hero ─────────────────────────────────────────────────────────────────── */
 .hero {
   position: relative;
-  padding-block: var(--space-6) var(--space-7);
+  padding-block: var(--space-8) var(--space-7);
   overflow: clip;
 }
 
@@ -562,17 +536,81 @@ html.theme-transition *::after {
   position: relative;
 }
 
-/* Name on the left, the portrait in its own column on the right. Both are
-   grid items, so nothing overlaps at any width. */
-.hero__top {
+/* The name the intro just formed, echoed huge and faint behind the copy:
+   the overlay's word becomes part of the page instead of vanishing without
+   a trace. Decorative only, clipped by `.hero`'s overflow. */
+.hero__watermark {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: clamp(5rem, 2rem + 8vw, 10rem);
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  /* Scales with the real headline instead of its own clamp, so the echo
+     stays proportionate (≈1.5×) at every breakpoint. */
+  font-size: calc(var(--text-hero) * 1.5);
+  line-height: 1;
+  color: var(--color-text);
+  opacity: 0.035;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Copy on the left, the portrait card in its own column on wide screens.
+   Both are grid items, so nothing overlaps at any width; the card drops
+   below the copy under 60rem. */
+.hero__grid {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-4);
-  align-items: end;
+  gap: var(--space-6);
+}
+
+@media (min-width: 60rem) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+  }
+}
+
+.hero__main {
+  min-width: 0;
+}
+
+/* Meta line: city, the live local time there, and what's happening right
+   now — the drafting sheet's status line, a single truthful fact. */
+.hero__meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  padding: 0.5em 0.9em;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-mono);
+  color: var(--color-text-muted);
+}
+
+.hero__meta-dot {
+  width: 0.5em;
+  height: 0.5em;
+  margin-inline-end: 0.5em;
+  border-radius: 50%;
+  background: var(--color-success);
+  flex: none;
+}
+
+.hero__greeting {
+  margin: var(--space-5) 0 0;
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
 }
 
 .hero__name {
-  margin: var(--space-2) 0 0;
+  margin: 0;
   font-size: var(--text-hero);
   line-height: 0.86;
   font-family: var(--font-display);
@@ -583,21 +621,77 @@ html.theme-transition *::after {
   text-wrap: balance;
 }
 
-.hero__name span {
-  display: block;
-}
-
-.hero__name .accent-line {
+.hero__dot {
   color: var(--color-accent-vivid);
 }
 
-/* The memoji: cropped by a circle, registration marks at the corners, sized
-   to the two lines of the name so the pair reads as one block. */
+.hero__tagline {
+  max-width: 28ch;
+  margin: var(--space-5) 0 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-stretch: 85%;
+  font-size: var(--text-2xl);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-heading);
+  text-wrap: balance;
+}
+
+.hero__body {
+  max-width: var(--content-narrow);
+  margin: var(--space-5) 0 0;
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 48rem) {
+  .hero__body {
+    font-size: var(--text-sm);
+  }
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+  margin-top: var(--space-7);
+}
+
+.hero__actions .link-arrow {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* The icon travels down on hover instead of up-right: it reads as "fetch",
+   not "leave the page". Declared after `.link-arrow`/`.btn__arrow` so it
+   wins the tie on specificity. */
+.link-arrow:hover .icon--down {
+  transform: translateY(0.15em);
+}
+
+.btn:hover .icon--down {
+  transform: translateY(0.15em);
+}
+
+/* Card: portrait and the two facts that used to live in the four-field
+   title block (role, experience) — location and status moved up into the
+   meta line, so this is what's left worth a card. */
+.hero__card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-l);
+  background: var(--color-surface);
+}
+
 .hero__portrait {
-  position: relative;
-  width: clamp(5.5rem, 3rem + 11vw, 13rem);
+  flex: none;
+  width: clamp(3.75rem, 2.75rem + 4vw, 5rem);
   aspect-ratio: 1;
-  margin: 0.5rem 0.5rem 0 0;
 }
 
 .hero__portrait img {
@@ -610,139 +704,18 @@ html.theme-transition *::after {
   border: 1px solid var(--color-border-strong);
 }
 
-.hero__portrait::before,
-.hero__portrait::after {
-  content: '';
-  position: absolute;
-  width: 1rem;
-  height: 1rem;
-  border: 0 solid var(--color-text);
-  pointer-events: none;
-}
-
-.hero__portrait::before {
-  top: -0.5rem;
-  left: -0.5rem;
-  border-top-width: 1px;
-  border-left-width: 1px;
-}
-
-.hero__portrait::after {
-  bottom: -0.5rem;
-  right: -0.5rem;
-  border-bottom-width: 1px;
-  border-right-width: 1px;
-}
-
-/* Title block: the mono field box of a drawing sheet. */
-.title-block {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: var(--space-5);
-  border-top: 1px solid var(--color-border-strong);
-  border-bottom: 1px solid var(--color-border-strong);
-}
-
-@media (min-width: 48rem) {
-  .title-block {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.title-block__field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-4) var(--space-3) 0;
-  min-width: 0;
-}
-
-.title-block__field + .title-block__field {
-  padding-left: var(--space-4);
-  border-left: 1px solid var(--color-border);
-}
-
-@media (max-width: 47.99rem) {
-  .title-block__field:nth-child(odd) {
-    border-left: 0;
-    padding-left: 0;
-  }
-
-  .title-block__field:nth-child(n + 3) {
-    border-top: 1px solid var(--color-border);
-  }
-}
-
-.title-block__value {
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-.title-block__value .beacon {
-  margin-top: 0.1em;
-}
-
-/* Intro: the lead sentence and the two paragraphs as three columns on the
-   desktop sheet, lead + one column on tablets, a stack on phones. */
-.hero__intro {
-  display: grid;
-  gap: var(--space-4) var(--space-6);
-  margin-top: var(--space-5);
-}
-
-@media (min-width: 48rem) {
-  .hero__intro {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
-
-  .hero__intro .lead {
-    grid-row: span 2;
-  }
-}
-
-@media (min-width: 64rem) {
-  .hero__intro {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .hero__intro .lead {
-    grid-row: auto;
-  }
-}
-
-.lead {
+.hero__card-name {
+  margin: 0;
   font-family: var(--font-display);
-  font-weight: 500;
-  font-stretch: 90%;
-  font-size: var(--text-xl);
-  line-height: 1.2;
-  letter-spacing: var(--tracking-heading);
-  text-wrap: balance;
-}
-
-.lead b,
-.lead strong {
   font-weight: 700;
-  color: var(--color-accent);
+  font-stretch: 85%;
+  font-size: var(--text-lg);
 }
 
-.prose {
-  font-size: var(--text-base);
-  line-height: var(--leading-normal);
-  color: var(--color-text);
-}
-
-@media (min-width: 48rem) {
-  .prose {
-    font-size: var(--text-sm);
-  }
-}
-
-.prose p + p {
-  margin-top: 1em;
+.hero__card-role {
+  margin: 0.2em 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
 /* Hero entrance: lines rise and fade on load, staggered through
@@ -761,6 +734,223 @@ html.theme-transition *::after {
     opacity: 1;
     transform: none;
   }
+}
+
+/* Intro overlay ────────────────────────────────────────────────────────────
+   "jesús" appears, a dot falls into place to form "jesús.", then the page
+   beneath takes over. Off by default: BaseLayout's head script is the only
+   thing that adds `show-intro` to <html>, and it only does that once per
+   session and never under reduced motion — so a no-JS visitor or a crawler
+   simply never sees it, with no layout shift either way (fixed, out of
+   flow). Click, any key or any scroll/touch skips straight to the reveal. */
+.intro {
+  display: none;
+}
+
+.show-intro {
+  overflow: hidden;
+}
+
+/* The overlay's own visibility is driven by classes the script adds to it
+   directly — never by the `show-intro` ancestor — so removing `show-intro`
+   (to unlock scroll the instant a skip fires) can never short-circuit the
+   fade-out transition below. */
+.intro--active {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg);
+  opacity: 1;
+  transition: opacity 320ms var(--ease-out);
+}
+
+.intro--active.intro--skip {
+  transition-duration: 150ms;
+}
+
+.intro--active.intro--done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro--gone {
+  display: none;
+}
+
+.intro__word {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  font-size: clamp(3rem, 1rem + 9vw, 6rem);
+  line-height: 1;
+  color: var(--color-text);
+  opacity: 0;
+  animation: intro-word 260ms var(--ease-out) 60ms both;
+}
+
+.intro__dot {
+  display: inline-block;
+  color: var(--color-accent-vivid);
+  opacity: 0;
+  transform: translateY(-2.4em);
+  animation:
+    intro-dot-in 1ms linear 520ms forwards,
+    intro-dot-fall 360ms var(--ease-spring) 520ms both;
+}
+
+@keyframes intro-word {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes intro-dot-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes intro-dot-fall {
+  from {
+    transform: translateY(-2.4em);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Belt and braces: the head script never adds `show-intro` under reduced
+     motion, so this never actually runs — it only guarantees that if the
+     class is ever present, nothing moves. */
+  .intro__word,
+  .intro__dot {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Cursor glow ──────────────────────────────────────────────────────────────
+   An ambient highlight that tracks the pointer, sitting behind every
+   section (first element in <body>, so later content always paints over
+   it). `transform` only, driven by the --gx/--gy custom properties the
+   script sets from a pointermove handler throttled to one requestAnimation-
+   Frame — no layout-affecting property ever changes, so there is nothing
+   for the browser to lay out or thrash, only to composite. */
+.cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 46rem;
+  height: 46rem;
+  margin: -23rem 0 0 -23rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-accent) 32%, transparent) 0%,
+    transparent 70%
+  );
+  filter: blur(70px);
+  transform: translate3d(var(--gx, 50vw), var(--gy, 50vh), 0);
+  opacity: 0;
+  transition: opacity var(--duration-slow) var(--ease-out);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.cursor-glow.is-active {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-glow {
+    display: none;
+  }
+}
+
+/* Chapter nav ──────────────────────────────────────────────────────────────
+   Own idea: a quiet index of the page's numbered sections, fixed in the
+   right margin once there is room for it beside the sheet. */
+.chapter-nav {
+  display: none;
+}
+
+@media (min-width: 80rem) {
+  .chapter-nav {
+    display: block;
+    position: fixed;
+    top: 50%;
+    right: var(--space-5);
+    z-index: 40;
+    transform: translateY(-50%);
+  }
+}
+
+.chapter-nav ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+}
+
+.chapter-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: 0.3rem 0;
+  color: var(--color-text-muted);
+}
+
+.chapter-nav__num {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-mono);
+}
+
+.chapter-nav__label {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  text-align: right;
+  opacity: 0;
+  transition:
+    max-width var(--duration-base) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+}
+
+.chapter-nav a:hover,
+.chapter-nav a:focus-visible {
+  color: var(--color-text);
+}
+
+.chapter-nav a:hover .chapter-nav__label,
+.chapter-nav a:focus-visible .chapter-nav__label,
+.chapter-nav a.is-current .chapter-nav__label {
+  max-width: 12rem;
+  opacity: 1;
+}
+
+.chapter-nav a.is-current {
+  color: var(--color-accent);
+}
+
+.chapter-nav a.is-current .chapter-nav__num {
+  color: var(--color-accent);
 }
 
 /* Tape ─────────────────────────────────────────────────────────────────── */

@@ -1,0 +1,52 @@
+---
+/**
+ * An ambient glow that tracks the pointer, sitting behind every section
+ * (first element in <body>, so later content always paints over it). Fine
+ * pointers only, off under reduced motion — both enforced in CSS so a
+ * touch/coarse device or a reduced-motion visitor never even downloads the
+ * behaviour's effect, and again in the script so it never attaches a
+ * listener it doesn't need.
+ */
+---
+
+<div class="cursor-glow" aria-hidden="true"></div>
+
+<script is:inline>
+  ;(function () {
+    var reduced =
+      window.matchMedia &&
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    var finePointer =
+      window.matchMedia &&
+      matchMedia('(hover: hover) and (pointer: fine)').matches
+    if (reduced || !finePointer) return
+
+    var glow = document.querySelector('.cursor-glow')
+    if (!glow) return
+
+    var x = innerWidth / 2
+    var y = innerHeight / 2
+    var raf = null
+
+    function render() {
+      glow.style.setProperty('--gx', x + 'px')
+      glow.style.setProperty('--gy', y + 'px')
+      raf = null
+    }
+
+    function onMove(event) {
+      x = event.clientX
+      y = event.clientY
+      glow.classList.add('is-active')
+      if (!raf) raf = requestAnimationFrame(render)
+    }
+
+    function onLeave() {
+      glow.classList.remove('is-active')
+    }
+
+    window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('pointerleave', onLeave, { passive: true })
+    document.addEventListener('mouseleave', onLeave, { passive: true })
+  })()
+</script>
