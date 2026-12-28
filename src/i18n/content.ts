@@ -8,7 +8,6 @@ type Content = {
   a11y: {
     skip: string
     mainNav: string
-    toggleTheme: string
     switchLanguage: string
     external: string
     openCv: string
@@ -185,7 +184,6 @@ export const CONTENT: Record<'es' | 'en', Content> = {
     a11y: {
       skip: 'Saltar al contenido',
       mainNav: 'Principal',
-      toggleTheme: 'Cambiar tema',
       switchLanguage: 'Idioma',
       external: '(se abre en una pestaña nueva)',
       openCv: 'Abrir el CV',
@@ -352,7 +350,6 @@ export const CONTENT: Record<'es' | 'en', Content> = {
     a11y: {
       skip: 'Skip to content',
       mainNav: 'Primary',
-      toggleTheme: 'Toggle theme',
       switchLanguage: 'Language',
       external: '(opens in a new tab)',
       openCv: 'Open the CV',
