@@ -67,10 +67,12 @@ const endYear = (date: string, start: string) =>
                     {name}
                     <span class="company__clarification">
                       {' '}
-                      by {beforeArrow}
-                      <span class="company__tail">
-                        {lastWord}
-                        <Glyph name="arrow" class="arrow" />
+                      <span class="company__by">
+                        by {beforeArrow}
+                        <span class="company__tail">
+                          {lastWord}
+                          <Glyph name="arrow" class="arrow" />
+                        </span>
                       </span>
                     </span>
                   </>

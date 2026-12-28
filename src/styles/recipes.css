@@ -1010,9 +1010,13 @@ html.theme-transition *::after {
 
 .company__clarification {
   color: var(--color-text-muted);
-  font-size: 0.72em;
+  font-size: 0.5em;
   font-weight: 500;
   letter-spacing: normal;
+}
+
+.company__by {
+  white-space: nowrap;
 }
 
 .exp__company .arrow {
