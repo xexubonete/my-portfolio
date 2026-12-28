@@ -1,0 +1,56 @@
+---
+---
+
+{/* A soft orange glow that follows the pointer, sat behind the content
+    (negative z-index) so it never touches text contrast. Off by default:
+    only a visitor with a fine pointer and no reduced-motion preference ever
+    gets the `cursor-glow--active` class, and even then it is pointer-events:
+    none and never reads layout — only `transform`, via one requestAnimationFrame
+    loop that smooths the pointer position into a CSS custom property. */}
+<div class="cursor-glow" id="cursor-glow" aria-hidden="true">
+  <div class="cursor-glow__blob"></div>
+</div>
+
+<script is:inline>
+  ;(function () {
+    var root = document.getElementById('cursor-glow')
+    var blob = root && root.querySelector('.cursor-glow__blob')
+    if (!root || !blob) return
+
+    var reduce =
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    var coarse =
+      window.matchMedia && window.matchMedia('(pointer: coarse)').matches
+    if (reduce || coarse) return
+
+    root.classList.add('cursor-glow--active')
+
+    var targetX = window.innerWidth / 2
+    var targetY = window.innerHeight / 2
+    var x = targetX
+    var y = targetY
+    var raf = null
+
+    var tick = function () {
+      x += (targetX - x) * 0.18
+      y += (targetY - y) * 0.18
+      blob.style.setProperty('--x', x + 'px')
+      blob.style.setProperty('--y', y + 'px')
+      if (Math.abs(targetX - x) > 0.5 || Math.abs(targetY - y) > 0.5) {
+        raf = requestAnimationFrame(tick)
+      } else {
+        raf = null
+      }
+    }
+
+    var onMove = function (event) {
+      targetX = event.clientX
+      targetY = event.clientY
+      if (raf === null) raf = requestAnimationFrame(tick)
+    }
+
+    window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('pointerdown', onMove, { passive: true })
+  })()
+</script>

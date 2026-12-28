@@ -202,16 +202,22 @@ sun/moon toggle. Everything is vertically centred on one line.
 
 ### `/en` — Home
 
-**Hero** (`design/home.html#hero`). Compact, not full-height. Behind it the
-drafting grid fading downwards. Left: eyebrow `welcome`, then the name as two
+**Hero** (`design/home.html#hero`; the markup there predates this pass, see
+`src/components/sections/Hero.astro` for the current one). Compact, not
+full-height, and deliberately the quietest view on the page. Behind it the
+drafting grid fading downwards. First, a one-line **meta row**: city, a live
+local time (`Europe/Madrid`, JS-enhanced — a synchronous inline script fills
+it in before first paint, so there is no flash and no layout shift; no-JS
+visitors just see the city and the status, no dangling separator), and the
+current status as a `.beacon` pill. Then eyebrow `welcome`, the name as two
 stacked lines of `--text-hero` (60 → 136 px) in condensed Bricolage, `Bonete`
-in orange paint. Right, in its own grid column: the laptop memoji cropped by a
-circle with registration marks, sized to the two lines of the name
-(5.5 → 13 rem). The two are grid items, so they never overlap at any width.
-Under both, the full-width **title block**: four mono fields with hairlines
-(`ROLE · BASED · EXPERIENCE · STATUS ● Available`). Then the intro as three
-columns on desktop: the lead sentence in display type, and the two paragraphs
-at `--text-sm`.
+in orange paint; the laptop memoji sits beside it in its own grid column
+(5.5 → 13 rem), so the two never overlap at any width. Under that: the lead
+sentence in display type, and *one* short paragraph at `--text-sm` — the
+second paragraph that used to run beside it moved to the "About me" column,
+so the first view reads as a page, not a dashboard. Last, three actions:
+`.btn--accent` (write), `.btn--outline` (download the CV) and a `.link-arrow`
+that scrolls to "01 — Experience".
 
 **Tape.** One thin line (`--text-lg`) of the stack's headline items scrolling
 slowly between two ink rules. Pauses on hover; static and wrapped under
@@ -291,6 +297,16 @@ uses static cuts of the three families (`public/fonts/cv/`) so the PDF embeds
 plain TrueType. The toolbar has
 `Download PDF` and `Back to site`.
 
+**Folio rail** (own idea, ≥ 90rem only; `src/components/layout/FolioRail.astro`).
+A second, whisper-quiet numbering layer in the left margin: `00` Home through
+`06` Contact, a hairline tick per entry, running vertically (`writing-mode:
+vertical-rl`) so it reads like a printer's signature mark rather than a nav
+bar. Numbers only by default; a link's label reveals on hover, focus, or
+while its heading is on screen. Tracks each column's own `<h2>` (not the
+whole column), because Experience/Stack and Projects/Goals/Profile sit side
+by side — more than one tick can be lit at once, honestly, since more than
+one numbered section genuinely is on screen together.
+
 ### `404`
 
 The drafting grid, `404` at `--text-hero` in orange paint, `Page not found`,
@@ -315,8 +331,18 @@ is reduced or when JavaScript never runs.
 | Beacon           | A 2.2 s pulse ring; off under reduced motion.                                                                                     | —                                  |
 | CV sheet         | −1.5° → 0° on hover.                                                                                                              | `--duration-base`, `--ease-spring` |
 
-Not allowed: parallax, cursor followers, scroll-jacking, auto-playing
-anything louder than the tape, and animating `width`/`height`/`top`/`left`.
+Not allowed: parallax, scroll-jacking, auto-playing anything louder than the
+tape, and animating `width`/`height`/`top`/`left`. Two additions since the
+"minimal first view" pass break the old "no cursor followers" rule on
+purpose — both are progressive, JS-only layers that never block content:
+
+| Where               | What                                                                                                                                  | Token                       |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| First visit, once   | `jesús` sets, a dot falls into `jesús.`, the overlay fades — ~1.9 s, skippable by click/key/scroll, `sessionStorage`-gated, never under reduced motion or no-JS. | `--ease-spring`, `--ease-out` |
+| Pointer, fine only  | A soft accent-tinted glow follows the cursor, one rAF loop writing `--x`/`--y` into a `transform` (never `top`/`left`). `pointer-events: none`, z-index behind all content. Off on coarse/touch pointers and under reduced motion. | — |
+
+`src/components/layout/IntroAnimation.astro` and `CursorGlow.astro` carry
+both; their recipes live in `recipes.css` under "Intro" and "Cursor glow".
 
 ## 7. Accessibility
 
@@ -358,18 +384,18 @@ node -e 'const L=h=>{const c=h.slice(1);const[r,g,b]=[0,2,4].map(i=>parseInt(c.s
   `.marks`, `.grid-bg`, `.reveal`, `.tape`.
 - Layout (same file): `.site-header` / `.brand` / `.site-nav` / `.lang-switch`
   / `.theme-toggle`; `.hero` / `.hero__top` / `.hero__name` / `.hero__portrait`
-  / `.title-block` / `.hero__intro` / `.lead` / `.prose`; `.band` /
-  `.band__grid` (+ `--second`) / `.col` / `.section-head` / `.col__foot`;
-  `.cv-plate` / `.cv__sheet`; `.exp` / `.exp__row`; `.stack` / `.stack__group`;
-  `.projects` / `.project`; `.goals__intro` / `.goals` / `.goal`; `.profile` /
-  `.profile__title` / `.chips`; `.quote-band`; `.contact` / `.contact__links` /
-  `.contact__label` / `.contact__aside`; `.site-footer`; `.page-title` /
-  `.work-group` / `.role` / `.page-foot`; `.not-found*`; and `cv.css` for the
-  sheet. Every one is exercised in `design/*.html`: copy the markup from
-  there, it is already semantic (`<dl>` title block, `<article>` rows,
-  `<figure>` quote, a list of links for contact). `design/build.mjs` shows
-  how each block is generated from the data, which maps one-to-one onto the
-  Astro components.
+  / `.hero__meta` / `.hero__intro` / `.hero__actions` / `.lead` / `.prose`;
+  `.band` / `.band__grid` (+ `--second`) / `.col` / `.section-head` /
+  `.col__foot`; `.cv-plate` / `.cv__sheet`; `.exp` / `.exp__row`; `.stack` /
+  `.stack__group`; `.projects` / `.project`; `.goals__intro` / `.goals` /
+  `.goal`; `.profile` / `.profile__title` / `.chips`; `.quote-band`;
+  `.contact` / `.contact__links` / `.contact__label` / `.contact__aside`;
+  `.site-footer`; `.page-title` / `.work-group` / `.role` / `.page-foot`;
+  `.not-found*`; `.intro*`, `.cursor-glow*` and `.folio-rail*` for the three
+  redesign additions; and `cv.css` for the sheet. `design/*.html` still
+  renders the pre-redesign markup (the title block, the two-paragraph intro)
+  and is pending a regeneration pass; `design/build.mjs` shows how each block
+  is generated from the data for the parts that haven't changed.
 - The CV preview embeds `/en/cv` (or `/cv`) in an iframe at its native 794 px
   and scales it with `--cv-scale = wrapper width / 794` (10-line script in
   `design/home.html`). On phones the wrapper is a 7 rem thumbnail.

@@ -12,6 +12,9 @@ type Content = {
     external: string
     openCv: string
     cvPreview: string
+    introSkip: string
+    sectionIndex: string
+    localTime: string
   }
   nav: { brand: string; home: string }
   intro: {
@@ -20,9 +23,12 @@ type Content = {
     name: [string, string]
     /** The first sentence, set as the lead. */
     lead: string
-    /** The rest of the introduction, flowed in columns. */
+    /** The rest of the introduction; the hero shows the first, the second
+        runs into the "About me" column so the first view stays minimal. */
     paragraphs: string[]
     photoAlt: string
+    /** The hero's third action: jumps to "01 — Experience" on the page. */
+    viewWork: string
   }
   /** The title block under the name: the fields of a drawing's corner box. */
   titleBlock: {
@@ -188,6 +194,9 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       external: '(se abre en una pestaña nueva)',
       openCv: 'Abrir el CV',
       cvPreview: 'Vista previa del CV',
+      introSkip: 'Saltar introducción',
+      sectionIndex: 'Índice de secciones',
+      localTime: 'Hora local',
     },
     nav: { brand: 'dotnet developer', home: 'Inicio' },
     intro: {
@@ -199,6 +208,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
         'Saco el máximo partido de LLMs, agentes y asistentes como Claude, Gemini o Google Antigravity para acelerar cada fase, de la arquitectura al despliegue, tomando mejores decisiones en menos tiempo. Cuido el código limpio, la arquitectura sólida y el crecimiento en cada proyecto. Apasionado de la tecnología, siempre busco nuevos retos.',
       ],
       photoAlt: 'memoji de Jesús Bonete',
+      viewWork: 'Ver experiencia',
     },
     titleBlock: {
       role: 'Puesto',
@@ -354,6 +364,9 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       external: '(opens in a new tab)',
       openCv: 'Open the CV',
       cvPreview: 'CV preview',
+      introSkip: 'Skip intro',
+      sectionIndex: 'Section index',
+      localTime: 'Local time',
     },
     nav: { brand: 'dotnet developer', home: 'Home' },
     intro: {
@@ -365,6 +378,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
         "I make the most of LLMs, agents and assistants like Claude, Gemini, and Google Antigravity to speed up every phase, from architecture to deployment, making better decisions in less time. I care about clean code, solid architecture and growing with every project. Passionate about technology, I'm always after new challenges.",
       ],
       photoAlt: 'memoji of Jesús Bonete',
+      viewWork: 'See experience',
     },
     titleBlock: {
       role: 'Role',

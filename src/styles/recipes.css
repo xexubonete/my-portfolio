@@ -382,6 +382,258 @@ html.theme-transition *::after {
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
+   Intro animation, cursor glow, folio rail: the three redesign additions.
+   All three are JS-enhanced progressive layers — none of them render
+   anything without a class that only JavaScript adds, so a no-JS visitor or
+   a crawler gets the page with nothing covering it and nothing to wait for.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* Intro ────────────────────────────────────────────────────────────────── */
+.intro {
+  display: none;
+}
+
+html.intro-pending .intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: var(--color-bg);
+  cursor: pointer;
+  animation: intro-overlay 1900ms var(--ease-out) both;
+}
+
+html.intro-skip .intro {
+  animation: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms var(--ease-out);
+}
+
+@keyframes intro-overlay {
+  0%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* The container's own exit fade (above) blends its background toward the
+   page behind it — same colour, so no visible change — but it would also
+   blend any text still on screen toward a lower-contrast intermediate
+   colour. So the word, the dot and the skip button all snap to hidden the
+   instant that fade starts (`steps(1)`, no interpolation), on the same
+   1900ms timeline as the overlay. */
+@keyframes intro-text-hide {
+  0%,
+  81.9% {
+    visibility: visible;
+  }
+  82% {
+    visibility: hidden;
+  }
+}
+
+/* Transform-only on purpose, never opacity: a fading glyph briefly renders at
+   a diluted, lower-contrast colour mid-transition, and axe/Lighthouse will
+   catch that instant. The word and the dot are full-contrast the moment
+   they exist; only their position animates. */
+.intro__word {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  font-variation-settings: 'opsz' 96;
+  letter-spacing: -0.02em;
+  font-size: clamp(2.5rem, 2rem + 6vw, 5.5rem);
+  text-transform: lowercase;
+  color: var(--color-text);
+  transform: translateY(0.4em);
+  animation:
+    intro-word 420ms var(--ease-out) 80ms both,
+    intro-text-hide 1900ms steps(1) both;
+}
+
+@keyframes intro-word {
+  to {
+    transform: none;
+  }
+}
+
+.intro__dot {
+  display: inline-block;
+  color: var(--color-accent-vivid);
+  transform: translateY(-2.6em) scale(0.4);
+  animation:
+    intro-dot 520ms var(--ease-spring) 520ms both,
+    intro-text-hide 1900ms steps(1) both;
+}
+
+@keyframes intro-dot {
+  to {
+    transform: none;
+  }
+}
+
+.intro__skip {
+  position: absolute;
+  right: var(--gutter);
+  bottom: var(--space-6);
+  border: 0;
+  background: none;
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-out);
+  animation: intro-text-hide 1900ms steps(1) both;
+}
+
+.intro__skip:hover,
+.intro__skip:focus-visible {
+  color: var(--color-accent);
+}
+
+/* The overlay's own exit cross-fade is the one place opacity still carries
+   colour: it is short (18% of the timeline) and runs after both the word
+   and the dot have long settled at full contrast. */
+
+/* Belt and braces: the class is never added under reduced motion, but if a
+   visitor flips the OS setting mid-session this still wins. */
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none !important;
+  }
+}
+
+/* Cursor glow ──────────────────────────────────────────────────────────── */
+.cursor-glow {
+  display: none;
+}
+
+.cursor-glow--active {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout style paint;
+}
+
+.cursor-glow__blob {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 32rem;
+  height: 32rem;
+  margin: -16rem 0 0 -16rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--color-accent-soft) 0%,
+    transparent 70%
+  );
+  opacity: 0.9;
+  transform: translate3d(var(--x, 50vw), var(--y, 50vh), 0);
+  will-change: transform;
+}
+
+/* Folio rail ───────────────────────────────────────────────────────────── */
+.folio-rail {
+  display: none;
+}
+
+@media (min-width: 90rem) {
+  .folio-rail {
+    display: block;
+    position: fixed;
+    left: var(--space-5);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 40;
+  }
+}
+
+.folio-rail ol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  list-style: none;
+}
+
+.folio-rail a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.folio-rail__num {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-mono);
+}
+
+.folio-rail__tick {
+  width: 1px;
+  height: 1.25rem;
+  background: currentColor;
+  opacity: 0.5;
+  transition:
+    height var(--duration-base) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out);
+}
+
+.folio-rail__label {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  max-height: 6rem;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.folio-rail a:hover .folio-rail__label,
+.folio-rail a:focus-visible .folio-rail__label,
+.folio-rail a[aria-current='true'] .folio-rail__label {
+  opacity: 1;
+}
+
+.folio-rail a:hover,
+.folio-rail a:focus-visible,
+.folio-rail a[aria-current='true'] {
+  color: var(--color-accent);
+}
+
+.folio-rail a[aria-current='true'] .folio-rail__tick {
+  height: 2.25rem;
+  opacity: 1;
+  background: var(--color-accent);
+}
+
+.folio-rail a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+  border-radius: var(--radius-s);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
    Section layouts. The home page is composed as a drafting *sheet*: the hero,
    then two bands of columns divided by rules, the quote, and contact. Dense
    on purpose (the desktop home is about two viewports tall). Breakpoints:
@@ -634,83 +886,51 @@ html.theme-transition *::after {
   border-right-width: 1px;
 }
 
-/* Title block: the mono field box of a drawing sheet. */
-.title-block {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: var(--space-5);
-  border-top: 1px solid var(--color-border-strong);
-  border-bottom: 1px solid var(--color-border-strong);
-}
-
-@media (min-width: 48rem) {
-  .title-block {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.title-block__field {
+/* Meta line: the drafting sheet's corner box, flattened to one quiet row —
+   where I am, the local time (live, JS-enhanced) and my current status. */
+.hero__meta {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-4) var(--space-3) 0;
-  min-width: 0;
-}
-
-.title-block__field + .title-block__field {
-  padding-left: var(--space-4);
-  border-left: 1px solid var(--color-border);
-}
-
-@media (max-width: 47.99rem) {
-  .title-block__field:nth-child(odd) {
-    border-left: 0;
-    padding-left: 0;
-  }
-
-  .title-block__field:nth-child(n + 3) {
-    border-top: 1px solid var(--color-border);
-  }
-}
-
-.title-block__value {
-  font-family: var(--font-body);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-5);
   font-size: var(--text-sm);
-  font-weight: 600;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
+  color: var(--color-text-muted);
 }
 
-.title-block__value .beacon {
-  margin-top: 0.1em;
+.hero__meta > *:not(:first-child)::before {
+  content: '·';
+  margin-inline-end: var(--space-3);
+  color: var(--color-border-strong);
+  opacity: 0.6;
 }
 
-/* Intro: the lead sentence and the two paragraphs as three columns on the
-   desktop sheet, lead + one column on tablets, a stack on phones. */
+.hero__meta .hero__clock:empty::before {
+  content: none;
+}
+
+.hero__clock {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Intro: the lead sentence, then one short paragraph, kept to a narrow
+   measure so the first view reads like a page, not a dashboard. */
 .hero__intro {
-  display: grid;
-  gap: var(--space-4) var(--space-6);
+  max-width: var(--content-narrow);
   margin-top: var(--space-5);
 }
 
-@media (min-width: 48rem) {
-  .hero__intro {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
-
-  .hero__intro .lead {
-    grid-row: span 2;
-  }
+.hero__intro .prose {
+  margin-top: var(--space-3);
 }
 
-@media (min-width: 64rem) {
-  .hero__intro {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .hero__intro .lead {
-    grid-row: auto;
-  }
+/* The three actions: write, download, scroll to the work. */
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
 }
 
 .lead {

@@ -1,0 +1,133 @@
+---
+// Own idea (typography & layout): a running folio. A printed signature's
+// page numbers, turned into a quiet section index down the left margin of
+// the home sheet. Numbers only until a link is hovered, focused or active,
+// when its vertical label reveals — a second, whisper-quiet numbering
+// layer on top of the "01 — Stack" headers already inside each column.
+import { t, type Lang } from '@/i18n'
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const { nav, experience, skills, projects, goals, profile, contact, a11y } =
+  t(lang)
+
+// `anchor` is where a click scrolls to; `target` is what the observer
+// tracks for the active state: each column's own (short) heading, not the
+// whole column, so a tall sibling in the same row can't dominate the
+// visibility ratio of a shorter one next to it.
+const items = [
+  { anchor: 'hero', target: 'hero', num: '00', label: nav.home },
+  {
+    anchor: 'experience',
+    target: 'experience-title',
+    num: '01',
+    label: experience.sectionTitle,
+  },
+  {
+    anchor: 'stack',
+    target: 'stack-title',
+    num: '02',
+    label: skills.title,
+  },
+  {
+    anchor: 'projects',
+    target: 'projects-title',
+    num: '03',
+    label: projects.title,
+  },
+  {
+    anchor: 'goals',
+    target: 'goals-title',
+    num: '04',
+    label: goals.title,
+  },
+  {
+    anchor: 'profile',
+    target: 'profile-title',
+    num: '05',
+    label: profile.title,
+  },
+  { anchor: 'contact', target: 'contact', num: '06', label: contact.title },
+]
+---
+
+<nav class="folio-rail" aria-label={a11y.sectionIndex}>
+  <ol>
+    {items.map((item) => (
+      <li>
+        <a href={`#${item.anchor}`} data-folio={item.target}>
+          <span class="folio-rail__num">{item.num}</span>
+          <span class="folio-rail__tick" aria-hidden="true"></span>
+          <span class="folio-rail__label">{item.label}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<script is:inline>
+  ;(function () {
+    // FolioRail renders before the sections it points at (it has to, to sit
+    // first in the margin), so its targets don't exist in the DOM yet when
+    // this script runs. Wait for the parse to catch up.
+    var init = function () {
+      var rail = document.querySelector('.folio-rail')
+      if (!rail || !('IntersectionObserver' in window)) return
+
+      var links = Array.prototype.slice.call(
+        rail.querySelectorAll('[data-folio]'),
+      )
+      var targets = links
+        .map(function (link) {
+          var el = document.getElementById(link.getAttribute('data-folio'))
+          return el ? { link: link, el: el, ratio: 0 } : null
+        })
+        .filter(Boolean)
+      if (!targets.length) return
+
+      // A threshold, not "crosses a fixed line" or "whichever is tallest
+      // wins": two numbered columns (Experience/Stack, Projects/Goals/
+      // Profile) sit side by side in the same row, so they are genuinely
+      // on screen together — more than one tick is allowed to light up at
+      // once, and the last row can sit well above the screen's centre once
+      // the page runs out of room to scroll, so there is no fixed line to
+      // require crossing.
+      var VISIBLE = 0.5
+      var updateActive = function () {
+        targets.forEach(function (target) {
+          if (target.ratio >= VISIBLE) {
+            target.link.setAttribute('aria-current', 'true')
+          } else {
+            target.link.removeAttribute('aria-current')
+          }
+        })
+      }
+
+      var steps = []
+      for (var i = 0; i <= 20; i++) steps.push(i / 20)
+
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          var target = targets.filter(function (t) {
+            return t.el === entry.target
+          })[0]
+          if (target) target.ratio = entry.intersectionRatio
+        })
+        updateActive()
+      }, { threshold: steps })
+
+      targets.forEach(function (target) {
+        io.observe(target.el)
+      })
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init)
+    } else {
+      init()
+    }
+  })()
+</script>

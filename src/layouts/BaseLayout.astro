@@ -1,7 +1,9 @@
 ---
+import CursorGlow from '@/components/layout/CursorGlow.astro'
 import Footer from '@/components/layout/Footer.astro'
 import HeadSEO from '@/components/layout/HeadSEO.astro'
 import Header from '@/components/layout/Header.astro'
+import IntroAnimation from '@/components/layout/IntroAnimation.astro'
 import Sprite from '@/components/ui/Sprite.astro'
 import { t, type Lang, type PageId } from '@/i18n'
 
@@ -37,9 +39,29 @@ const { a11y } = t(lang)
         }
       </style>
     </noscript>
+    {/* Blocking on purpose, and as small as possible: decides *before* the
+        body paints whether the intro has a reason to run at all this
+        session. It never shows the overlay itself — that markup defaults to
+        display: none — so a visitor with JavaScript off never pays for it,
+        and the class only gets added once per sessionStorage, never twice. */}
+    <script is:inline>
+      ;(function () {
+        try {
+          var reduce =
+            window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          if (!reduce && !sessionStorage.getItem('intro-seen')) {
+            document.documentElement.classList.add('intro-pending')
+            sessionStorage.setItem('intro-seen', '1')
+          }
+        } catch (e) {}
+      })()
+    </script>
   </head>
   <body>
     <Sprite />
+    <IntroAnimation lang={lang} />
+    <CursorGlow />
     <a class="skip-link" href="#main">
       {a11y.skip}
     </a>

@@ -1,0 +1,70 @@
+---
+import { t, type Lang } from '@/i18n'
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const { a11y } = t(lang)
+---
+
+{/* "jesús" + a falling dot, once per browser session. The class that makes
+    this overlay visible (`intro-pending`) is only ever added by the blocking
+    script in <head> (see BaseLayout), and only when JavaScript runs and
+    prefers-reduced-motion is off — so crawlers, no-JS visitors and anyone
+    who asked for reduced motion get the content straight away, with zero
+    layout shift either way (the overlay is always position: fixed). */}
+<div class="intro" id="intro" role="presentation">
+  <p class="intro__word" aria-hidden="true">
+    jesús<span class="intro__dot">.</span>
+  </p>
+  <button type="button" class="intro__skip" id="intro-skip">
+    {a11y.introSkip}
+  </button>
+</div>
+
+<script is:inline>
+  ;(function () {
+    var root = document.documentElement
+    if (!root.classList.contains('intro-pending')) return
+
+    var el = document.getElementById('intro')
+    var skipBtn = document.getElementById('intro-skip')
+    if (!el) return
+
+    var done = false
+    var cleanup = function () {
+      if (done) return
+      done = true
+      root.classList.remove('intro-pending', 'intro-skip')
+      document.removeEventListener('keydown', skip, true)
+      document.removeEventListener('pointerdown', skip, true)
+      document.removeEventListener('wheel', skip, true)
+      document.removeEventListener('touchstart', skip, true)
+      if (skipBtn) skipBtn.removeEventListener('click', skip)
+    }
+
+    var skip = function () {
+      if (root.classList.contains('intro-skip')) return
+      root.classList.add('intro-skip')
+      window.setTimeout(cleanup, 200)
+    }
+
+    // The overlay itself carries the final fade; its animationend is the
+    // natural (non-skipped) end of the sequence. Filter by target: the word
+    // and the dot also animate and bubble their own animationend up.
+    el.addEventListener('animationend', function (event) {
+      if (event.target === el) cleanup()
+    })
+
+    if (skipBtn) skipBtn.addEventListener('click', skip)
+    document.addEventListener('keydown', skip, true)
+    document.addEventListener('pointerdown', skip, true)
+    document.addEventListener('wheel', skip, { passive: true, capture: true })
+    document.addEventListener('touchstart', skip, {
+      passive: true,
+      capture: true,
+    })
+  })()
+</script>

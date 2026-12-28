@@ -1,28 +1,51 @@
 ---
-import ExpYears from '@/components/ui/ExpYears.astro'
-import { experienceByLang, t, type Lang } from '@/i18n'
+import Glyph from '@/components/ui/Glyph.astro'
+import { pagePath, t, type Lang } from '@/i18n'
 
 interface Props {
   lang: Lang
 }
 
 const { lang } = Astro.props
-const { intro, titleBlock, experience } = t(lang)
-
-// The title block mirrors the most recent role, so it follows constants*.ts.
-const [latest] = experienceByLang[lang]
+const { intro, titleBlock, a11y, contact, cv } = t(lang)
+const cvPath = pagePath(lang, 'cv')
+const email = contact.items[1]
 ---
 
 <section class="hero" id="hero" aria-labelledby="hero-title">
   <div class="wrap">
+    <p class="hero__meta rise">
+      <span class="mono">{titleBlock.basedValue}</span>
+      <time class="mono hero__clock" data-clock></time>
+      <script is:inline define:vars={{ localTimeLabel: a11y.localTime }}>
+        ;(function () {
+          var el = document.currentScript.previousElementSibling
+          if (!el) return
+          try {
+            var value = new Intl.DateTimeFormat('en-GB', {
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false,
+              timeZone: 'Europe/Madrid',
+            }).format(new Date())
+            el.textContent = value
+            el.setAttribute('aria-label', localTimeLabel + ' ' + value)
+          } catch (e) {}
+        })()
+      </script>
+      <span class="beacon mono">{titleBlock.available}</span>
+    </p>
+
     <div class="hero__top">
       <div class="hero__name-block">
-        <p class="eyebrow eyebrow--accent rise">{intro.eyebrow}</p>
+        <p class="eyebrow eyebrow--accent rise" style="--reveal-delay: 80ms">
+          {intro.eyebrow}
+        </p>
         <h1 class="hero__name" id="hero-title">
-          <span class="rise" style="--reveal-delay: 80ms">
+          <span class="rise" style="--reveal-delay: 120ms">
             {intro.name[0]}
           </span>
-          <span class="accent-line rise" style="--reveal-delay: 160ms">
+          <span class="accent-line rise" style="--reveal-delay: 200ms">
             {intro.name[1]}
           </span>
         </h1>
@@ -39,34 +62,30 @@ const [latest] = experienceByLang[lang]
       </div>
     </div>
 
-    <dl class="title-block rise" style="--reveal-delay: 360ms">
-      <div class="title-block__field">
-        <dt class="eyebrow">{titleBlock.role}</dt>
-        <dd class="title-block__value">{latest.position}</dd>
-      </div>
-      <div class="title-block__field">
-        <dt class="eyebrow">{titleBlock.based}</dt>
-        <dd class="title-block__value">{titleBlock.basedValue}</dd>
-      </div>
-      <div class="title-block__field">
-        <dt class="eyebrow">{titleBlock.experience}</dt>
-        <dd class="title-block__value">
-          <ExpYears template={experience.years} />
-        </dd>
-      </div>
-      <div class="title-block__field">
-        <dt class="eyebrow">{titleBlock.status}</dt>
-        <dd class="title-block__value">
-          <span class="beacon">{titleBlock.available}</span>
-        </dd>
-      </div>
-    </dl>
-
-    <div class="hero__intro rise" style="--reveal-delay: 440ms">
+    <div class="hero__intro rise" style="--reveal-delay: 360ms">
       <p class="lead" set:html={intro.lead} />
-      {intro.paragraphs.map((paragraph) => (
-        <p class="prose">{paragraph}</p>
-      ))}
+      <p class="prose">{intro.paragraphs[0]}</p>
     </div>
+
+    <p class="hero__actions rise" style="--reveal-delay: 440ms">
+      <a class="btn btn--accent" href={email.href}>
+        {email.label}
+        <Glyph name="arrow" class="arrow btn__arrow" />
+      </a>
+      <a
+        class="btn btn--outline"
+        href={cvPath}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {cv.download}
+        <Glyph name="arrow-down" class="arrow btn__arrow" />
+        <span class="sr-only">{a11y.external}</span>
+      </a>
+      <a class="link-arrow" href="#experience">
+        {intro.viewWork}
+        <Glyph name="arrow-down" class="arrow" />
+      </a>
+    </p>
   </div>
 </section>

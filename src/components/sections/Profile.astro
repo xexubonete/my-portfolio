@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { lang, num } = Astro.props
-const { profile, about, study, languages, softSkills, a11y } = t(lang)
+const { profile, about, study, languages, softSkills, a11y, intro } = t(lang)
 const studies = studiesByLang[lang]
 ---
 
@@ -28,6 +28,9 @@ const studies = studiesByLang[lang]
   <div class="profile">
     <div class="profile__about">
       <h3 class="profile__title">{about.title}</h3>
+      {/* The hero keeps one short paragraph; this second one from the intro
+          runs on here, so the first view stays minimal with nothing lost. */}
+      <p>{intro.paragraphs[1]}</p>
       {about.paragraphs.map((paragraph) => (
         <p>{paragraph}</p>
       ))}
