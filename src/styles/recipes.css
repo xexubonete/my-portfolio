@@ -514,8 +514,17 @@ html.theme-transition *::after {
 }
 
 /* Hero ─────────────────────────────────────────────────────────────────── */
+/* At least one full screen below the sticky header: the next band never
+   peeks into the fold on load (a 390–1920px wide, any-height screen shows
+   only the header and this section until the visitor scrolls). Content
+   that needs more room than that is free to push the section taller; the
+   flex centring below only balances the common case where it doesn't. */
 .hero {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100svh - var(--header-h));
   padding-block: var(--space-8) var(--space-7);
   overflow: clip;
 }
@@ -558,27 +567,34 @@ html.theme-transition *::after {
   user-select: none;
 }
 
-/* Copy on the left, the portrait card in its own column on wide screens.
-   Both are grid items, so nothing overlaps at any width; the card drops
-   below the copy under 60rem. */
-.hero__grid {
+.hero__content {
   position: relative;
-  display: grid;
-  gap: var(--space-6);
-}
-
-@media (min-width: 60rem) {
-  .hero__grid {
-    grid-template-columns: minmax(0, 1fr) 17rem;
-  }
-}
-
-.hero__main {
   min-width: 0;
 }
 
-/* Meta line: city, the live local time there, and what's happening right
-   now — the drafting sheet's status line, a single truthful fact. */
+/* Identity row: a small avatar beside the meta pill, replacing the former
+   photo card — same two facts (where, and the current status), none of the
+   bordered box around them. */
+.hero__identity {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.hero__avatar {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: cover;
+  object-position: center 20%;
+  border-radius: 50%;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border-strong);
+}
+
+/* Meta line: city and the one thing happening right now — a single
+   truthful fact, not a clock (the time of day the visitor reads it is
+   already in their own chrome). */
 .hero__meta {
   display: inline-flex;
   align-items: center;
@@ -603,7 +619,7 @@ html.theme-transition *::after {
 }
 
 .hero__greeting {
-  margin: var(--space-5) 0 0;
+  margin: var(--space-6) 0 0;
   font-family: var(--font-body);
   font-size: var(--text-lg);
   color: var(--color-text-muted);
@@ -623,6 +639,15 @@ html.theme-transition *::after {
 
 .hero__dot {
   color: var(--color-accent-vivid);
+}
+
+/* Role line: the two facts the old photo card held (current position,
+   years of experience) — both already computed from the real experience
+   data, just set as a plain line instead of boxed in a card. */
+.hero__role {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-base);
+  color: var(--color-text-muted);
 }
 
 .hero__tagline {
@@ -673,49 +698,6 @@ html.theme-transition *::after {
 
 .btn:hover .icon--down {
   transform: translateY(0.15em);
-}
-
-/* Card: portrait and the two facts that used to live in the four-field
-   title block (role, experience) — location and status moved up into the
-   meta line, so this is what's left worth a card. */
-.hero__card {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-l);
-  background: var(--color-surface);
-}
-
-.hero__portrait {
-  flex: none;
-  width: clamp(3.75rem, 2.75rem + 4vw, 5rem);
-  aspect-ratio: 1;
-}
-
-.hero__portrait img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 20%;
-  border-radius: 50%;
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border-strong);
-}
-
-.hero__card-name {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-stretch: 85%;
-  font-size: var(--text-lg);
-}
-
-.hero__card-role {
-  margin: 0.2em 0 0;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
 }
 
 /* Hero entrance: lines rise and fade on load, staggered through
@@ -789,6 +771,13 @@ html.theme-transition *::after {
   line-height: 1;
   color: var(--color-text);
   opacity: 0;
+}
+
+/* Never animates (and so never paints) until `.intro--ready` lands — the
+   script only adds that class once `document.fonts.load()` for this exact
+   face has resolved, so the first frame anyone sees is already set in
+   Bricolage Grotesque, never a fallback face that then swaps mid-animation. */
+.intro--ready .intro__word {
   animation: intro-word 260ms var(--ease-out) 60ms both;
 }
 
@@ -797,6 +786,9 @@ html.theme-transition *::after {
   color: var(--color-accent-vivid);
   opacity: 0;
   transform: translateY(-2.4em);
+}
+
+.intro--ready .intro__dot {
   animation:
     intro-dot-in 1ms linear 520ms forwards,
     intro-dot-fall 360ms var(--ease-spring) 520ms both;
@@ -878,32 +870,66 @@ html.theme-transition *::after {
   }
 }
 
-/* Chapter nav ──────────────────────────────────────────────────────────────
-   Own idea: a quiet index of the page's numbered sections, fixed in the
-   right margin once there is room for it beside the sheet. */
-.chapter-nav {
+/* Story rail ───────────────────────────────────────────────────────────────
+   Own idea: a reading-progress rail fixed in the right margin once there is
+   room for it beside the sheet (see StoryRail.astro for why it's keyed to
+   four stacked landmarks, not the sheet's individual columns). The track
+   doubles as a progress bar (`--story-fill`, a scaleY driven by overall
+   scroll fraction); the list is the index, current entry lit by `.is-current`. */
+.story-rail {
   display: none;
 }
 
 @media (min-width: 80rem) {
-  .chapter-nav {
-    display: block;
+  .story-rail {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-4);
     position: fixed;
     top: 50%;
     right: var(--space-5);
     z-index: 40;
     transform: translateY(-50%);
+    /* A frosted backing (same recipe as the sticky header) so the rail
+       stays legible fixed over *any* section scrolled behind it — including
+       the vivid orange quote band, where plain muted text would lose
+       contrast. */
+    padding: var(--space-3);
+    border-radius: var(--radius-l);
+    background: color-mix(in srgb, var(--color-bg) 55%, transparent);
+    backdrop-filter: blur(10px);
   }
 }
 
-.chapter-nav ol {
+.story-rail__track {
+  position: relative;
+  width: 2px;
+  flex: none;
+  border-radius: 1px;
+  background: var(--color-border);
+}
+
+.story-rail__fill {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: 100%;
+  transform: scaleY(0);
+  transform-origin: top;
+  border-radius: inherit;
+  background: var(--color-accent);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.story-rail ol {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  justify-content: space-between;
+  gap: var(--space-5);
   list-style: none;
 }
 
-.chapter-nav a {
+.story-rail a {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -912,13 +938,13 @@ html.theme-transition *::after {
   color: var(--color-text-muted);
 }
 
-.chapter-nav__num {
+.story-rail__num {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   letter-spacing: var(--tracking-mono);
 }
 
-.chapter-nav__label {
+.story-rail__label {
   max-width: 0;
   overflow: hidden;
   white-space: nowrap;
@@ -933,23 +959,23 @@ html.theme-transition *::after {
     opacity var(--duration-fast) var(--ease-out);
 }
 
-.chapter-nav a:hover,
-.chapter-nav a:focus-visible {
+.story-rail a:hover,
+.story-rail a:focus-visible {
   color: var(--color-text);
 }
 
-.chapter-nav a:hover .chapter-nav__label,
-.chapter-nav a:focus-visible .chapter-nav__label,
-.chapter-nav a.is-current .chapter-nav__label {
+.story-rail a:hover .story-rail__label,
+.story-rail a:focus-visible .story-rail__label,
+.story-rail a.is-current .story-rail__label {
   max-width: 12rem;
   opacity: 1;
 }
 
-.chapter-nav a.is-current {
+.story-rail a.is-current {
   color: var(--color-accent);
 }
 
-.chapter-nav a.is-current .chapter-nav__num {
+.story-rail a.is-current .story-rail__num {
   color: var(--color-accent);
 }
 

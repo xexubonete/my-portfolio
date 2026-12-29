@@ -22,6 +22,10 @@ html {
   scroll-behavior: smooth;
   /* 16px side gutter minimum, no horizontal scroll at any width. */
   overflow-x: clip;
+  /* An in-page anchor jump (the story rail, "Ver experiencia", skip link)
+     stops with its target's heading clear of the sticky header instead of
+     flush underneath it. */
+  scroll-padding-top: calc(var(--header-h) + var(--space-4));
 }
 
 @media (prefers-reduced-motion: reduce) {

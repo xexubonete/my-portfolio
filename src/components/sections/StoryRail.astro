@@ -1,0 +1,148 @@
+---
+/**
+ * Own idea — a reading-progress rail, replacing the earlier chapter nav.
+ *
+ * That first cut scored one entry per numbered column (Experience, Stack,
+ * Projects, Goals, Profile…), highlighted with a scrollspy keyed to scroll
+ * position. It broke from 64rem up: that's exactly where the sheet's bands
+ * switch to three columns side by side (see DESIGN.md's sheet diagram), so
+ * "Experience" and "Stack" sit at the *same* scroll position — there is no
+ * single correct "current" column to light up, because both are onscreen
+ * together. That's not a bug to patch, it's the wrong anchor to scrollspy.
+ *
+ * This rail is keyed to the four landmarks that *do* always stack, at every
+ * width: the hero, each full-width band, and contact. Those can never tie,
+ * so "current" is always exactly one answer, including the very first pixel
+ * of scroll (computed once on load, not waited out of an IntersectionObserver)
+ * and the very last: contact is shorter than a screen, so its own top never
+ * crosses the header-offset line the other three are matched against — the
+ * scroll handler below also checks for "at the bottom of the document" and
+ * forces the last entry current there, the same way the rest of the web
+ * handles a trailing short section.
+ *
+ * The track beside the list doubles as a progress bar — the quiet reading-
+ * progress line that's probably closer to what the brief wanted in the
+ * first place. It fills by how far down the *whole page* the visitor has
+ * scrolled, while the dot/label highlight tracks which of the four
+ * landmarks that corresponds to; both update from one rAF-throttled scroll
+ * handler, writing only `transform` and a couple of classes.
+ *
+ * A plain `<a href="#id">` per entry: Tab reaches it, Enter follows it, and
+ * `scroll-padding-top` (base.css) keeps the target heading clear of the
+ * sticky header — no custom click handler to get wrong. Hidden below 80rem:
+ * at narrower widths there's no margin to put it in without crowding the
+ * single-column sheet, which is already a short, linear scroll.
+ */
+import { t, type Lang } from '@/i18n'
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const { nav, storyNav, contact } = t(lang)
+
+const groups = [
+  { id: 'hero', num: '00', label: nav.home },
+  { id: 'sheet-1', num: '01', label: storyNav.groups.work },
+  { id: 'sheet-2', num: '02', label: storyNav.groups.profile },
+  { id: 'contact', num: '03', label: contact.title },
+]
+---
+
+<nav class="story-rail" aria-label={storyNav.ariaLabel}>
+  <div class="story-rail__track" aria-hidden="true">
+    <div class="story-rail__fill" data-story-fill></div>
+  </div>
+  <ol>
+    {
+      groups.map((group) => (
+        <li>
+          <a href={`#${group.id}`} data-story-link={group.id}>
+            <span class="story-rail__num">{group.num}</span>
+            <span class="story-rail__label">{group.label}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<script is:inline>
+  ;(function () {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', run)
+    } else {
+      run()
+    }
+
+    function run() {
+      var links = document.querySelectorAll('[data-story-link]')
+      var fill = document.querySelector('[data-story-fill]')
+      if (!links.length) return
+
+      var items = []
+      links.forEach(function (link) {
+        var section = document.getElementById(link.dataset.storyLink)
+        if (section) items.push({ link: link, section: section })
+      })
+      if (!items.length) return
+
+      var header = document.querySelector('.site-header')
+      var ticking = false
+
+      function headerOffset() {
+        return (header ? header.getBoundingClientRect().height : 0) + 24
+      }
+
+      function update() {
+        ticking = false
+        var doc = document.documentElement
+        var y = window.scrollY + headerOffset()
+
+        // Sections stack top to bottom, so offsetTop only grows down the
+        // list: the last one whose top has been reached is "current".
+        var activeIndex = 0
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].section.offsetTop <= y) activeIndex = i
+        }
+
+        // A trailing section shorter than one screen (contact) can leave
+        // enough room below the fold that its own top never reaches the
+        // offset line above — so once there is nothing left to scroll to,
+        // it's current regardless of what its offsetTop says.
+        var atBottom =
+          window.scrollY + window.innerHeight >= doc.scrollHeight - 1
+        if (atBottom) activeIndex = items.length - 1
+
+        items.forEach(function (item, i) {
+          var isCurrent = i === activeIndex
+          item.link.classList.toggle('is-current', isCurrent)
+          if (isCurrent) {
+            item.link.setAttribute('aria-current', 'true')
+          } else {
+            item.link.removeAttribute('aria-current')
+          }
+        })
+
+        if (fill) {
+          var doc = document.documentElement
+          var max = doc.scrollHeight - window.innerHeight
+          var fraction =
+            max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+          fill.style.transform = 'scaleY(' + fraction + ')'
+        }
+      }
+
+      function onScroll() {
+        if (ticking) return
+        ticking = true
+        window.requestAnimationFrame(update)
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true })
+      window.addEventListener('resize', onScroll, { passive: true })
+      update()
+    }
+  })()
+</script>

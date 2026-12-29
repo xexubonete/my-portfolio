@@ -12,8 +12,6 @@ type Content = {
     external: string
     openCv: string
     cvPreview: string
-    /** sr-only prefix read before the live local time in the hero meta line. */
-    localTime: string
   }
   nav: { brand: string; home: string }
   intro: {
@@ -29,14 +27,16 @@ type Content = {
     actions: { write: string; cv: string; experience: string }
     photoAlt: string
   }
-  /** The title block under the name: the fields of a drawing's corner box. */
+  /** The two facts in the hero's meta pill: where, and the current status. */
   titleBlock: {
-    role: string
-    based: string
     basedValue: string
-    experience: string
-    status: string
     available: string
+  }
+  /** Labels for the story rail, the quiet index of the page's stacked
+      landmarks (hero, the two sheet bands, contact). */
+  storyNav: {
+    ariaLabel: string
+    groups: { work: string; profile: string }
   }
   /** Headline items of the stack, looping on the tape. */
   tape: string[]
@@ -194,7 +194,6 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       external: '(se abre en una pestaña nueva)',
       openCv: 'Abrir el CV',
       cvPreview: 'Vista previa del CV',
-      localTime: 'hora local',
     },
     nav: { brand: 'dotnet developer', home: 'Inicio' },
     intro: {
@@ -213,12 +212,12 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       photoAlt: 'memoji de Jesús Bonete',
     },
     titleBlock: {
-      role: 'Puesto',
-      based: 'Ubicación',
       basedValue: 'Elda, Alicante (Spain)',
-      experience: 'Experiencia',
-      status: 'Estado',
       available: 'En Wayvant',
+    },
+    storyNav: {
+      ariaLabel: 'Secciones de la página',
+      groups: { work: 'En qué ayudo', profile: 'Quién soy' },
     },
     tape,
     experience: {
@@ -367,7 +366,6 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       external: '(opens in a new tab)',
       openCv: 'Open the CV',
       cvPreview: 'CV preview',
-      localTime: 'local time',
     },
     nav: { brand: 'dotnet developer', home: 'Home' },
     intro: {
@@ -386,12 +384,12 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       photoAlt: 'memoji of Jesús Bonete',
     },
     titleBlock: {
-      role: 'Role',
-      based: 'Based',
       basedValue: 'Elda, Alicante (Spain)',
-      experience: 'Experience',
-      status: 'Status',
       available: 'At Wayvant',
+    },
+    storyNav: {
+      ariaLabel: 'Page sections',
+      groups: { work: 'What I do', profile: 'Who I am' },
     },
     tape,
     experience: {

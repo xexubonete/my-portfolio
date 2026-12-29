@@ -10,6 +10,18 @@
  * very first rule — so crawlers, no-JS visitors and anyone who already saw
  * it this session get the page with nothing on top of it: no flash, no
  * layout shift either way (it is `position: fixed`, out of flow regardless).
+ *
+ * The word itself never paints until the exact display face it uses
+ * (`800 … "Bricolage Grotesque"`, the same descriptor the headline uses) has
+ * finished loading: `.intro__word`/`.intro__dot` only animate once
+ * `.intro--ready` lands on the overlay, and that class is only added from
+ * the `document.fonts.load()` promise's resolution — never from a fallback
+ * render. A short timeout races it: if the font isn't confirmed in time
+ * (slow connection, blocked request), the whole animation is skipped rather
+ * than ever showing the word in the wrong face. The production build
+ * already preloads this exact file on every page that uses it
+ * (`scripts/integrations/static-pipeline.mjs`), so the race is won well
+ * before the timeout in practice.
  */
 ---
 
@@ -27,26 +39,39 @@
     var intro = document.querySelector('.intro')
     if (!intro) return
 
+    var FONT = '800 6rem "Bricolage Grotesque"'
+    var FONT_TIMEOUT_MS = 500
     var TOTAL_MS = 1700
     var FADE_MS = 320
     var SKIP_FADE_MS = 150
-    var done = false
 
+    var done = false
+    var fontTimer = null
+    var totalTimer = null
+
+    // Shown immediately: an opaque cover with no text painted yet, so there
+    // is never a flash of the real page and no layout shift either way.
     intro.classList.add('intro--active')
+
+    function clearTimers() {
+      if (fontTimer) clearTimeout(fontTimer)
+      if (totalTimer) clearTimeout(totalTimer)
+    }
 
     function finish(skipped) {
       if (done) return
       done = true
+      clearTimers()
       try {
         sessionStorage.setItem('introShown', '1')
       } catch (_) {}
       // Unlock scrolling immediately; the overlay's own classes (not this
       // one) control its fade-out, so this never cuts it short.
       html.classList.remove('show-intro')
-      intro.classList.add('intro--done')
       window.removeEventListener('keydown', onSkip)
       window.removeEventListener('wheel', onSkip)
       window.removeEventListener('touchstart', onSkip)
+      intro.classList.add(skipped ? 'intro--skip' : 'intro--done')
       setTimeout(
         function () {
           intro.classList.add('intro--gone')
@@ -56,7 +81,6 @@
     }
 
     function onSkip() {
-      intro.classList.add('intro--skip')
       finish(true)
     }
 
@@ -65,8 +89,37 @@
     window.addEventListener('wheel', onSkip, { passive: true })
     window.addEventListener('touchstart', onSkip, { passive: true })
 
-    setTimeout(function () {
+    function play() {
+      if (done) return
+      intro.classList.add('intro--ready')
+      totalTimer = setTimeout(function () {
+        finish(false)
+      }, TOTAL_MS)
+    }
+
+    var fontsApi = document.fonts
+    if (fontsApi && typeof fontsApi.load === 'function') {
+      fontTimer = setTimeout(function () {
+        // Never confirmed in time: skip rather than ever paint the word in
+        // a fallback face.
+        finish(false)
+      }, FONT_TIMEOUT_MS)
+
+      fontsApi
+        .load(FONT, 'jesús.')
+        .then(function () {
+          if (done) return
+          clearTimeout(fontTimer)
+          play()
+        })
+        .catch(function () {
+          if (done) return
+          clearTimeout(fontTimer)
+          finish(false)
+        })
+    } else {
+      // No Font Loading API to confirm the face with: skip rather than risk it.
       finish(false)
-    }, TOTAL_MS)
+    }
   })()
 </script>

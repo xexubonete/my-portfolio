@@ -1,5 +1,4 @@
 ---
-import ChapterNav from '@/components/sections/ChapterNav.astro'
 import Contact from '@/components/sections/Contact.astro'
 import Cv from '@/components/sections/Cv.astro'
 import Experience from '@/components/sections/Experience.astro'
@@ -9,6 +8,7 @@ import Profile from '@/components/sections/Profile.astro'
 import Projects from '@/components/sections/Projects.astro'
 import Quote from '@/components/sections/Quote.astro'
 import Stack from '@/components/sections/Stack.astro'
+import StoryRail from '@/components/sections/StoryRail.astro'
 import Tape from '@/components/sections/Tape.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import { t, type Lang } from '@/i18n'
@@ -29,7 +29,7 @@ const { meta } = t(lang)
   title={meta.title}
   description={meta.description}
 >
-  <ChapterNav lang={lang} />
+  <StoryRail lang={lang} />
   <main id="main">
     <Hero lang={lang} />
     <Tape lang={lang} />
