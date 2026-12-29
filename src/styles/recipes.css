@@ -404,6 +404,9 @@ html.theme-transition *::after {
 }
 
 .site-header {
+  display: flex;
+  align-items: flex-start;
+  min-height: 4.55rem;
   padding: 0.65rem 0;
   border: 0;
   background: transparent;
