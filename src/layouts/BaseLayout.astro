@@ -4,7 +4,6 @@ import HeadSEO from '@/components/layout/HeadSEO.astro'
 import Header from '@/components/layout/Header.astro'
 import IntroOverlay from '@/components/intro/IntroOverlay.astro'
 import CursorGlow from '@/components/ui/CursorGlow.astro'
-import GrainOverlay from '@/components/ui/GrainOverlay.astro'
 import Sprite from '@/components/ui/Sprite.astro'
 import { t, type Lang, type PageId } from '@/i18n'
 
@@ -21,8 +20,10 @@ const { a11y } = t(lang)
 ---
 
 {/* The site is always dark: no toggle, no stored preference, no FOUC
-    guard needed. */}
-<html lang={lang} data-theme="dark">
+    guard needed. `has-grain` scopes the grain-texture rules in recipes.css
+    to these pages only — the CV pages render their own `<html>` (always
+    paper) and never pick it up. */}
+<html lang={lang} data-theme="dark" class="has-grain">
   <head>
     {/* Runs before anything else: decides, synchronously and before first
         paint, whether the intro plays. Reduced motion or an intro already
@@ -60,7 +61,6 @@ const { a11y } = t(lang)
     </noscript>
   </head>
   <body>
-    <GrainOverlay />
     <CursorGlow />
     <Sprite />
     <IntroOverlay />

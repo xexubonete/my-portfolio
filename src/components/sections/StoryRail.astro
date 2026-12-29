@@ -35,6 +35,14 @@
  * sticky header — no custom click handler to get wrong. Hidden below 80rem:
  * at narrower widths there's no margin to put it in without crowding the
  * single-column sheet, which is already a short, linear scroll.
+ *
+ * Every entry is one short word ("Stack", "Sobre mí"/"About me"…), so the
+ * label stays on-screen all the time rather than behind a hover-only
+ * reveal — the earlier cut's box grew only for the current (or hovered)
+ * stop and stayed collapsed for the rest, so the row visibly resized
+ * itself as the visitor scrolled. `recipes.css` now gives every `<a>` the
+ * same fixed width and height regardless of which word it holds, so the
+ * four boxes never change size, only which one is tinted current.
  */
 import { t, type Lang } from '@/i18n'
 

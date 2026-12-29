@@ -1,7 +1,9 @@
 ---
 /**
  * The entry animation: "jesús" appears, a dot falls into place to form
- * "jesús.", then the overlay steps aside.
+ * "jesús.", then the whole word launches off the right edge like a car
+ * leaving the line (`intro-word-launch`, recipes.css), and the overlay
+ * steps aside.
  *
  * Entirely opt-in through JS: the inline script in BaseLayout's <head> adds
  * `show-intro` to <html> *before* this markup paints, but only when motion is
@@ -48,11 +50,13 @@
 
     var FONT = '800 7.5rem "Bricolage Grotesque"'
     var FONT_TIMEOUT_MS = 500
-    // The dot now lands at ~1120ms (slower fall + a couple of diminishing
-    // bounces instead of stopping dead), so the total is nudged up to give
-    // the settle a beat of visible rest before the fade-out — still well
-    // inside the ~1.5-2.5s budget together with FADE_MS.
-    var TOTAL_MS = 1900
+    // The dot lands at ~1120ms (slower fall + a couple of diminishing
+    // bounces instead of stopping dead). recipes.css's `intro-word-launch`
+    // then waits a beat and sends the whole word off the right edge from
+    // 1180ms to 1660ms, like a car leaving the line — so TOTAL_MS gives it
+    // room to clear the screen, plus a short rest, before the fade-out;
+    // still well inside the ~1.5-2.5s budget together with FADE_MS.
+    var TOTAL_MS = 2050
     var FADE_MS = 320
     var SKIP_FADE_MS = 150
 

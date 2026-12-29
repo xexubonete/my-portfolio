@@ -137,7 +137,8 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --color-bg: #0c1117;
+  /* carlosmpolalf.com's exact background value. */
+  --color-bg: #11120f;
   --color-surface: #141b24;
   --color-surface-2: #1c2531;
   --color-text: #ede7da;
@@ -171,7 +172,7 @@
   :root:not([data-theme='light']) {
     color-scheme: dark;
 
-    --color-bg: #0c1117;
+    --color-bg: #11120f;
     --color-surface: #141b24;
     --color-surface-2: #1c2531;
     --color-text: #ede7da;

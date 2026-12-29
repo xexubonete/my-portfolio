@@ -367,7 +367,15 @@ html.theme-transition *::after {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  /* Longhand, not `background:` — the grain image needs to live alongside
+     the colour on this same element (see "Grain texture" below): painting
+     it here, on the header's own background, keeps it crisp regardless of
+     the `backdrop-filter` blur below, which only blurs whatever is behind
+     the header, never its own paint. */
+  background-color: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  background-image: var(--grain-image);
+  background-size: 180px 180px;
+  background-blend-mode: overlay;
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--color-border);
 }
@@ -552,7 +560,13 @@ html.theme-transition *::after {
    "Jesús / Bonete." rather than one long bleeding line. */
 .hero__watermark {
   position: absolute;
-  inset-inline-start: 0;
+  /* Flush with the real headline's left edge (the `.wrap` padding box
+     starts at 0, but its *content* starts `--gutter` further in) — not the
+     wrap's own bleeding edge, which read as misaligned with the name above
+     it. Whatever doesn't fit spills past the hero's right edge, clipped by
+     `.hero`'s own `overflow: clip` (and `html`'s site-wide
+     `overflow-x: clip`), never a scrollbar. */
+  inset-inline-start: var(--gutter);
   inset-block-start: clamp(5rem, 2rem + 8vw, 10rem);
   margin: 0;
   font-family: var(--font-display);
@@ -834,9 +848,19 @@ html.theme-transition *::after {
 /* Never animates (and so never paints) until `.intro--ready` lands — the
    script only adds that class once `document.fonts.load()` for this exact
    face has resolved, so the first frame anyone sees is already set in
-   Bricolage Grotesque, never a fallback face that then swaps mid-animation. */
+   Bricolage Grotesque, never a fallback face that then swaps mid-animation.
+
+   A second animation chases the first: once the dot has fallen and
+   bounced to a stop (~1120ms in), the whole word — dot included, since it's
+   the dot's own parent that moves — waits a short beat, then launches off
+   the right edge like a car leaving the line: a hard, accelerating
+   ease-in (never a coast) plus a touch of motion blur standing in for a
+   speed trail. IntroOverlay's own `TOTAL_MS` gives it room to clear the
+   screen before the overlay fades. */
 .intro--ready .intro__word {
-  animation: intro-word 260ms var(--ease-out) 60ms both;
+  animation:
+    intro-word 260ms var(--ease-out) 60ms both,
+    intro-word-launch 480ms cubic-bezier(0.7, 0, 1, 0.3) 1180ms both;
 }
 
 /* `--dot-drop` is set in px by IntroOverlay's script, to the exact distance
@@ -867,6 +891,19 @@ html.theme-transition *::after {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes intro-word-launch {
+  from {
+    transform: translateX(0);
+    filter: blur(0);
+  }
+  to {
+    /* Viewport-relative, not a fixed length: clears past the right edge at
+       every width, from a 320px phone to a 1920px desktop. */
+    transform: translateX(140vw);
+    filter: blur(18px);
   }
 }
 
@@ -924,41 +961,64 @@ html.theme-transition *::after {
     animation: none;
     opacity: 1;
     transform: none;
+    filter: none;
   }
 }
 
-/* Grain overlay ─────────────────────────────────────────────────────────────
-   Own idea, round 5: a subtle static film-grain texture on the page
-   background, in the spirit of carlosmpolalf.com. A tiny tiled SVG
-   `feTurbulence` noise as a `background-image`, repeated; no JS, no
-   animation, so there is nothing to gate behind `prefers-reduced-motion`.
-   `position: fixed`, first in `<body>` (ahead of `.cursor-glow`), so every
-   section always paints over it; low opacity and strictly behind every
-   glyph, so it never touches text contrast. */
-.grain {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  /* High-contrast black/white static, not a soft grayscale fog: the
-     `feColorMatrix` maps the turbulence's own *alpha* channel (gain 3,
-     bias -1, clamped) into R/G/B directly — verified to span the full
-     0-255 range (std ~72) before the blend, which is what actually reads
-     as "grain". Plain desaturated noise clusters too tightly around
-     mid-grey (std ~15-20) to be visible at a tasteful opacity; this does
-     not.
+/* Grain texture ─────────────────────────────────────────────────────────────
+   In the spirit of carlosmpolalf.com: a tiny tiled SVG `feTurbulence` noise,
+   applied as the root canvas's own background (not a separate overlay
+   element) and blended with `background-blend-mode: overlay` against the
+   page's own background colour — so it reads as true grain (texture on the
+   paint itself), not a flat haze.
 
-     Opacity 0.3 (not lower): measured with a pixel diff against the flat
-     dark background, not just eyeballed — lossy screenshot/video
-     compression erases fine grain entirely. 0.3 gives a max per-pixel
-     delta of ~7/255 and a mean of ~3/255, enough to read as a real static
-     texture on a real screen without moving text contrast in any
-     measurable way (the noise is symmetric: it lightens as often as it
-     darkens). 0.05-0.1 measured as low as a 1-2/255 delta, indistinguishable
-     from compression noise — present in the DOM but invisible in practice. */
-  opacity: 0.3;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 3 -1 0 0 0 3 -1 0 0 0 3 -1 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+   Why the root canvas, not a floating `position: fixed` div (the first
+   cut): a fixed overlay only ever covers the *current* layout viewport.
+   Safari and Chrome on macOS rubber-band past the top/bottom of the
+   document on overscroll, and that reveal is painted straight from the
+   root element's own background — a fixed div never reaches it, leaving a
+   flat, textureless seam exactly where the bounce shows. Setting the same
+   background (colour, image, tile size) on both `html` (the canvas source
+   used for that reveal) and `body` (`margin: 0`, so its tile starts at the
+   same origin as `html`'s) makes the bounce an identical continuation of
+   the rest of the page, pixel for pixel.
+
+   `.site-header` carries its own copy of the same layer: `backdrop-filter:
+   blur(8px)` blurs whatever is *behind* the header, which would otherwise
+   smear this fine noise into invisibility — painting the grain as part of
+   the header's own background keeps it just as visible there. `.site-
+   footer` needs nothing extra: it has no background of its own, so
+   `body`'s grain already shows straight through it.
+
+   Nothing excludes the orange quote band on purpose: `.quote-band` simply
+   paints its own opaque `--color-accent-vivid` fill on top, the same way
+   any solid-background section already hides whatever is beneath it.
+
+   Scoped to `html.has-grain` (set only by BaseLayout) so the CV pages —
+   which share these base styles but render their own always-paper
+   `<html>` — never pick it up.
+
+   High-contrast black/white static, not a soft grayscale fog: the
+   `feColorMatrix` maps the turbulence's own *alpha* channel (gain 3, bias
+   -1, clamped) into R/G/B directly — spans the full 0-255 range, which is
+   what actually reads as "grain"; plain desaturated noise clusters too
+   tightly around mid-grey to be visible at a tasteful strength. That
+   strength (0.3, measured: enough to read as real static without moving
+   text contrast) is baked straight into the matrix's alpha output (its
+   last value) rather than a separate `opacity`, so every element that
+   uses `--grain-image` stays single-sourced from the one value. Fully
+   static — no JS, no animation, nothing to gate behind
+   `prefers-reduced-motion`. */
+:root {
+  --grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 3 -1 0 0 0 3 -1 0 0 0 3 -1 0 0 0 0 0.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+html.has-grain,
+html.has-grain body {
+  background-color: var(--color-bg);
+  background-image: var(--grain-image);
   background-size: 180px 180px;
+  background-blend-mode: overlay;
 }
 
 /* Cursor glow ──────────────────────────────────────────────────────────────
@@ -1060,23 +1120,31 @@ html.theme-transition *::after {
   list-style: none;
 }
 
+/* Every stop is the same fixed-size box — width *and* height — whatever its
+   own title measures: "00 Inicio"/"00 Home" is short, "02 Sobre mí"/
+   "02 About me" is the longest, and none of them may resize the row or
+   nudge its neighbours. The label is always on (it used to hide behind a
+   hover-only reveal, which was exactly the inconsistent-size bug this
+   replaces), sized to fit the longest label with headroom to spare. */
 .story-rail a {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-2);
-  padding: 0.3rem 0;
+  width: 9rem;
+  height: 1.5rem;
   color: var(--color-text-muted);
 }
 
 .story-rail__num {
+  flex: none;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   letter-spacing: var(--tracking-mono);
 }
 
 .story-rail__label {
-  max-width: 0;
+  flex: none;
   overflow: hidden;
   white-space: nowrap;
   font-family: var(--font-mono);
@@ -1084,24 +1152,11 @@ html.theme-transition *::after {
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   text-align: right;
-  opacity: 0;
-  transition:
-    max-width var(--duration-base) var(--ease-out),
-    opacity var(--duration-fast) var(--ease-out);
 }
 
 .story-rail a:hover,
 .story-rail a:focus-visible {
   color: var(--color-text);
-}
-
-.story-rail a:hover .story-rail__label,
-.story-rail a:focus-visible .story-rail__label,
-.story-rail a.is-current .story-rail__label {
-  /* Wide enough for the longest stop label in either language
-     ("CV · Experiencia · Stack", ~13.5rem rendered) with headroom. */
-  max-width: 15rem;
-  opacity: 1;
 }
 
 .story-rail a.is-current {

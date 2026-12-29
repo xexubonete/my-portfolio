@@ -217,7 +217,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
     },
     storyNav: {
       ariaLabel: 'Secciones de la página',
-      groups: { work: 'CV · Experiencia · Stack', profile: 'Quién soy' },
+      groups: { work: 'Stack', profile: 'Sobre mí' },
     },
     tape,
     experience: {
@@ -388,7 +388,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
     },
     storyNav: {
       ariaLabel: 'Page sections',
-      groups: { work: 'CV · Experience · Stack', profile: 'Who I am' },
+      groups: { work: 'Stack', profile: 'About me' },
     },
     tape,
     experience: {
