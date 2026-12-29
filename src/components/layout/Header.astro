@@ -1,34 +1,41 @@
 ---
 /**
- * Pit Wall — a header that splits into two floating islands as the page
- * scrolls.
+ * Pit Wall — one floating capsule at rest that splits into two floating
+ * islands as the page scrolls.
  *
- * At the top it reads as one plain bar: brand on the left, shortcuts and
- * the language switch on the right, same as the rest of the site's flat
- * panels. The first ~160px of scroll morph it continuously (not a single
- * breakpoint snap): the brand and the nav each gain their own elevated,
- * pill-shaped surface — border, blur, shadow, a little lift and breathing
- * room — so the one flat bar reads as two separate floating islands
- * sitting on it. The bar itself stays put and opaque throughout (it is
- * what keeps scrolled-past content from ever showing through the gap
- * between the two islands); only the islands on top of it change.
- * Scrolling back up runs the same morph in reverse at whatever speed the
- * visitor scrolls; there is no direction-based toggle to desync.
+ * At the top it reads as a single centred pill, capped well under the
+ * page column, with the hero's own drafting grid (`.site-header::before`)
+ * showing on both sides — floating over the sheet, not a bar bolted to the
+ * viewport edge. GitHub and LinkedIn (logo only, no external-link arrow)
+ * sit in it already, always reachable. The first ~160px of scroll morph it
+ * continuously (not a single breakpoint snap): the capsule widens back out
+ * to the full content row while handing its own border/blur/shadow off to
+ * the brand and the nav, which each gain that same elevated surface — so
+ * the one pill reads as two separate floating islands pulling apart. The
+ * header's own strip fades in over the same range (it stays nearly
+ * invisible, grid showing through, while there's only one capsule, with
+ * nothing behind it that needs hiding) so that by the time the islands
+ * have split there is something covering whatever has scrolled past in
+ * the gap between them. Scrolling back up runs the same morph in reverse
+ * at whatever speed the visitor scrolls; there is no direction-based
+ * toggle to desync.
  *
  * The brand wordmark and the GitHub/LinkedIn labels shrink to nothing over
- * that same range, leaving icon-only chips — a CV shortcut (absent from
- * the bar at rest) fades and scales in once the morph is under way, the
- * one genuinely new affordance this concept adds. A thin accent line along
- * the header's lower edge tracks scroll progress across the *whole* page,
- * not just the morph window — a quiet nod to an F1 timing sector line,
- * keeping the two islands visually tied to one strip even once split.
+ * that same range, leaving icon-only chips (44×44px minimum below the
+ * 48rem breakpoint, where they're icon-only at every scroll depth) — a CV
+ * shortcut (absent from the capsule at rest) fades and scales in once the
+ * morph is under way, the one genuinely new affordance this concept adds.
+ * A thin accent line along the header's lower edge tracks scroll progress
+ * across the *whole* page, not just the morph window — a quiet nod to an
+ * F1 timing sector line, keeping the two islands visually tied to one
+ * strip even once split.
  *
  * All of it is driven by one scroll-linked CSS custom property,
  * `--header-p` (0 → 1 over the morph window), written by GSAP's
  * ScrollTrigger (`scrub`) in the script below — every rule here just reads
  * that number through `calc()`, so one line in the script recomputes
- * backgrounds, blur, shadow, radius and label widths together, in sync,
- * every frame. `prefers-reduced-motion` skips GSAP entirely: a plain
+ * backgrounds, blur, shadow, radius, width and label widths together, in
+ * sync, every frame. `prefers-reduced-motion` skips GSAP entirely: a plain
  * scroll listener (same rAF-throttled shape as the story rail's) flips
  * `--header-p` straight to 0 or 1 at a fixed depth instead, so nothing
  * eases or scrubs, only the two static end states.
@@ -71,7 +78,6 @@ const CV_PDF: Record<Lang, string> = {
       >
         <Glyph name="github" class="link-arrow__icon" />
         <span class="link-arrow__label">GitHub</span>
-        <Glyph name="arrow" class="arrow link-arrow__ext" />
         <span class="sr-only">{a11y.external}</span>
       </a>
       <a
@@ -82,7 +88,6 @@ const CV_PDF: Record<Lang, string> = {
       >
         <Glyph name="linkedin" class="link-arrow__icon" />
         <span class="link-arrow__label">LinkedIn</span>
-        <Glyph name="arrow" class="arrow link-arrow__ext" />
         <span class="sr-only">{a11y.external}</span>
       </a>
       {/* Absent from the bar at rest — the one shortcut this concept adds,

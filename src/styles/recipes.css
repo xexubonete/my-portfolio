@@ -378,29 +378,81 @@ html.theme-transition *::after {
      the colour on this same element (see "Grain texture" below): painting
      it here, on the header's own background, keeps it crisp regardless of
      the `backdrop-filter` blur below, which only blurs whatever is behind
-     the header, never its own paint. Deliberately constant, not driven by
-     `--header-p`: the strip is what keeps scrolled-past content out of
-     view the instant it reaches the header's row, so it stays opaque
-     through the whole morph — only the two pills below change, gaining
-     their own nested surface on top of it. Fading the strip itself was
-     the first cut here, and it was wrong: past the morph, with the strip
-     fully transparent, the hero's own tagline showed straight through the
-     gap between the two pills — exactly the "never covers/obscures
-     unpredictably" failure this is supposed to avoid. */
-  background-color: color-mix(in srgb, var(--color-bg) 88%, transparent);
+     the header, never its own paint. Scroll-driven, not constant: at rest
+     there is only one capsule (in `.wrap`, below) and the header's own
+     grid (`.site-header::before`) shows straight through, which is the
+     point — nothing behind it needs hiding yet. It ramps up over the same
+     morph window as the two pills so that, by the time they've split
+     apart, it is the thing keeping whatever has scrolled past from
+     showing through the gap between them — the "never covers/obscures
+     unpredictably" failure a permanently transparent strip caused the
+     first time this was tried. */
+  background-color: color-mix(
+    in srgb,
+    var(--color-bg) calc(var(--header-p, 0) * 88%),
+    transparent
+  );
   background-image: var(--grain-image);
   background-size: 180px 180px;
   background-blend-mode: overlay;
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--color-border);
+  backdrop-filter: blur(calc(var(--header-p, 0) * 8px));
+  border-bottom: 1px solid
+    color-mix(
+      in srgb,
+      var(--color-border) calc(var(--header-p, 0) * 100%),
+      transparent
+    );
 }
 
+/* The hero's own drafting grid, echoed behind the header's row so the
+   rest-state capsule in `.wrap` reads as floating over the same sheet
+   instead of sitting on a flat bar. A pseudo-element paints before its
+   element's real children, so `.wrap` and the progress line both sit on
+   top of it with no extra stacking rules needed. */
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: 3rem 3rem;
+  pointer-events: none;
+}
+
+/* One capsule at rest, capped well under the page column so the grid
+   behind it shows on both sides, then widens back out to the full content
+   row as `--header-p` climbs — the width move that actually reads as the
+   brand and nav splitting apart, handing its own border/blur/shadow off
+   to the two `.header-pill`s inside as it goes. */
 .site-header .wrap {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
   min-height: 3.25rem;
+  width: min(
+    calc(100% - 2 * var(--gutter)),
+    calc(45rem + var(--header-p, 0) * 35rem)
+  );
+  padding-block: calc((1 - var(--header-p, 0)) * 0.35rem);
+  padding-inline: calc((1 - var(--header-p, 0)) * 0.9rem);
+  border-radius: var(--radius-pill);
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--color-border) calc((1 - var(--header-p, 0)) * 82%),
+      transparent
+    );
+  background-color: color-mix(
+    in srgb,
+    var(--color-surface) calc((1 - var(--header-p, 0)) * 92%),
+    transparent
+  );
+  backdrop-filter: blur(calc((1 - var(--header-p, 0)) * 14px));
+  box-shadow:
+    0 10px 28px -16px rgb(0 0 0 / calc((1 - var(--header-p, 0)) * 0.55)),
+    0 2px 4px rgb(0 0 0 / calc((1 - var(--header-p, 0)) * 0.3));
 }
 
 /* The lap-timer line: a thin accent tracking scroll progress across the
@@ -497,8 +549,7 @@ html.theme-transition *::after {
    on a 375px screen, so only the brand glyph shows there, at every scroll
    depth. From 48rem up there's room for the word at rest; it still
    collapses to the same icon-only chip once `--header-p` climbs. */
-.site-nav .link-arrow__label,
-.site-nav .link-arrow__ext {
+.site-nav .link-arrow__label {
   display: none;
 }
 
@@ -510,12 +561,23 @@ html.theme-transition *::after {
     max-width: calc((1 - var(--header-p, 0)) * 6rem);
     opacity: calc(1 - var(--header-p, 0));
   }
+}
 
-  .site-nav .link-arrow__ext {
-    display: inline-flex;
-    width: calc((1 - var(--header-p, 0)) * 0.9em);
-    opacity: calc(1 - var(--header-p, 0));
-    overflow: hidden;
+/* Icon-only below 48rem (see above): logos only, no arrow, so the tap
+   target has to clear the 44x44px minimum on its own rather than hugging
+   a small glyph in a mostly-empty box — the glyph grows with it, it
+   doesn't float inside it. */
+@media (max-width: 47.9375rem) {
+  .site-nav .link-arrow {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    justify-content: center;
+    padding-inline: 0.2rem;
+  }
+
+  .site-nav .link-arrow__icon {
+    width: 1.35rem;
+    height: 1.35rem;
   }
 }
 
@@ -531,6 +593,39 @@ html.theme-transition *::after {
 
 .is-compact .link-arrow--cv {
   visibility: visible;
+}
+
+/* Below 48rem the rest-state capsule has no room to also reserve the CV
+   chip's 44px touch target while it's invisible — unlike the desktop
+   reserved-space trick above (which keeps GitHub/LinkedIn from shifting
+   when it appears), here it's `display: none` until the morph actually
+   needs it, same breakpoint and gate as the touch-target rule above. */
+@media (max-width: 47.9375rem) {
+  .link-arrow--cv {
+    display: none;
+  }
+
+  .is-compact .link-arrow--cv {
+    display: inline-flex;
+  }
+
+  /* Trims the gaps, the capsule's own inline padding, and the language
+     pill's padding — the three 44px tap targets plus the brand chip
+     already fill a 375px capsule on their own, so the spacing around
+     them has to give, not them. */
+  .site-header .wrap {
+    gap: var(--space-2);
+    padding-inline: calc((1 - var(--header-p, 0)) * 0.6rem);
+  }
+
+  .site-nav {
+    gap: 0.25rem;
+  }
+
+  .lang-switch a,
+  .lang-switch span {
+    padding: 0.55em 0.55em;
+  }
 }
 
 /* Language switch: two mono letters, the active one in ink. */
