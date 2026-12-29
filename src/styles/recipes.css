@@ -426,12 +426,18 @@ html.theme-transition *::after {
     var(--color-border)
   );
   background-color: color-mix(in srgb, var(--color-bg) 96%, transparent);
-  box-shadow: 0 10px 28px -16px rgb(0 0 0 / 0.9), var(--shadow-s);
+  box-shadow:
+    0 10px 28px -16px rgb(0 0 0 / 0.9),
+    var(--shadow-s);
 }
 
 .site-header .wrap:hover,
 .site-header .wrap:focus-within {
-  border-color: color-mix(in srgb, var(--color-accent) 48%, var(--color-border));
+  border-color: color-mix(
+    in srgb,
+    var(--color-accent) 48%,
+    var(--color-border)
+  );
 }
 
 .site-header .link-arrow {
