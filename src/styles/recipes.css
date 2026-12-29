@@ -801,6 +801,19 @@ html.theme-transition *::after {
   .hero-curtain {
     position: relative;
     z-index: 1;
+    /* Must render at least one full screen tall: `.hero-pin` reserves
+       exactly `margin-top`'s magnitude of extra travel for the sticky hero
+       to rest in once it releases, and only this element's own opaque
+       surface covers that travel. Real content (Tape + the CV/Experience/
+       Stack sheet) is usually taller already, but when it isn't — a short
+       column reflow on a wide viewport, a shorter localisation — the
+       curtain used to end before the hero's resting box did, leaving a
+       sliver where the next band's own (non-opaque) background let the
+       hero show through underneath it. `min-height` makes the curtain's
+       own bottom edge track whichever is taller, content or that reserved
+       travel, so it always fully overlaps the hero's box, never just part
+       of it. */
+    min-height: calc(100svh - var(--header-h));
     margin-top: calc(-1 * (100svh - var(--header-h)));
     background-color: var(--color-bg);
     background-image: var(--grain-image);
