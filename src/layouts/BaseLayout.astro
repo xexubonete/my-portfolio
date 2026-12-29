@@ -4,6 +4,7 @@ import HeadSEO from '@/components/layout/HeadSEO.astro'
 import Header from '@/components/layout/Header.astro'
 import IntroOverlay from '@/components/intro/IntroOverlay.astro'
 import CursorGlow from '@/components/ui/CursorGlow.astro'
+import GrainOverlay from '@/components/ui/GrainOverlay.astro'
 import Sprite from '@/components/ui/Sprite.astro'
 import { t, type Lang, type PageId } from '@/i18n'
 
@@ -59,6 +60,7 @@ const { a11y } = t(lang)
     </noscript>
   </head>
   <body>
+    <GrainOverlay />
     <CursorGlow />
     <Sprite />
     <IntroOverlay />

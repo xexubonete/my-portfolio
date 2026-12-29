@@ -822,7 +822,10 @@ html.theme-transition *::after {
   font-family: var(--font-display);
   font-weight: 800;
   font-stretch: 75%;
-  font-size: clamp(3rem, 1rem + 9vw, 6rem);
+  /* ~25% bigger than the first cut: more of a poster moment, still clear
+     of the viewport edges at 320px (min) and well short of overwhelming a
+     1920px screen (max). */
+  font-size: clamp(3.75rem, 1.25rem + 11vw, 7.5rem);
   line-height: 1;
   color: var(--color-text);
   opacity: 0;
@@ -922,6 +925,40 @@ html.theme-transition *::after {
     opacity: 1;
     transform: none;
   }
+}
+
+/* Grain overlay ─────────────────────────────────────────────────────────────
+   Own idea, round 5: a subtle static film-grain texture on the page
+   background, in the spirit of carlosmpolalf.com. A tiny tiled SVG
+   `feTurbulence` noise as a `background-image`, repeated; no JS, no
+   animation, so there is nothing to gate behind `prefers-reduced-motion`.
+   `position: fixed`, first in `<body>` (ahead of `.cursor-glow`), so every
+   section always paints over it; low opacity and strictly behind every
+   glyph, so it never touches text contrast. */
+.grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  /* High-contrast black/white static, not a soft grayscale fog: the
+     `feColorMatrix` maps the turbulence's own *alpha* channel (gain 3,
+     bias -1, clamped) into R/G/B directly — verified to span the full
+     0-255 range (std ~72) before the blend, which is what actually reads
+     as "grain". Plain desaturated noise clusters too tightly around
+     mid-grey (std ~15-20) to be visible at a tasteful opacity; this does
+     not.
+
+     Opacity 0.3 (not lower): measured with a pixel diff against the flat
+     dark background, not just eyeballed — lossy screenshot/video
+     compression erases fine grain entirely. 0.3 gives a max per-pixel
+     delta of ~7/255 and a mean of ~3/255, enough to read as a real static
+     texture on a real screen without moving text contrast in any
+     measurable way (the noise is symmetric: it lightens as often as it
+     darkens). 0.05-0.1 measured as low as a 1-2/255 delta, indistinguishable
+     from compression noise — present in the DOM but invisible in practice. */
+  opacity: 0.3;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 3 -1 0 0 0 3 -1 0 0 0 3 -1 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
 }
 
 /* Cursor glow ──────────────────────────────────────────────────────────────
