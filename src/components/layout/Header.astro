@@ -12,7 +12,7 @@ const { lang, page } = Astro.props
 const { nav, a11y } = t(lang)
 ---
 
-<header class="site-header">
+<header class="site-header" data-floating-header>
   <div class="wrap">
     <a class="brand" href={pagePath(lang, 'home')} aria-label={nav.home}>
       <span class="brand__label">{nav.brand}</span>
@@ -40,3 +40,58 @@ const { nav, a11y } = t(lang)
     </nav>
   </div>
 </header>
+
+<script>
+  import { gsap } from 'gsap'
+  import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+  gsap.registerPlugin(ScrollTrigger)
+
+  const header = document.querySelector<HTMLElement>('[data-floating-header]')
+  if (header) {
+    const links = header.querySelectorAll<HTMLElement>('.link-arrow')
+    let compact = false
+
+    const setCompact = (next: boolean) => {
+      if (compact === next) return
+      compact = next
+      header.classList.toggle('is-compact', next)
+      links.forEach((link) => {
+        link.inert = next
+        link.setAttribute('aria-hidden', String(next))
+      })
+
+      const reduceMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches
+      gsap.to(header, {
+        y: next ? -2 : 0,
+        duration: reduceMotion ? 0 : 0.38,
+        ease: 'power3.out',
+        overwrite: true,
+      })
+      gsap.to(links, {
+        autoAlpha: next ? 0 : 1,
+        y: next ? -5 : 0,
+        duration: reduceMotion ? 0 : 0.22,
+        stagger: next ? 0.025 : 0,
+        ease: 'power2.out',
+        overwrite: true,
+      })
+    }
+
+    ScrollTrigger.create({
+      start: 96,
+      end: 'max',
+      onUpdate: (trigger) => {
+        if (trigger.scroll() < 96) {
+          setCompact(false)
+        } else if (trigger.direction === 1) {
+          setCompact(true)
+        } else if (trigger.direction === -1) {
+          setCompact(false)
+        }
+      },
+    })
+  }
+</script>

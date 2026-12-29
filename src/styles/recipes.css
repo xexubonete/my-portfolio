@@ -385,7 +385,56 @@ html.theme-transition *::after {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
+  width: min(100% - 2rem, 78rem);
   min-height: 3.25rem;
+  margin-inline: auto;
+  padding: 0.45rem 0.6rem 0.45rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-border) 82%, transparent);
+  border-radius: var(--radius-pill);
+  background-color: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  background-image: var(--grain-image);
+  background-size: 180px 180px;
+  background-blend-mode: overlay;
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-m);
+  transition:
+    padding var(--duration-base) var(--ease-in-out),
+    border-color var(--duration-base) var(--ease-in-out),
+    background-color var(--duration-base) var(--ease-in-out);
+}
+
+.site-header {
+  padding: 0.65rem 0;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.site-header.is-compact .wrap {
+  width: min(100% - 2rem, 31rem);
+  min-height: 2.85rem;
+  padding-inline: 0.8rem 0.45rem;
+  border-color: color-mix(in srgb, var(--color-accent) 32%, var(--color-border));
+  background-color: color-mix(in srgb, var(--color-bg) 94%, transparent);
+}
+
+.site-header .link-arrow {
+  will-change: transform, opacity;
+}
+
+@media (max-width: 24rem) {
+  .site-header .wrap {
+    width: calc(100% - 1rem);
+  }
+  .site-header.is-compact .wrap {
+    width: calc(100% - 1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header .wrap {
+    transition: none;
+  }
 }
 
 /* Brand: the mono label with a small orange stamp before it. No monogram. */
