@@ -374,6 +374,13 @@ html.theme-transition *::after {
   position: sticky;
   top: 0;
   z-index: 50;
+  /* The capsule/pill surface below, lightened straight off the page's own
+     `--color-bg` (#11120f) rather than `--color-surface` (#141b24, a blue
+     navy with no relation to the bg's hue) — the thing that read as a
+     colour lifted from a different palette once the pills gained a solid
+     fill. Declared here so it inherits down into `.wrap` and
+     `.header-pill` without repeating the mix twice. */
+  --header-surface: color-mix(in srgb, var(--color-bg) 88%, white 12%);
   /* Longhand, not `background:` — the grain image needs to live alongside
      the colour on this same element (see "Grain texture" below): painting
      it here, on the header's own background, keeps it crisp regardless of
@@ -446,7 +453,7 @@ html.theme-transition *::after {
     );
   background-color: color-mix(
     in srgb,
-    var(--color-surface) calc((1 - var(--header-p, 0)) * 92%),
+    var(--header-surface) calc((1 - var(--header-p, 0)) * 92%),
     transparent
   );
   backdrop-filter: blur(calc((1 - var(--header-p, 0)) * 14px));
@@ -482,7 +489,7 @@ html.theme-transition *::after {
     );
   background-color: color-mix(
     in srgb,
-    var(--color-surface) calc(var(--header-p, 0) * 92%),
+    var(--header-surface) calc(var(--header-p, 0) * 92%),
     transparent
   );
   backdrop-filter: blur(calc(var(--header-p, 0) * 10px));
