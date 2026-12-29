@@ -208,15 +208,16 @@ not regenerated for it). At least one screen tall below the header
 (`min-height: 100svh - var(--header-h)`): the sheet's bands never peek into
 the fold on load, at any width. Minimal, in the spirit of a status line
 rather than a drafting title block: a small bordered mono pill (`city ·
-status`, no clock — the visitor's own chrome already has one) with a small
-avatar beside it, `Hola, soy` in body type, the first name alone at
-`--text-hero` with a trailing orange dot — the same word and dot the intro
-animation forms before the page reveals — then a plain line with the
-current role and years of experience (no card chrome around it), one
-display-type tagline, one short paragraph (the rest of the former intro copy
-moved into **05 Profile**'s About me), and three actions (write, download
-the CV, jump to Experience). A huge, near-invisible echo of `Jesús.` sits
-behind the copy. A quiet **story rail** (`StoryRail.astro`) is fixed in the
+status`, no clock — the visitor's own chrome already has one, status set in
+the site's red), `Hola, soy` in body type, the name at `--text-hero` split
+across two lines — first name plain, surname in the accent orange — beside
+the portrait in its own column (registration-mark corners, the same motif
+as the CV sheet), then a plain line with the current role and years of
+experience (no card chrome around it), one display-type tagline, one short
+paragraph (the rest of the former intro copy moved into **05 Profile**'s
+About me), and three actions (write, download the CV, jump to Experience).
+A huge, near-invisible echo of `Jesús Bonete.` sits behind the copy. A quiet
+**story rail** (`StoryRail.astro`) is fixed in the
 right margin from 80 rem up: four entries for the page's stacked landmarks
 (hero, each band, contact — never the sheet's side-by-side columns, which
 can't be told apart by scroll position), its track doubling as a scroll-
@@ -321,7 +322,7 @@ is reduced or when JavaScript never runs.
 | Hover on buttons | 1 px lift and the ink/orange swap.                                                                                                                                                                                                                                                                                                                                                                                                   | `--duration-fast`                                     |
 | Theme switch     | Colours cross-fade; layout never moves. Opt-in via `html.theme-transition`.                                                                                                                                                                                                                                                                                                                                                          | `--duration-base`, `--ease-in-out`                    |
 | Tape             | 40 s linear loop; pauses on hover; static and wrapped under reduced motion.                                                                                                                                                                                                                                                                                                                                                          | —                                                     |
-| Intro overlay    | The cover shows blank until `document.fonts.load()` confirms the exact display face (preloaded in `<head>`); only then does "jesús" fade in and the dot fall into place ("jesús."), ~1.7 s, before the overlay fades out. A 500 ms font timeout skips the whole thing rather than ever painting a fallback face. Skippable (click/key/scroll/touch), once per `sessionStorage`, never gates no-JS content, off under reduced motion. | fixed durations in `IntroOverlay.astro`/`recipes.css` |
+| Intro overlay    | The cover shows blank until `document.fonts.load()` confirms the exact display face (preloaded in `<head>`); only then does "jesús" fade in and the dot fall — a slow, eased drop with a couple of diminishing bounces before it settles, not a static landing — forming "jesús.", ~2.2 s total, before the overlay fades out. A 500 ms font timeout skips the whole thing rather than ever painting a fallback face. Skippable (click/key/scroll/touch), once per `sessionStorage`, never gates no-JS content, off under reduced motion. | fixed durations in `IntroOverlay.astro`/`recipes.css` |
 | Cursor glow      | A blurred radial highlight behind the content tracks the pointer via `--gx`/`--gy` (rAF-throttled `transform`). Fine pointers only, off on touch and under reduced motion.                                                                                                                                                                                                                                                           | `--duration-slow`                                     |
 | Story rail       | The track's fill (`scaleY`) reflects overall scroll fraction; the current entry's colour and label follow the four stacked landmarks. Both from one rAF-throttled scroll handler.                                                                                                                                                                                                                                                    | `--duration-fast`                                     |
 | Chips and tags   | Border and text turn orange on hover; the arrow travels.                                                                                                                                                                                                                                                                                                                                                                             | `--duration-fast`                                     |
