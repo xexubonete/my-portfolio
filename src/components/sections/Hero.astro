@@ -86,7 +86,9 @@ const topStack = skills.groups[0].items.slice(0, 4)
         <p class="sr-only">{apiCard.intro}</p>
         <div class="hero__api-bar">
           <span class="hero__api-dots" aria-hidden="true">
-            <span></span><span></span><span></span>
+            <span></span>
+            <span></span>
+            <span></span>
           </span>
           <code class="hero__api-path">
             <span class="hero__api-method">GET</span> /api/jesus
@@ -110,12 +112,16 @@ const topStack = skills.groups[0].items.slice(0, 4)
           </div>
           <div class="hero__api-row" style="--i: 2">
             <dt>experience</dt>
-            <dd><ExpYears template={experience.years} /></dd>
+            <dd>
+              <ExpYears template={experience.years} />
+            </dd>
           </div>
           <div class="hero__api-row" style="--i: 3">
             <dt>stack</dt>
             <dd class="hero__api-stack">
-              {topStack.map((item) => <span class="tag">{item}</span>)}
+              {topStack.map((item) => (
+                <span class="tag">{item}</span>
+              ))}
             </dd>
           </div>
           <div class="hero__api-row" style="--i: 4">
