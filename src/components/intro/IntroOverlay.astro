@@ -41,7 +41,11 @@
 
     var FONT = '800 6rem "Bricolage Grotesque"'
     var FONT_TIMEOUT_MS = 500
-    var TOTAL_MS = 1700
+    // The dot now lands at ~1120ms (slower fall + a couple of diminishing
+    // bounces instead of stopping dead), so the total is nudged up to give
+    // the settle a beat of visible rest before the fade-out — still well
+    // inside the ~1.5-2.5s budget together with FADE_MS.
+    var TOTAL_MS = 1900
     var FADE_MS = 320
     var SKIP_FADE_MS = 150
 

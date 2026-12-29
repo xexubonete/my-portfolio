@@ -98,11 +98,19 @@ const groups = [
         var doc = document.documentElement
         var y = window.scrollY + headerOffset()
 
-        // Sections stack top to bottom, so offsetTop only grows down the
-        // list: the last one whose top has been reached is "current".
+        // Sections stack top to bottom. A stop becomes current once the
+        // *previous* landmark's own content has ended — not once the next
+        // one's own top is reached — so a short decorative strip between
+        // two landmarks (the tape ticker between the hero and the first
+        // sheet, the quote strip between the second sheet and contact)
+        // counts toward the stop that follows it, never lingers on the one
+        // before it. That is what makes the CV/Experience/Stack stop light
+        // up right as the visitor scrolls past the hero, instead of only
+        // once the sheet's own heading reaches the header line.
         var activeIndex = 0
-        for (var i = 0; i < items.length; i++) {
-          if (items[i].section.offsetTop <= y) activeIndex = i
+        for (var i = 1; i < items.length; i++) {
+          var prev = items[i - 1].section
+          if (prev.offsetTop + prev.offsetHeight <= y) activeIndex = i
         }
 
         // A trailing section shorter than one screen (contact) can leave

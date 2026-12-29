@@ -547,7 +547,9 @@ html.theme-transition *::after {
 
 /* The name the intro just formed, echoed huge and faint behind the copy:
    the overlay's word becomes part of the page instead of vanishing without
-   a trace. Decorative only, clipped by `.hero`'s overflow. */
+   a trace. Decorative only, clipped by `.hero`'s overflow. Extended past
+   the intro's own word to also carry the surname, so the echo reads as the
+   full name rather than a first-name fragment. */
 .hero__watermark {
   position: absolute;
   inset-inline-start: 0;
@@ -557,8 +559,10 @@ html.theme-transition *::after {
   font-weight: 800;
   font-stretch: 75%;
   /* Scales with the real headline instead of its own clamp, so the echo
-     stays proportionate (≈1.5×) at every breakpoint. */
-  font-size: calc(var(--text-hero) * 1.5);
+     stays proportionate at every breakpoint. Dialled back from the
+     first-name-only echo's 1.5× so "Jesús Bonete." still mostly fits
+     on narrow screens instead of bleeding off past the first word. */
+  font-size: calc(var(--text-hero) * 1.1);
   line-height: 1;
   color: var(--color-text);
   opacity: 0.035;
@@ -570,26 +574,6 @@ html.theme-transition *::after {
 .hero__content {
   position: relative;
   min-width: 0;
-}
-
-/* Identity row: a small avatar beside the meta pill, replacing the former
-   photo card — same two facts (where, and the current status), none of the
-   bordered box around them. */
-.hero__identity {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.hero__avatar {
-  flex: none;
-  width: 2.75rem;
-  height: 2.75rem;
-  object-fit: cover;
-  object-position: center 20%;
-  border-radius: 50%;
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border-strong);
 }
 
 /* Meta line: city and the one thing happening right now — a single
@@ -618,15 +602,33 @@ html.theme-transition *::after {
   flex: none;
 }
 
-.hero__greeting {
+/* The current-role status ("At Wayvant" / "En Wayvant"): the site's red, so
+   it reads as a live status chip rather than blending into the muted meta
+   text around it. */
+.hero__status {
+  color: var(--color-danger);
+}
+
+/* Name on the left, the portrait in its own column on the right — both grid
+   items, so they never overlap at any width (the portrait's own clamp keeps
+   it small enough on narrow screens to leave the name room). */
+.hero__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  align-items: end;
   margin: var(--space-6) 0 0;
+}
+
+.hero__greeting {
+  margin: 0;
   font-family: var(--font-body);
   font-size: var(--text-lg);
   color: var(--color-text-muted);
 }
 
 .hero__name {
-  margin: 0;
+  margin: var(--space-2) 0 0;
   font-size: var(--text-hero);
   line-height: 0.86;
   font-family: var(--font-display);
@@ -637,8 +639,57 @@ html.theme-transition *::after {
   text-wrap: balance;
 }
 
-.hero__dot {
+.hero__name span {
+  display: block;
+}
+
+.hero__name .accent-line {
   color: var(--color-accent-vivid);
+}
+
+/* The memoji: cropped by a circle, registration marks at the corners (the
+   sheet's own drafting-corner motif), sized to the two lines of the name so
+   the pair reads as one block. */
+.hero__portrait {
+  position: relative;
+  flex: none;
+  width: clamp(4.5rem, 2.5rem + 10vw, 11rem);
+  aspect-ratio: 1;
+  margin: 0 0.25rem 0.15em 0;
+}
+
+.hero__portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  border-radius: 50%;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border-strong);
+}
+
+.hero__portrait::before,
+.hero__portrait::after {
+  content: '';
+  position: absolute;
+  width: 1rem;
+  height: 1rem;
+  border: 0 solid var(--color-text);
+  pointer-events: none;
+}
+
+.hero__portrait::before {
+  top: -0.5rem;
+  left: -0.5rem;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.hero__portrait::after {
+  bottom: -0.5rem;
+  right: -0.5rem;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
 }
 
 /* Role line: the two facts the old photo card held (current position,
@@ -790,8 +841,8 @@ html.theme-transition *::after {
 
 .intro--ready .intro__dot {
   animation:
-    intro-dot-in 1ms linear 520ms forwards,
-    intro-dot-fall 360ms var(--ease-spring) 520ms both;
+    intro-dot-in 1ms linear 480ms forwards,
+    intro-dot-fall 640ms linear 480ms both;
 }
 
 @keyframes intro-word {
@@ -811,12 +862,42 @@ html.theme-transition *::after {
   }
 }
 
+/* A real drop: accelerate down (gravity-like ease-in), then a couple of
+   diminishing bounces (each rise eased out, each fall eased back in) before
+   settling — rather than stopping dead the instant it lands. Per-keyframe
+   timing functions do the easing; the animation's own `linear` is only a
+   neutral default between stops. */
 @keyframes intro-dot-fall {
-  from {
+  0% {
     transform: translateY(-2.4em);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
   }
-  to {
-    transform: none;
+  46% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+  62% {
+    transform: translateY(-0.55em);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  76% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+  87% {
+    transform: translateY(-0.2em);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  95% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+  98% {
+    transform: translateY(-0.05em);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  100% {
+    transform: translateY(0);
   }
 }
 
@@ -847,9 +928,11 @@ html.theme-transition *::after {
   height: 46rem;
   margin: -23rem 0 0 -23rem;
   border-radius: 50%;
+  /* Soft light, not a spotlight: 19% keeps muted-text contrast intact under
+     the glow's centre (measured; was 32%, too strong). */
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--color-accent) 32%, transparent) 0%,
+    color-mix(in srgb, var(--color-accent) 19%, transparent) 0%,
     transparent 70%
   );
   filter: blur(70px);
