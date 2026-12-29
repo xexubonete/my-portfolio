@@ -55,16 +55,14 @@ const groups = [
     <div class="story-rail__fill" data-story-fill></div>
   </div>
   <ol>
-    {
-      groups.map((group) => (
-        <li>
-          <a href={`#${group.id}`} data-story-link={group.id}>
-            <span class="story-rail__num">{group.num}</span>
-            <span class="story-rail__label">{group.label}</span>
-          </a>
-        </li>
-      ))
-    }
+    {groups.map((group) => (
+      <li>
+        <a href={`#${group.id}`} data-story-link={group.id}>
+          <span class="story-rail__num">{group.num}</span>
+          <span class="story-rail__label">{group.label}</span>
+        </a>
+      </li>
+    ))}
   </ol>
 </nav>
 
