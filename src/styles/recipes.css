@@ -547,9 +547,9 @@ html.theme-transition *::after {
 
 /* The name the intro just formed, echoed huge and faint behind the copy:
    the overlay's word becomes part of the page instead of vanishing without
-   a trace. Decorative only, clipped by `.hero`'s overflow. Extended past
-   the intro's own word to also carry the surname, so the echo reads as the
-   full name rather than a first-name fragment. */
+   a trace. Decorative only, clipped by `.hero`'s overflow. One line per
+   word, same break as the headline, so the echo reads as the full name
+   "Jesús / Bonete." rather than one long bleeding line. */
 .hero__watermark {
   position: absolute;
   inset-inline-start: 0;
@@ -560,8 +560,8 @@ html.theme-transition *::after {
   font-stretch: 75%;
   /* Scales with the real headline instead of its own clamp, so the echo
      stays proportionate at every breakpoint. Dialled back from the
-     first-name-only echo's 1.5× so "Jesús Bonete." still mostly fits
-     on narrow screens instead of bleeding off past the first word. */
+     first-name-only echo's 1.5× so each line still mostly fits on narrow
+     screens instead of bleeding off past the first word. */
   font-size: calc(var(--text-hero) * 1.1);
   line-height: 1;
   color: var(--color-text);
@@ -569,6 +569,10 @@ html.theme-transition *::after {
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
+}
+
+.hero__watermark span {
+  display: block;
 }
 
 .hero__content {
@@ -602,11 +606,11 @@ html.theme-transition *::after {
   flex: none;
 }
 
-/* The current-role status ("At Wayvant" / "En Wayvant"): the site's red, so
-   it reads as a live status chip rather than blending into the muted meta
-   text around it. */
+/* The current-role status ("At Wayvant" / "En Wayvant"): the site's orange
+   ink, so it reads as a live status chip rather than blending into the
+   muted meta text around it. */
 .hero__status {
-  color: var(--color-danger);
+  color: var(--color-accent-vivid);
 }
 
 /* Name on the left, the portrait in its own column on the right — both grid
@@ -653,7 +657,7 @@ html.theme-transition *::after {
 .hero__portrait {
   position: relative;
   flex: none;
-  width: clamp(4.5rem, 2.5rem + 10vw, 11rem);
+  width: clamp(5.4rem, 3rem + 12vw, 13.2rem);
   aspect-ratio: 1;
   margin: 0 0.25rem 0.15em 0;
 }
@@ -832,11 +836,18 @@ html.theme-transition *::after {
   animation: intro-word 260ms var(--ease-out) 60ms both;
 }
 
+/* `--dot-drop` is set in px by IntroOverlay's script, to the exact distance
+   between the viewport's first pixel (y = 0) and the dot's resting spot —
+   measured live, so the fall starts at the true top edge at every viewport
+   size instead of a fixed guess. The `2.4em` fallback only covers the
+   instant before that measurement lands (or a browser with no Font Loading
+   API); by the time `.intro--ready` can apply, the custom property is
+   already set. */
 .intro__dot {
   display: inline-block;
   color: var(--color-accent-vivid);
   opacity: 0;
-  transform: translateY(-2.4em);
+  transform: translateY(calc(-1 * var(--dot-drop, 2.4em)));
 }
 
 .intro--ready .intro__dot {
@@ -869,7 +880,7 @@ html.theme-transition *::after {
    neutral default between stops. */
 @keyframes intro-dot-fall {
   0% {
-    transform: translateY(-2.4em);
+    transform: translateY(calc(-1 * var(--dot-drop, 2.4em)));
     animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
   }
   46% {
@@ -877,7 +888,7 @@ html.theme-transition *::after {
     animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
   }
   62% {
-    transform: translateY(-0.55em);
+    transform: translateY(calc(-1 * var(--dot-drop, 2.4em) * 0.22917));
     animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
   }
   76% {
@@ -885,7 +896,7 @@ html.theme-transition *::after {
     animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
   }
   87% {
-    transform: translateY(-0.2em);
+    transform: translateY(calc(-1 * var(--dot-drop, 2.4em) * 0.08333));
     animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
   }
   95% {
@@ -893,7 +904,7 @@ html.theme-transition *::after {
     animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
   }
   98% {
-    transform: translateY(-0.05em);
+    transform: translateY(calc(-1 * var(--dot-drop, 2.4em) * 0.02083));
     animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
   }
   100% {
@@ -1050,7 +1061,9 @@ html.theme-transition *::after {
 .story-rail a:hover .story-rail__label,
 .story-rail a:focus-visible .story-rail__label,
 .story-rail a.is-current .story-rail__label {
-  max-width: 12rem;
+  /* Wide enough for the longest stop label in either language
+     ("CV · Experiencia · Stack", ~13.5rem rendered) with headroom. */
+  max-width: 15rem;
   opacity: 1;
 }
 

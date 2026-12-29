@@ -217,7 +217,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
     },
     storyNav: {
       ariaLabel: 'Secciones de la página',
-      groups: { work: 'En qué ayudo', profile: 'Quién soy' },
+      groups: { work: 'CV · Experiencia · Stack', profile: 'Quién soy' },
     },
     tape,
     experience: {
@@ -268,7 +268,6 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       paragraphs: [
         'Mas allá de la programación, me apasiona entrenar🏋️‍♂️ y llevar una vida saludable🍏.',
         'Otra afición que practico es jugar a airsoft🎖️ los fines de semana.',
-        'Saco el máximo partido de LLMs, agentes y asistentes como Claude, Gemini o Google Antigravity para acelerar cada fase, de la arquitectura al despliegue, tomando mejores decisiones en menos tiempo. Cuido el código limpio, la arquitectura sólida y el crecimiento en cada proyecto. Apasionado de la tecnología, siempre busco nuevos retos.',
       ],
     },
     goals: {
@@ -389,7 +388,7 @@ export const CONTENT: Record<'es' | 'en', Content> = {
     },
     storyNav: {
       ariaLabel: 'Page sections',
-      groups: { work: 'What I do', profile: 'Who I am' },
+      groups: { work: 'CV · Experience · Stack', profile: 'Who I am' },
     },
     tape,
     experience: {
@@ -440,7 +439,6 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       paragraphs: [
         "Beyond coding, I'm passionate about the gym 🏋️‍♂️ and living a healthy lifestyle 🍏.",
         'Another hobby of mine is playing airsoft 🎖️ on weekends.',
-        "I make the most of LLMs, agents and assistants like Claude, Gemini, and Google Antigravity to speed up every phase, from architecture to deployment, making better decisions in less time. I care about clean code, solid architecture and growing with every project. Passionate about technology, I'm always after new challenges.",
       ],
     },
     goals: {

@@ -13,12 +13,15 @@
  * This rail is keyed to the four landmarks that *do* always stack, at every
  * width: the hero, each full-width band, and contact. Those can never tie,
  * so "current" is always exactly one answer, including the very first pixel
- * of scroll (computed once on load, not waited out of an IntersectionObserver)
- * and the very last: contact is shorter than a screen, so its own top never
- * crosses the header-offset line the other three are matched against — the
- * scroll handler below also checks for "at the bottom of the document" and
- * forces the last entry current there, the same way the rest of the web
- * handles a trailing short section.
+ * of scroll (computed once on load, not waited out of an IntersectionObserver).
+ * A stop goes current once its own section's top has risen past 60% of the
+ * viewport height — so the zone the visitor is actually reading lights up
+ * even while its heading still sits a little below the fold, not only once
+ * the previous landmark has fully scrolled away. The very last stop is the
+ * exception: contact is shorter than a screen, so its own top never crosses
+ * that line — the scroll handler below also checks for "at the bottom of
+ * the document" and forces the last entry current there, the same way the
+ * rest of the web handles a trailing short section.
  *
  * The track beside the list doubles as a progress bar — the quiet reading-
  * progress line that's probably closer to what the brief wanted in the
@@ -86,31 +89,24 @@ const groups = [
       })
       if (!items.length) return
 
-      var header = document.querySelector('.site-header')
       var ticking = false
-
-      function headerOffset() {
-        return (header ? header.getBoundingClientRect().height : 0) + 24
-      }
 
       function update() {
         ticking = false
         var doc = document.documentElement
-        var y = window.scrollY + headerOffset()
-
-        // Sections stack top to bottom. A stop becomes current once the
-        // *previous* landmark's own content has ended — not once the next
-        // one's own top is reached — so a short decorative strip between
-        // two landmarks (the tape ticker between the hero and the first
-        // sheet, the quote strip between the second sheet and contact)
-        // counts toward the stop that follows it, never lingers on the one
-        // before it. That is what makes the CV/Experience/Stack stop light
-        // up right as the visitor scrolls past the hero, instead of only
-        // once the sheet's own heading reaches the header line.
+        var vh = window.innerHeight
+        // A stop becomes current once its *own* section has risen past
+        // 60% of the viewport height — not once the previous landmark's
+        // content has fully scrolled away — so a stop goes current as
+        // soon as that zone is what the visitor is actually reading, even
+        // with its heading still a little below the fold. That is what
+        // makes the CV/Experience/Stack stop light up right as the
+        // visitor scrolls past the hero, instead of waiting for the
+        // entire hero band to clear the screen first.
         var activeIndex = 0
         for (var i = 1; i < items.length; i++) {
-          var prev = items[i - 1].section
-          if (prev.offsetTop + prev.offsetHeight <= y) activeIndex = i
+          var top = items[i].section.getBoundingClientRect().top
+          if (top <= vh * 0.6) activeIndex = i
         }
 
         // A trailing section shorter than one screen (contact) can leave

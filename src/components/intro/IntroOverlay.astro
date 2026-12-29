@@ -22,6 +22,13 @@
  * already preloads this exact file on every page that uses it
  * (`scripts/integrations/static-pipeline.mjs`), so the race is won well
  * before the timeout in practice.
+ *
+ * The dot falls from the very first pixel of the viewport (y = 0), not a
+ * fixed guess: right before `.intro--ready` lands, `setDotDrop()` measures
+ * the live distance from the top of the screen to the dot's resting spot
+ * in "jesús." and writes it to `--dot-drop`, which `recipes.css`'s fall
+ * keyframes read — so the drop (and its bounces, scaled off the same
+ * value) always starts at the true top edge, at every viewport size.
  */
 ---
 
@@ -93,8 +100,25 @@
     window.addEventListener('wheel', onSkip, { passive: true })
     window.addEventListener('touchstart', onSkip, { passive: true })
 
+    function setDotDrop() {
+      // The dot must fall from the very first pixel of the viewport
+      // (y = 0) down to its resting spot in "jesús.", at every viewport
+      // size — never a fixed guess. Measured live: briefly clear the
+      // dot's own (invisible, opacity:0) transform to read its natural,
+      // untransformed position, then restore it before paint so nothing
+      // ever flashes.
+      var dot = intro.querySelector('.intro__dot')
+      if (!dot) return
+      var prevTransform = dot.style.transform
+      dot.style.transform = 'none'
+      var dropPx = Math.max(0, dot.getBoundingClientRect().top)
+      dot.style.transform = prevTransform
+      intro.style.setProperty('--dot-drop', dropPx + 'px')
+    }
+
     function play() {
       if (done) return
+      setDotDrop()
       intro.classList.add('intro--ready')
       totalTimer = setTimeout(function () {
         finish(false)
