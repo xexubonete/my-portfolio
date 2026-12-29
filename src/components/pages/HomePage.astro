@@ -9,7 +9,7 @@ import Projects from '@/components/sections/Projects.astro'
 import Quote from '@/components/sections/Quote.astro'
 import Stack from '@/components/sections/Stack.astro'
 import Tape from '@/components/sections/Tape.astro'
-import PipelineRail from '@/components/ui/PipelineRail.astro'
+import ScrollProgress from '@/components/ui/ScrollProgress.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import { t, type Lang } from '@/i18n'
 
@@ -31,7 +31,7 @@ const { meta } = t(lang)
   showIntro
 >
   <main id="main">
-    <PipelineRail lang={lang} />
+    <ScrollProgress />
     <Hero lang={lang} />
     <Tape lang={lang} />
 

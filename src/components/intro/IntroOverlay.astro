@@ -8,6 +8,16 @@
   scroll/wheel/touch. It never shifts layout: it is `position: fixed` on top
   of a page that is already fully laid out.
 
+  Font-swap safe by construction: the overlay stays `display: none` (see
+  recipes.css) until the script below confirms — via the Font Loading API —
+  that the exact face/weight/stretch `.display-hero` renders with is already
+  loaded. Only then does it add `.is-active`, which is also the moment the
+  CSS letter/dot keyframes start counting (an element with no box never
+  ticks a running animation), so the intro never paints a letter in the
+  fallback face and then swaps mid-animation. If the font does not resolve
+  within FONT_TIMEOUT (a slow cold load), the intro is skipped outright
+  rather than ever showing it in the wrong face.
+
   Keep the JS `DURATION` below in step with the CSS animation delays in
   recipes.css (.intro-letter / .intro-dot): last letter delay + its duration,
   then the dot's delay + its duration, then a short hold.
@@ -68,14 +78,30 @@
 
     // Keep in sync with the .intro-letter / .intro-dot timings in
     // recipes.css: dot delay (560ms) + its duration (480ms) + a short hold.
+    // Measured from the moment the overlay becomes visible (.is-active),
+    // not from page load — see the font-gating below.
     var DURATION = 1600
+    // How long to wait for the exact display face before giving up and
+    // skipping the intro rather than ever risking the fallback face.
+    var FONT_TIMEOUT = 400
+
+    var started = false
     var finished = false
-    var timer = window.setTimeout(finish, DURATION)
+    var timedOut = false
+    var fontTimer = null
+
+    function start() {
+      if (started || finished) return
+      started = true
+      window.clearTimeout(fontTimer)
+      overlay.classList.add('is-active')
+      window.setTimeout(finish, DURATION)
+    }
 
     function finish() {
       if (finished) return
       finished = true
-      window.clearTimeout(timer)
+      window.clearTimeout(fontTimer)
       overlay.classList.add('is-leaving')
       var remove = function () {
         overlay.removeEventListener('transitionend', remove)
@@ -88,11 +114,50 @@
       }, 500)
     }
 
+    // Never shown before the font resolves: skip outright instead.
+    function skip() {
+      if (started || finished) return
+      finished = true
+      overlay.remove()
+    }
+
+    function userSkip() {
+      if (finished) return
+      if (started) finish()
+      else skip()
+    }
+
+    fontTimer = window.setTimeout(function () {
+      timedOut = true
+      skip()
+    }, FONT_TIMEOUT)
+
+    var fontsReady
+    try {
+      // Matches `.display-hero`/`.display`: weight 800, the variable font's
+      // default (100%) stretch is within its registered 75–100% range, so
+      // this resolves the one @font-face that backs the intro text.
+      fontsReady = document.fonts
+        ? document.fonts.load('800 10px "Bricolage Grotesque"')
+        : Promise.reject(new Error('no Font Loading API'))
+    } catch (e) {
+      fontsReady = Promise.reject(e)
+    }
+
+    fontsReady.then(
+      function () {
+        if (!timedOut) start()
+      },
+      function () {
+        if (!timedOut) skip()
+      },
+    )
+
     var opts = { once: true, passive: true }
-    document.addEventListener('click', finish, { once: true })
-    document.addEventListener('keydown', finish, { once: true })
-    document.addEventListener('scroll', finish, opts)
-    document.addEventListener('wheel', finish, opts)
-    document.addEventListener('touchstart', finish, opts)
+    document.addEventListener('click', userSkip, { once: true })
+    document.addEventListener('keydown', userSkip, { once: true })
+    document.addEventListener('scroll', userSkip, opts)
+    document.addEventListener('wheel', userSkip, opts)
+    document.addEventListener('touchstart', userSkip, opts)
   })()
 </script>

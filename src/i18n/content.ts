@@ -12,10 +12,6 @@ type Content = {
     external: string
     openCv: string
     cvPreview: string
-    /** sr-only label prefixing the hero's live Elda clock. */
-    localTime: string
-    /** Accessible name for the pipeline rail's quick-nav landmark. */
-    sectionNav: string
   }
   nav: { brand: string; home: string }
   intro: {
@@ -33,9 +29,18 @@ type Content = {
     role: string
     based: string
     basedValue: string
+    /** Every listed role is remote; justifies why the location is shown. */
+    remote: string
     experience: string
     status: string
     available: string
+  }
+  /** The hero's "profile as an API response" card: own motion/interaction idea. */
+  apiCard: {
+    /** sr-only sentence explaining the gimmick to screen reader users. */
+    intro: string
+    /** aria-label for the button that replays the field-reveal animation. */
+    replay: string
   }
   /** Headline items of the stack, looping on the tape. */
   tape: string[]
@@ -194,8 +199,6 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       external: '(se abre en una pestaña nueva)',
       openCv: 'Abrir el CV',
       cvPreview: 'Vista previa del CV',
-      localTime: 'Hora local en Elda',
-      sectionNav: 'Navegación por secciones',
     },
     nav: { brand: 'dotnet developer', home: 'Inicio' },
     intro: {
@@ -211,9 +214,14 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       role: 'Puesto',
       based: 'Ubicación',
       basedValue: 'Elda, Alicante (Spain)',
+      remote: 'remoto',
       experience: 'Experiencia',
       status: 'Estado',
       available: 'En Wayvant',
+    },
+    apiCard: {
+      intro: 'Resumen de mi perfil, presentado como la respuesta de una API.',
+      replay: 'Repetir animación',
     },
     tape,
     experience: {
@@ -363,8 +371,6 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       external: '(opens in a new tab)',
       openCv: 'Open the CV',
       cvPreview: 'CV preview',
-      localTime: 'Local time in Elda',
-      sectionNav: 'Section navigation',
     },
     nav: { brand: 'dotnet developer', home: 'Home' },
     intro: {
@@ -380,9 +386,14 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       role: 'Role',
       based: 'Based',
       basedValue: 'Elda, Alicante (Spain)',
+      remote: 'remote',
       experience: 'Experience',
       status: 'Status',
       available: 'At Wayvant',
+    },
+    apiCard: {
+      intro: 'A summary of my profile, presented as an API response.',
+      replay: 'Replay animation',
     },
     tape,
     experience: {

@@ -249,6 +249,14 @@
   background: currentColor;
 }
 
+/* HTTP-success variant: the API card's "200 OK" (green, not the "currently
+   employed" red/orange of the hero's status beacon). */
+.beacon--ok {
+  border-color: color-mix(in srgb, var(--color-success) 45%, transparent);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
 /* Sheet: a raised piece of paper (CV preview, 404 panel). */
 .sheet {
   background: var(--color-surface);
@@ -542,7 +550,14 @@ html.theme-transition *::after {
 /* Hero ─────────────────────────────────────────────────────────────────── */
 .hero {
   position: relative;
-  padding-block: var(--space-8) var(--space-8);
+  display: flex;
+  align-items: center;
+  /* Header + hero fill exactly one viewport: CV/Experience/Stack stay below
+     the fold until the visitor scrolls (content can be taller than this on
+     small screens with long copy — that is fine, it only pushes the fold
+     further down, never up). */
+  min-height: calc(100svh - var(--header-h));
+  padding-block: var(--space-6) var(--space-6);
   overflow: clip;
 }
 
@@ -570,12 +585,6 @@ html.theme-transition *::after {
   align-items: center;
   gap: 0.6em;
   margin: 0 0 var(--space-6);
-}
-
-.hero__clock-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6em;
 }
 
 .hero__meta .beacon {
@@ -631,60 +640,158 @@ html.theme-transition *::after {
   margin-top: var(--space-6);
 }
 
-/* The compact card: a small portrait beside (phones) or above (desktop) the
-   role and years-of-experience fields — what the title block used to do,
-   now beside the text instead of spanning full width under it. */
-.hero__card {
+/* The hero's own idea: the profile recast as an API response — "GET
+   /api/jesus" returning real, useful fields (role, company, years,
+   stack, location) as JSON, with a tiny portrait standing in for the
+   client avatar. The replay button re-plays the per-field reveal
+   (.hero__api-row.is-replaying below); harmless and inert under reduced
+   motion, since --duration-base collapses to 0ms there (tokens.css). */
+.hero__api {
   display: flex;
-  align-items: center;
-  gap: var(--space-4);
+  flex-direction: column;
+  gap: var(--space-3);
   padding: var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-l);
   background: var(--color-surface);
+  font-family: var(--font-mono);
 }
 
-@media (min-width: 60rem) {
-  .hero__card {
-    flex-direction: column;
-    align-items: flex-start;
+.hero__api-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.hero__api-dots {
+  display: inline-flex;
+  flex: none;
+  gap: 0.3em;
+}
+
+.hero__api-dots span {
+  display: block;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--color-border);
+}
+
+.hero__api-path {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.hero__api-method {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.hero__api-replay {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+  background: transparent;
+  color: var(--color-text-muted);
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.hero__api-replay:hover,
+.hero__api-replay:focus-visible {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.hero__api-replay svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.hero__api-replay:active svg {
+  transform: rotate(180deg);
+  transition: transform var(--duration-base) var(--ease-spring);
+}
+
+.hero__api-status {
+  margin: 0;
+}
+
+.hero__api-fields {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-xs);
+}
+
+.hero__api-row {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: var(--space-2);
+  align-items: baseline;
+  opacity: 1;
+  transform: none;
+}
+
+.hero__api-row.is-replaying {
+  animation: api-row-in var(--duration-base) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+@keyframes api-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
-.hero__card .hero__portrait {
+.hero__api-row dt {
+  color: var(--color-text-muted);
+}
+
+.hero__api-row dt::after {
+  content: ':';
+}
+
+.hero__api-row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+}
+
+.hero__api-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+}
+
+.hero__api-stack .tag {
+  padding: 0.1em 0.45em;
+  font-size: var(--text-xs);
+}
+
+.hero__portrait--api {
   flex: none;
-  width: 4.5rem;
-  height: 4.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
   border-radius: 50%;
   object-fit: cover;
   object-position: center 20%;
   background: var(--color-surface-2);
   border: 1px solid var(--color-border-strong);
-}
-
-@media (min-width: 60rem) {
-  .hero__card .hero__portrait {
-    width: 5rem;
-    height: 5rem;
-  }
-}
-
-.hero__card-fields {
-  display: grid;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-.hero__card-field dt {
-  margin-bottom: 0.2em;
-}
-
-.hero__card-field dd {
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
 }
 
 .lead {
@@ -1680,12 +1787,20 @@ html.theme-transition *::after {
   position: fixed;
   inset: 0;
   z-index: 300;
-  display: flex;
+  /* Not rendered — and so not painting the display font's fallback face —
+     until the JS confirms the exact face is loaded and adds .is-active.
+     A CSS animation never ticks on a display:none element, so the letter
+     and dot keyframes below only start counting from that moment too. */
+  display: none;
   align-items: center;
   justify-content: center;
   background: var(--color-bg);
   opacity: 1;
   transition: opacity 260ms var(--ease-out);
+}
+
+.intro-overlay.is-active {
+  display: flex;
 }
 
 .intro-overlay.is-leaving {
@@ -1768,42 +1883,23 @@ html.theme-transition *::after {
   }
 }
 
-/* Pipeline rail ──────────────────────────────────────────────────────────
-   The own-idea motion piece: section numbers as CI/CD pipeline stages. Every
-   segment is a real anchor link (works with no CSS/JS at all); the fill and
-   the "current" highlight are a progressive enhancement from one
-   IntersectionObserver in PipelineRail.astro. */
-.pipeline {
+/* Scroll progress ────────────────────────────────────────────────────────
+   A thin bar fixed under the header, filling continuously (0–100%, not in
+   per-section steps) as the page scrolls — see ScrollProgress.astro. The
+   fill is a transform (scaleX), never width, so it never triggers layout. */
+.scroll-progress {
   position: fixed;
   top: 0;
   inset-inline: 0;
   z-index: 60;
-  display: flex;
-  gap: 2px;
-  height: 4px;
-}
-
-.pipeline__stage {
-  flex: 1;
+  height: 3px;
   background: var(--color-border);
-  transition: background-color var(--duration-base) var(--ease-out);
 }
 
-.pipeline__stage:hover,
-.pipeline__stage:focus-visible {
+.scroll-progress__fill {
+  width: 100%;
+  height: 100%;
   background: var(--color-accent);
-}
-
-.pipeline__stage.is-done {
-  background: var(--color-accent);
-}
-
-.pipeline__stage.is-current {
-  background: var(--color-accent-vivid);
-}
-
-@media (max-width: 47.99rem) {
-  .pipeline {
-    height: 3px;
-  }
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
 }

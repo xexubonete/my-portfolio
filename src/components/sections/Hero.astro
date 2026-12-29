@@ -8,12 +8,17 @@ interface Props {
 }
 
 const { lang } = Astro.props
-const { intro, titleBlock, experience, contact, cv, a11y } = t(lang)
+const { intro, titleBlock, experience, contact, cv, skills, apiCard, a11y } =
+  t(lang)
 
 // The title block mirrors the most recent role, so it follows constants*.ts.
 const [latest] = experienceByLang[lang]
 const emailItem = contact.items.find((item) => item.href.startsWith('mailto:'))!
 const cvPath = pagePath(lang, 'cv')
+// The hero's own idea (the "API card" below) borrows the top of the stack's
+// first group — real items from the same source the Stack section reads,
+// never invented.
+const topStack = skills.groups[0].items.slice(0, 4)
 ---
 
 <section class="hero" id="hero" aria-labelledby="hero-title">
@@ -24,15 +29,10 @@ const cvPath = pagePath(lang, 'cv')
         {titleBlock.basedValue}
       </span>
       <span aria-hidden="true">·</span>
-      {/* Hidden until the client script fills in Elda's local time, so a
-          visitor with no JavaScript never sees a stale build-time clock. */}
-      <span class="hero__clock-wrap" hidden>
-        <span>
-          <span class="sr-only">{a11y.localTime}: </span>
-          <span class="hero__clock" data-clock="Europe/Madrid"></span>
-        </span>
-        <span aria-hidden="true">·</span>
-      </span>
+      {/* Every role on the page is remote (see Experience): this is why the
+          location is worth stating at all, not a stale clock gimmick. */}
+      <span>{titleBlock.remote}</span>
+      <span aria-hidden="true">·</span>
       <span>
         <span class="sr-only">{titleBlock.status}: </span>
         <span class="beacon">{titleBlock.available}</span>
@@ -78,25 +78,50 @@ const cvPath = pagePath(lang, 'cv')
         </div>
       </div>
 
-      <aside class="hero__card rise" style="--reveal-delay: 400ms">
-        <img
-          class="hero__portrait"
-          src="/me.png"
-          alt={intro.photoAlt}
-          width="420"
-          height="420"
-          fetchpriority="high"
-          decoding="async"
-        />
-        <dl class="hero__card-fields">
-          <div class="hero__card-field">
-            <dt class="eyebrow">{titleBlock.role}</dt>
+      {/* Own idea: the profile recast as the response of a backend API call
+          — real fields (role, company, years, stack, location), not a
+          decorative photo card. The replay button re-plays the per-field
+          reveal; harmless and instant under reduced motion. */}
+      <aside class="hero__api rise" style="--reveal-delay: 400ms">
+        <p class="sr-only">{apiCard.intro}</p>
+        <div class="hero__api-bar">
+          <span class="hero__api-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <code class="hero__api-path">
+            <span class="hero__api-method">GET</span> /api/jesus
+          </code>
+          <button type="button" class="hero__api-replay" data-api-replay>
+            <Glyph name="refresh" />
+            <span class="sr-only">{apiCard.replay}</span>
+          </button>
+        </div>
+        <p class="hero__api-status">
+          <span class="beacon beacon--ok">200 OK</span>
+        </p>
+        <dl class="hero__api-fields" data-api-fields>
+          <div class="hero__api-row" style="--i: 0">
+            <dt>role</dt>
             <dd>{latest.position}</dd>
           </div>
-          <div class="hero__card-field">
-            <dt class="eyebrow">{titleBlock.experience}</dt>
+          <div class="hero__api-row" style="--i: 1">
+            <dt>company</dt>
+            <dd>{latest.company}</dd>
+          </div>
+          <div class="hero__api-row" style="--i: 2">
+            <dt>experience</dt>
+            <dd><ExpYears template={experience.years} /></dd>
+          </div>
+          <div class="hero__api-row" style="--i: 3">
+            <dt>stack</dt>
+            <dd class="hero__api-stack">
+              {topStack.map((item) => <span class="tag">{item}</span>)}
+            </dd>
+          </div>
+          <div class="hero__api-row" style="--i: 4">
+            <dt>location</dt>
             <dd>
-              <ExpYears template={experience.years} />
+              {titleBlock.basedValue} · {titleBlock.remote}
             </dd>
           </div>
         </dl>
@@ -104,3 +129,26 @@ const cvPath = pagePath(lang, 'cv')
     </div>
   </div>
 </section>
+
+<script is:inline>
+  ;(function () {
+    // Own idea's micro-interaction: replaying the per-field reveal. Purely
+    // decorative (the fields are always fully present and readable; this
+    // just restarts the entrance animation), and inert under reduced motion
+    // since --duration-base collapses to 0ms there (tokens.css).
+    var btn = document.querySelector('[data-api-replay]')
+    var fields = document.querySelector('[data-api-fields]')
+    if (!btn || !fields) return
+    var rows = Array.prototype.slice.call(
+      fields.querySelectorAll('.hero__api-row'),
+    )
+    btn.addEventListener('click', function () {
+      rows.forEach(function (row) {
+        row.classList.remove('is-replaying')
+        // Force a reflow so re-adding the class restarts the animation.
+        void row.offsetWidth
+        row.classList.add('is-replaying')
+      })
+    })
+  })()
+</script>

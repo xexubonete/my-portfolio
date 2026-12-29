@@ -103,6 +103,9 @@
   --content-max: 80rem; /* 1280 */
   --content-narrow: 44rem; /* measure for long prose, ~70ch */
   --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem); /* page side padding */
+  /* Header's rendered height (3.25rem min-height + 1px border): the hero
+     subtracts this so header + hero together fill exactly one viewport. */
+  --header-h: 3.3125rem;
 
   /* ── Shape and depth ─────────────────────────────────────────────────── */
   --radius-s: 0.25rem; /* 4: tags, chips */
