@@ -1,0 +1,41 @@
+---
+// Scroll progress: a thin bar fixed under the header that fills
+// continuously (0–100% of the page) as the visitor scrolls — the same
+// continuous fill a CI/CD pipeline run shows while it executes (Azure
+// DevOps, GitHub Actions, Jenkins: all on the captain's own stack). Free
+// and linear, not segmented by section: it mirrors the scrollbar 1:1, so
+// it is as safe under prefers-reduced-motion as the native scrollbar is
+// (no autonomous motion of its own — it only ever moves when the visitor
+// scrolls). transform-only, so it never triggers layout.
+---
+
+<div class="scroll-progress" id="scroll-progress" aria-hidden="true">
+  <div class="scroll-progress__fill" id="scroll-progress-fill"></div>
+</div>
+
+<script is:inline>
+  ;(function () {
+    var fill = document.getElementById('scroll-progress-fill')
+    if (!fill) return
+
+    var ticking = false
+
+    function update() {
+      ticking = false
+      var doc = document.documentElement
+      var scrollable = doc.scrollHeight - doc.clientHeight
+      var ratio = scrollable > 0 ? doc.scrollTop / scrollable : 0
+      fill.style.setProperty('--progress', String(Math.min(1, Math.max(0, ratio))))
+    }
+
+    function onScroll() {
+      if (ticking) return
+      ticking = true
+      requestAnimationFrame(update)
+    }
+
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+  })()
+</script>
