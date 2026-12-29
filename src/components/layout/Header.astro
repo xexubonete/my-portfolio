@@ -1,4 +1,45 @@
 ---
+/**
+ * Pit Wall — one floating capsule at rest that splits into two floating
+ * islands as the page scrolls.
+ *
+ * At the top it reads as a single centred pill, capped well under the
+ * page column, with the hero's own drafting grid (`.site-header::before`)
+ * showing on both sides — floating over the sheet, not a bar bolted to the
+ * viewport edge. GitHub and LinkedIn (logo only, no external-link arrow)
+ * sit in it already, always reachable. The first ~160px of scroll morph it
+ * continuously (not a single breakpoint snap): the capsule widens back out
+ * to the full content row while handing its own border/blur/shadow off to
+ * the brand and the nav, which each gain that same elevated surface — so
+ * the one pill reads as two separate floating islands pulling apart. The
+ * header's own strip fades in over the same range (it stays nearly
+ * invisible, grid showing through, while there's only one capsule, with
+ * nothing behind it that needs hiding) so that by the time the islands
+ * have split there is something covering whatever has scrolled past in
+ * the gap between them. Scrolling back up runs the same morph in reverse
+ * at whatever speed the visitor scrolls; there is no direction-based
+ * toggle to desync.
+ *
+ * The brand wordmark and the GitHub/LinkedIn labels shrink to nothing over
+ * that same range, leaving icon-only chips (44×44px minimum below the
+ * 48rem breakpoint, where they're icon-only at every scroll depth) — a CV
+ * shortcut (absent from the capsule at rest) fades and scales in once the
+ * morph is under way, the one genuinely new affordance this concept adds.
+ * A thin accent line along the header's lower edge tracks scroll progress
+ * across the *whole* page, not just the morph window — a quiet nod to an
+ * F1 timing sector line, keeping the two islands visually tied to one
+ * strip even once split.
+ *
+ * All of it is driven by one scroll-linked CSS custom property,
+ * `--header-p` (0 → 1 over the morph window), written by GSAP's
+ * ScrollTrigger (`scrub`) in the script below — every rule here just reads
+ * that number through `calc()`, so one line in the script recomputes
+ * backgrounds, blur, shadow, radius, width and label widths together, in
+ * sync, every frame. `prefers-reduced-motion` skips GSAP entirely: a plain
+ * scroll listener (same rAF-throttled shape as the story rail's) flips
+ * `--header-p` straight to 0 or 1 at a fixed depth instead, so nothing
+ * eases or scrubs, only the two static end states.
+ */
 import Glyph from '@/components/ui/Glyph.astro'
 import LanguageSwitch from './LanguageSwitch.astro'
 import { LINKS, pagePath, t, type Lang, type PageId } from '@/i18n'
@@ -10,21 +51,33 @@ interface Props {
 
 const { lang, page } = Astro.props
 const { nav, a11y } = t(lang)
+
+const CV_PDF: Record<Lang, string> = {
+  es: '/CV_Jesus_Bonete_ES.pdf',
+  en: '/CV_Jesus_Bonete_EN.pdf',
+}
 ---
 
-<header class="site-header">
+<header class="site-header" data-pit-wall>
   <div class="wrap">
-    <a class="brand" href={pagePath(lang, 'home')} aria-label={nav.home}>
-      <span class="brand__label">{nav.brand}</span>
-    </a>
-    <nav class="site-nav" aria-label={a11y.mainNav}>
+    <div class="header-pill header-pill--brand">
+      <a class="brand" href={pagePath(lang, 'home')} aria-label={nav.home}>
+        <span class="brand__label">{nav.brand}</span>
+      </a>
+    </div>
+
+    <nav
+      class="site-nav header-pill header-pill--actions"
+      aria-label={a11y.mainNav}
+    >
       <a
         class="link-arrow"
         href={LINKS.github}
         target="_blank"
         rel="noopener noreferrer"
       >
-        GitHub <Glyph name="arrow" class="arrow" />
+        <Glyph name="github" class="link-arrow__icon" />
+        <span class="link-arrow__label">GitHub</span>
         <span class="sr-only">{a11y.external}</span>
       </a>
       <a
@@ -33,10 +86,96 @@ const { nav, a11y } = t(lang)
         target="_blank"
         rel="noopener noreferrer"
       >
-        LinkedIn <Glyph name="arrow" class="arrow" />
+        <Glyph name="linkedin" class="link-arrow__icon" />
+        <span class="link-arrow__label">LinkedIn</span>
         <span class="sr-only">{a11y.external}</span>
+      </a>
+      {/* Absent from the bar at rest — the one shortcut this concept adds,
+          fading and scaling in once the morph starts (see the script). */}
+      <a
+        class="link-arrow link-arrow--cv"
+        href={CV_PDF[lang]}
+        download
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={a11y.openCv}
+      >
+        <Glyph name="chevron-down" class="link-arrow__icon icon--down" />
       </a>
       <LanguageSwitch lang={lang} page={page} label={a11y.switchLanguage} />
     </nav>
   </div>
+  <span class="site-header__progress" aria-hidden="true"></span>
 </header>
+
+<script>
+  const header = document.querySelector('[data-pit-wall]')
+
+  if (header) {
+    const root = document.documentElement
+    // Full morph (expanded bar → split islands) over this much scroll —
+    // short enough that it's done well before the hero clears the fold.
+    const MORPH_END = 160
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+
+    let compact = false
+    const setCompact = (next: boolean) => {
+      if (next === compact) return
+      compact = next
+      header.classList.toggle('is-compact', compact)
+    }
+
+    // The progress line needs the *whole* page's scroll fraction, long
+    // after the short morph window above is over, so it gets its own
+    // always-on handler — same rAF-throttled shape as the story rail's
+    // fill bar, intentionally not routed through GSAP.
+    let ticking = false
+    const update = () => {
+      ticking = false
+      const doc = document.documentElement
+      const max = doc.scrollHeight - window.innerHeight
+      const frac = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+      root.style.setProperty('--scroll-frac', frac.toFixed(4))
+
+      // Reduced motion: no library, no easing — a single flip at a fixed
+      // depth instead of a value that eases toward the scroll position.
+      if (reducedMotion) {
+        setCompact(window.scrollY > MORPH_END / 2)
+        root.style.setProperty('--header-p', compact ? '1' : '0')
+      }
+    }
+    const onScroll = () => {
+      if (ticking) return
+      ticking = true
+      window.requestAnimationFrame(update)
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+    update()
+
+    if (!reducedMotion) {
+      import('gsap').then(async ({ default: gsap }) => {
+        const { ScrollTrigger } = await import('gsap/ScrollTrigger')
+        gsap.registerPlugin(ScrollTrigger)
+
+        const state = { p: 0 }
+        gsap.to(state, {
+          p: 1,
+          ease: 'none',
+          scrollTrigger: { start: 0, end: MORPH_END, scrub: 0.35 },
+          onUpdate: () => {
+            root.style.setProperty('--header-p', state.p.toFixed(4))
+            // The CV shortcut only needs to leave the tab order while it's
+            // essentially invisible — gated near the start of the fade,
+            // not at the morph's halfway point, so it never visibly pops.
+            setCompact(state.p > 0.02)
+          },
+        })
+      })
+    }
+  }
+</script>

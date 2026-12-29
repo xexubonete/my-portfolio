@@ -362,33 +362,147 @@ html.theme-transition *::after {
    48rem (two columns) and 64rem (the full three-column sheet).
    ────────────────────────────────────────────────────────────────────────── */
 
-/* Header ───────────────────────────────────────────────────────────────── */
+/* Header: "Pit Wall" ─────────────────────────────────────────────────────
+   One scroll-linked number, `--header-p` (0 → 1, written by the script in
+   Header.astro), drives every rule below through calc() — backgrounds,
+   blur, shadow, radius and label widths all move from the same value, so
+   they stay in lockstep whether the visitor scrolls fast, slow, or back
+   up. `var(--header-p, 0)` always has a fallback: a visitor with no JS, or
+   before the script's first tick, gets the flat expanded bar permanently
+   — the calmest possible state, not a half-built one. */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 50;
+  /* The capsule/pill surface below, lightened straight off the page's own
+     `--color-bg` (#11120f) rather than `--color-surface` (#141b24, a blue
+     navy with no relation to the bg's hue) — the thing that read as a
+     colour lifted from a different palette once the pills gained a solid
+     fill. Declared here so it inherits down into `.wrap` and
+     `.header-pill` without repeating the mix twice. */
+  --header-surface: color-mix(in srgb, var(--color-bg) 88%, white 12%);
   /* Longhand, not `background:` — the grain image needs to live alongside
      the colour on this same element (see "Grain texture" below): painting
      it here, on the header's own background, keeps it crisp regardless of
      the `backdrop-filter` blur below, which only blurs whatever is behind
-     the header, never its own paint. */
-  background-color: color-mix(in srgb, var(--color-bg) 88%, transparent);
+     the header, never its own paint. Scroll-driven, not constant: at rest
+     there is only one capsule (in `.wrap`, below) and the header's own
+     grid (`.site-header::before`) shows straight through, which is the
+     point — nothing behind it needs hiding yet. It ramps up over the same
+     morph window as the two pills so that, by the time they've split
+     apart, it is the thing keeping whatever has scrolled past from
+     showing through the gap between them — the "never covers/obscures
+     unpredictably" failure a permanently transparent strip caused the
+     first time this was tried. */
+  background-color: color-mix(
+    in srgb,
+    var(--color-bg) calc(var(--header-p, 0) * 88%),
+    transparent
+  );
   background-image: var(--grain-image);
   background-size: 180px 180px;
   background-blend-mode: overlay;
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--color-border);
+  backdrop-filter: blur(calc(var(--header-p, 0) * 8px));
+  border-bottom: 1px solid
+    color-mix(
+      in srgb,
+      var(--color-border) calc(var(--header-p, 0) * 100%),
+      transparent
+    );
 }
 
+/* The hero's own drafting grid, echoed behind the header's row so the
+   rest-state capsule in `.wrap` reads as floating over the same sheet
+   instead of sitting on a flat bar. A pseudo-element paints before its
+   element's real children, so `.wrap` and the progress line both sit on
+   top of it with no extra stacking rules needed. */
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: 3rem 3rem;
+  pointer-events: none;
+}
+
+/* One capsule at rest, capped well under the page column so the grid
+   behind it shows on both sides, then widens back out to the full content
+   row as `--header-p` climbs — the width move that actually reads as the
+   brand and nav splitting apart, handing its own border/blur/shadow off
+   to the two `.header-pill`s inside as it goes. */
 .site-header .wrap {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
   min-height: 3.25rem;
+  width: min(
+    calc(100% - 2 * var(--gutter)),
+    calc(45rem + var(--header-p, 0) * 35rem)
+  );
+  padding-block: calc((1 - var(--header-p, 0)) * 0.35rem);
+  padding-inline: calc((1 - var(--header-p, 0)) * 0.9rem);
+  border-radius: var(--radius-pill);
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--color-border) calc((1 - var(--header-p, 0)) * 82%),
+      transparent
+    );
+  background-color: color-mix(
+    in srgb,
+    var(--header-surface) calc((1 - var(--header-p, 0)) * 92%),
+    transparent
+  );
+  backdrop-filter: blur(calc((1 - var(--header-p, 0)) * 14px));
+  box-shadow:
+    0 10px 28px -16px rgb(0 0 0 / calc((1 - var(--header-p, 0)) * 0.55)),
+    0 2px 4px rgb(0 0 0 / calc((1 - var(--header-p, 0)) * 0.3));
 }
 
-/* Brand: the mono label with a small orange stamp before it. No monogram. */
+/* The lap-timer line: a thin accent tracking scroll progress across the
+   *whole* page (not just the short morph window above), so the two
+   islands read as one strip even once split apart. */
+.site-header__progress {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--color-accent);
+  transform-origin: left center;
+  transform: scaleX(var(--scroll-frac, 0));
+}
+
+/* Each half of the split: flat and borderless at rest, a floating surface
+   by the end of the morph. */
+.header-pill {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  border: 1px solid
+    color-mix(
+      in srgb,
+      var(--color-border) calc(var(--header-p, 0) * 100%),
+      transparent
+    );
+  background-color: color-mix(
+    in srgb,
+    var(--header-surface) calc(var(--header-p, 0) * 92%),
+    transparent
+  );
+  backdrop-filter: blur(calc(var(--header-p, 0) * 10px));
+  box-shadow:
+    0 6px 16px -6px rgb(0 0 0 / calc(var(--header-p, 0) * 0.45)),
+    0 2px 4px rgb(0 0 0 / calc(var(--header-p, 0) * 0.3));
+  padding-inline: calc(0.2rem + var(--header-p, 0) * 0.5rem);
+  padding-block: calc(0.2rem + var(--header-p, 0) * 0.3rem);
+  margin-block: calc(var(--header-p, 0) * 0.4rem);
+}
+
+/* Brand: the mono label with a small orange stamp before it. No monogram
+   — the stamp alone is what's left once the label collapses. */
 .brand {
   display: inline-flex;
   align-items: center;
@@ -406,12 +520,17 @@ html.theme-transition *::after {
 }
 
 .brand__label {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 500;
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   line-height: 1;
+  max-width: calc((1 - var(--header-p, 0)) * 10rem);
+  opacity: calc(1 - var(--header-p, 0));
 }
 
 .site-nav {
@@ -421,16 +540,98 @@ html.theme-transition *::after {
 }
 
 .site-nav .link-arrow {
-  display: none;
   padding: 0.5em 0.6em;
   font-size: var(--text-sm);
   font-weight: 500;
   line-height: 1;
 }
 
+.link-arrow__icon {
+  width: 0.9em;
+  height: 0.9em;
+  flex: none;
+}
+
+/* Icon-only by default: there's no room for "GitHub"/"LinkedIn" in words
+   on a 375px screen, so only the brand glyph shows there, at every scroll
+   depth. From 48rem up there's room for the word at rest; it still
+   collapses to the same icon-only chip once `--header-p` climbs. */
+.site-nav .link-arrow__label {
+  display: none;
+}
+
 @media (min-width: 48rem) {
+  .site-nav .link-arrow__label {
+    display: inline-block;
+    overflow: hidden;
+    white-space: nowrap;
+    max-width: calc((1 - var(--header-p, 0)) * 6rem);
+    opacity: calc(1 - var(--header-p, 0));
+  }
+}
+
+/* Icon-only below 48rem (see above): logos only, no arrow, so the tap
+   target has to clear the 44x44px minimum on its own rather than hugging
+   a small glyph in a mostly-empty box — the glyph grows with it, it
+   doesn't float inside it. */
+@media (max-width: 47.9375rem) {
   .site-nav .link-arrow {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    justify-content: center;
+    padding-inline: 0.2rem;
+  }
+
+  .site-nav .link-arrow__icon {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+}
+
+/* The CV shortcut: absent from the bar at rest, fading and scaling in
+   once the morph starts. Gated by `.is-compact` (toggled in Header.astro
+   right as the fade begins, not at its midpoint) so it leaves the tab
+   order — not just the eye — while it's still essentially invisible. */
+.link-arrow--cv {
+  opacity: var(--header-p, 0);
+  transform: scale(calc(0.5 + var(--header-p, 0) * 0.5));
+  visibility: hidden;
+}
+
+.is-compact .link-arrow--cv {
+  visibility: visible;
+}
+
+/* Below 48rem the rest-state capsule has no room to also reserve the CV
+   chip's 44px touch target while it's invisible — unlike the desktop
+   reserved-space trick above (which keeps GitHub/LinkedIn from shifting
+   when it appears), here it's `display: none` until the morph actually
+   needs it, same breakpoint and gate as the touch-target rule above. */
+@media (max-width: 47.9375rem) {
+  .link-arrow--cv {
+    display: none;
+  }
+
+  .is-compact .link-arrow--cv {
     display: inline-flex;
+  }
+
+  /* Trims the gaps, the capsule's own inline padding, and the language
+     pill's padding — the three 44px tap targets plus the brand chip
+     already fill a 375px capsule on their own, so the spacing around
+     them has to give, not them. */
+  .site-header .wrap {
+    gap: var(--space-2);
+    padding-inline: calc((1 - var(--header-p, 0)) * 0.6rem);
+  }
+
+  .site-nav {
+    gap: 0.25rem;
+  }
+
+  .lang-switch a,
+  .lang-switch span {
+    padding: 0.55em 0.55em;
   }
 }
 
