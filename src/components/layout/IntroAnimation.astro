@@ -37,7 +37,7 @@ const { a11y } = t(lang)
     var cleanup = function () {
       if (done) return
       done = true
-      root.classList.remove('intro-pending', 'intro-skip')
+      root.classList.remove('intro-pending', 'intro-skip', 'intro-ready')
       document.removeEventListener('keydown', skip, true)
       document.removeEventListener('pointerdown', skip, true)
       document.removeEventListener('wheel', skip, true)
@@ -46,7 +46,7 @@ const { a11y } = t(lang)
     }
 
     var skip = function () {
-      if (root.classList.contains('intro-skip')) return
+      if (done || root.classList.contains('intro-skip')) return
       root.classList.add('intro-skip')
       window.setTimeout(cleanup, 200)
     }
@@ -66,5 +66,41 @@ const { a11y } = t(lang)
       passive: true,
       capture: true,
     })
+
+    // The overlay shows solid from the first frame (no font involved), but
+    // the "jesús." reveal itself (and its 1900ms timeline) only starts once
+    // this exact family/weight the word uses — see .intro__word — reports
+    // loaded. Never on a timer: a slow fetch would otherwise let the word
+    // paint in the metric-matched fallback face and visibly swap mid-
+    // animation. A short hard cap skips the intro outright (never shows a
+    // fallback-face frame) if the font fails or takes too long; it is
+    // preloaded (see BaseLayout) so in practice this resolves almost at once.
+    var FONT = '800 96px "Bricolage Grotesque"'
+    var arm = function () {
+      if (done) return
+      root.classList.add('intro-ready')
+    }
+
+    if (!('fonts' in document)) {
+      arm()
+    } else {
+      var cappedOut = false
+      var cap = window.setTimeout(function () {
+        cappedOut = true
+        skip()
+      }, 500)
+      document.fonts.load(FONT).then(
+        function () {
+          if (cappedOut) return
+          window.clearTimeout(cap)
+          arm()
+        },
+        function () {
+          if (cappedOut) return
+          window.clearTimeout(cap)
+          skip()
+        },
+      )
+    }
   })()
 </script>

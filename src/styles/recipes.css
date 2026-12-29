@@ -401,6 +401,15 @@ html.intro-pending .intro {
   place-items: center;
   background: var(--color-bg);
   cursor: pointer;
+}
+
+/* The overlay sits solid (above) the instant the page decides the intro
+   runs, so there is never a flash of page behind it — but its own 1900ms
+   timeline, and the word/dot inside it, only start once the exact display
+   font face is confirmed loaded (see the script below): starting on a
+   timer instead would let the word paint in the fallback face and swap
+   mid-animation. */
+html.intro-ready .intro {
   animation: intro-overlay 1900ms var(--ease-out) both;
 }
 
@@ -452,9 +461,17 @@ html.intro-skip .intro {
   font-size: clamp(2.5rem, 2rem + 6vw, 5.5rem);
   text-transform: lowercase;
   color: var(--color-text);
+  /* Invisible until intro-ready: the script only adds that class once
+     document.fonts confirms this exact family/weight is loaded, so the
+     word is never painted in a fallback face. */
+  visibility: hidden;
   transform: translateY(0.4em);
+}
+
+html.intro-ready .intro__word {
+  visibility: visible;
   animation:
-    intro-word 420ms var(--ease-out) 80ms both,
+    intro-word 420ms var(--ease-out) both,
     intro-text-hide 1900ms steps(1) both;
 }
 
@@ -467,7 +484,12 @@ html.intro-skip .intro {
 .intro__dot {
   display: inline-block;
   color: var(--color-accent-vivid);
+  visibility: hidden;
   transform: translateY(-2.6em) scale(0.4);
+}
+
+html.intro-ready .intro__dot {
+  visibility: visible;
   animation:
     intro-dot 520ms var(--ease-spring) 520ms both,
     intro-text-hide 1900ms steps(1) both;
@@ -493,6 +515,9 @@ html.intro-skip .intro {
   color: var(--color-text-muted);
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease-out);
+}
+
+html.intro-ready .intro__skip {
   animation: intro-text-hide 1900ms steps(1) both;
 }
 
@@ -794,6 +819,12 @@ html.intro-skip .intro {
 /* Hero ─────────────────────────────────────────────────────────────────── */
 .hero {
   position: relative;
+  /* First view: header + hero only, CV/Experience/Stack need a scroll.
+     3.25rem is the header's own min-height (site-header .wrap, also used by
+     .not-found below). */
+  min-height: calc(100svh - 3.25rem);
+  display: grid;
+  align-items: center;
   padding-block: var(--space-6) var(--space-7);
   overflow: clip;
 }
@@ -1092,6 +1123,40 @@ html.intro-skip .intro {
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--color-text-muted);
+}
+
+/* Own design idea: every section head reads like an API route — a quiet
+   nod to a backend developer's own vocabulary. The dot is idle (muted,
+   hollow) until the section's band is revealed, then flips to a solid
+   "200" green — reusing the `[data-reveal].is-visible` state the scroll
+   reveal already sets, so this costs no extra observer or script. */
+.section-route {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-mono);
+  color: var(--color-text-muted);
+}
+
+.section-route__dot {
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+  opacity: 0.45;
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out);
+}
+
+[data-reveal].is-visible .section-route__dot {
+  background: var(--color-success);
+  opacity: 1;
+  box-shadow: 0 0 0 3px var(--color-success-soft);
 }
 
 /* CV plate: the A4 sheet, caption and button. On the sheet it is the first

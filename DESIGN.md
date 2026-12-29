@@ -203,9 +203,12 @@ sun/moon toggle. Everything is vertically centred on one line.
 ### `/en` — Home
 
 **Hero** (`design/home.html#hero`; the markup there predates this pass, see
-`src/components/sections/Hero.astro` for the current one). Compact, not
-full-height, and deliberately the quietest view on the page. Behind it the
-drafting grid fading downwards. First, a one-line **meta row**: city, a live
+`src/components/sections/Hero.astro` for the current one). Fills the
+viewport below the header (`min-height: calc(100svh - 3.25rem)`, content
+vertically centred) and is deliberately the quietest view on the page: the
+first screen is header + hero only, nothing below (CV, Experience, Stack…)
+shows before a scroll. Behind it the drafting grid fading downwards. First,
+a one-line **meta row**: city, a live
 local time (`Europe/Madrid`, JS-enhanced — a synchronous inline script fills
 it in before first paint, so there is no flash and no layout shift; no-JS
 visitors just see the city and the status, no dangling separator), and the
@@ -297,8 +300,20 @@ uses static cuts of the three families (`public/fonts/cv/`) so the PDF embeds
 plain TrueType. The toolbar has
 `Download PDF` and `Back to site`.
 
-**Folio rail** (own idea, ≥ 90rem only; `src/components/layout/FolioRail.astro`).
-A second, whisper-quiet numbering layer in the left margin: `00` Home through
+**Section heads as routes** (own idea; `src/components/ui/SectionHead.astro`).
+Every numbered section head — `01 — Experience`, `02 — Stack`… — carries a
+second, monospace cluster next to the number: `/experience`, `/stack`, each
+with a small status dot. The dot is idle (muted, hollow) until that section's
+band scrolls into view, then flips to a solid, green "200" — a backend
+developer's own vocabulary turned into a type detail, not a gimmick: it reads
+like an API route manifest, runs at every viewport (not desktop-only) and
+costs nothing extra to compute, since it reuses the `[data-reveal].is-visible`
+state the scroll-reveal observer already tracks (see Motion). Purely
+decorative (`aria-hidden`); the real `<h2>` still carries the section's
+meaning.
+
+**Folio rail** (≥ 90rem only; `src/components/layout/FolioRail.astro`). A
+second, whisper-quiet numbering layer in the left margin: `00` Home through
 `06` Contact, a hairline tick per entry, running vertically (`writing-mode:
 vertical-rl`) so it reads like a printer's signature mark rather than a nav
 bar. Numbers only by default; a link's label reveals on hover, focus, or
@@ -336,10 +351,10 @@ tape, and animating `width`/`height`/`top`/`left`. Two additions since the
 "minimal first view" pass break the old "no cursor followers" rule on
 purpose — both are progressive, JS-only layers that never block content:
 
-| Where              | What                                                                                                                                                                                                                               | Token                         |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| First visit, once  | `jesús` sets, a dot falls into `jesús.`, the overlay fades — ~1.9 s, skippable by click/key/scroll, `sessionStorage`-gated, never under reduced motion or no-JS.                                                                   | `--ease-spring`, `--ease-out` |
-| Pointer, fine only | A soft accent-tinted glow follows the cursor, one rAF loop writing `--x`/`--y` into a `transform` (never `top`/`left`). `pointer-events: none`, z-index behind all content. Off on coarse/touch pointers and under reduced motion. | —                             |
+| Where              | What                                                                                                                                                                                                                                                                                                                                                                                      | Token                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
+| First visit, once  | `jesús` sets, a dot falls into `jesús.`, the overlay fades — ~1.9 s, skippable by click/key/scroll, `sessionStorage`-gated, never under reduced motion or no-JS. The word stays `visibility: hidden` and the 1.9 s timeline does not start until `document.fonts.load` confirms the exact display face is loaded (hard-capped at 500 ms, after which the intro is skipped outright) — it is never painted in the fallback face. | `--ease-spring`, `--ease-out` |
+| Pointer, fine only | A soft accent-tinted glow follows the cursor, one rAF loop writing `--x`/`--y` into a `transform` (never `top`/`left`). `pointer-events: none`, z-index behind all content. Off on coarse/touch pointers and under reduced motion.                                                                                                                                                      | —                             |
 
 `src/components/layout/IntroAnimation.astro` and `CursorGlow.astro` carry
 both; their recipes live in `recipes.css` under "Intro" and "Cursor glow".
@@ -379,7 +394,7 @@ node -e 'const L=h=>{const c=h.slice(1);const[r,g,b]=[0,2,4].map(i=>parseInt(c.s
   `shadow-s/m/l/sheet`, `ease-out-soft`, `duration-*`.
 - Recipes (`recipes.css`, Tailwind `components` layer): `.wrap`, `.display`,
   `.display-hero`, `.accent-word`, `.eyebrow`, `.section-num`,
-  `.section-title`, `.rule`, `.tag`, `.btn` (+ `--accent`, `--outline`,
+  `.section-route`, `.section-title`, `.rule`, `.tag`, `.btn` (+ `--accent`, `--outline`,
   `--ghost`, `.btn__arrow`), `.link-arrow`, `.link`, `.beacon`, `.sheet`,
   `.marks`, `.grid-bg`, `.reveal`, `.tape`.
 - Layout (same file): `.site-header` / `.brand` / `.site-nav` / `.lang-switch`

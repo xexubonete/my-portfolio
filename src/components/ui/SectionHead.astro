@@ -1,5 +1,14 @@
 ---
-/** The compact head every column opens with: a mono number, the title, a note. */
+/** The compact head every column opens with: a mono number, a route-style
+    slug with a live status dot, the title, and a note.
+
+    The route/status pair is the home's own design idea (see DESIGN.md):
+    every section reads like an API's route manifest — `/experience`,
+    `/stack` — with a dot that flips from idle to "200" the moment the
+    section is revealed. It reuses the scroll-reveal state the page already
+    tracks (`[data-reveal].is-visible`, see BaseLayout's IntersectionObserver)
+    instead of running a second observer, and it is purely decorative
+    (aria-hidden): the real heading still carries the section's meaning. */
 interface Props {
   num: string
   title: string
@@ -10,10 +19,17 @@ interface Props {
 
 const { num, title, meta, id } = Astro.props
 const hasMeta = meta !== undefined || Astro.slots.has('meta')
+const slug = id?.endsWith('-title') ? id.slice(0, -'-title'.length) : undefined
 ---
 
 <header class="section-head">
   <span class="section-num">{num}</span>
+  {slug && (
+    <span class="section-route" aria-hidden="true">
+      /{slug}
+      <i class="section-route__dot"></i>
+    </span>
+  )}
   <h2 class="section-title" id={id}>
     <slot name="title">{title}</slot>
   </h2>

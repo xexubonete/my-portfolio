@@ -23,6 +23,17 @@ const { a11y } = t(lang)
     guard needed. */}
 <html lang={lang} data-theme="dark">
   <head>
+    {/* Preloaded so document.fonts.load in IntroAnimation (and the hero/
+        heading text using the same family) resolves as fast as possible —
+        this is the file the "jesús." intro word is not allowed to swap
+        mid-animation. */}
+    <link
+      rel="preload"
+      href="/fonts/bricolage-grotesque-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <HeadSEO
       lang={lang}
       title={title}

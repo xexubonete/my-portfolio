@@ -33,12 +33,15 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--color-bg);
+  /* No background here: the cursor glow (position: fixed, z-index: -1,
+     mounted as an early body child) must paint above html's background but
+     below the page's own content, which only works while body itself has
+     no opaque background of its own — an opaque body background is a
+     non-positioned in-flow box, so it paints in the same stacking step as
+     the glow's negative z-index is placed under, hiding the glow outright. */
   color: var(--color-text);
   font-size: var(--text-base);
-  transition:
-    background-color var(--duration-base) var(--ease-out),
-    color var(--duration-base) var(--ease-out);
+  transition: color var(--duration-base) var(--ease-out);
 }
 
 ::selection {
