@@ -362,37 +362,79 @@ html.theme-transition *::after {
    48rem (two columns) and 64rem (the full three-column sheet).
    ────────────────────────────────────────────────────────────────────────── */
 
-/* Header ───────────────────────────────────────────────────────────────── */
+/* Header: "pit stop" ─────────────────────────────────────────────────────
+   `.site-header` is a plain sticky strip, constant height, transparent:
+   it is what the rest of the page's layout measures against, so nothing
+   below ever shifts while `.header-dock` morphs inside it. All the paint,
+   and the one scroll-coupled custom property every dimension below reads
+   (`--p`, 0 at the top of the page → 1 once fully "pitted"), lives on the
+   dock itself. `--p` is written by the ScrollTrigger in this component's
+   script; its default here is what a visitor with no JS, or reduced
+   motion, sees permanently: the plain full-width bar. */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 50;
+  height: var(--header-h);
+}
+
+.header-dock {
+  --p: 0;
+  position: absolute;
+  inset-block: calc(var(--p) * 0.25rem);
+  inset-inline: calc(var(--p) * 1.1rem);
+  margin-inline: auto;
+  max-width: calc(var(--content-max) - var(--p) * (var(--content-max) - 28rem));
+  display: flex;
+  align-items: center;
   /* Longhand, not `background:` — the grain image needs to live alongside
      the colour on this same element (see "Grain texture" below): painting
-     it here, on the header's own background, keeps it crisp regardless of
-     the `backdrop-filter` blur below, which only blurs whatever is behind
-     the header, never its own paint. */
+     it here keeps it crisp regardless of the `backdrop-filter` blur below,
+     which only blurs whatever is behind the dock, never its own paint. */
   background-color: color-mix(in srgb, var(--color-bg) 88%, transparent);
   background-image: var(--grain-image);
   background-size: 180px 180px;
   background-blend-mode: overlay;
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--color-border);
+  /* At rest (`--p: 0`) only the bottom edge shows, exactly like the plain
+     bar this replaces; the other three sides fade in with `--p`, so by the
+     time the capsule is fully docked all four read as one pill outline. */
+  border: 1px solid
+    color-mix(in srgb, var(--color-border) calc(var(--p) * 100%), transparent);
+  border-bottom-color: var(--color-border);
+  border-radius: calc(var(--p) * 999px);
+  box-shadow: 0 calc(var(--p) * 10px) calc(var(--p) * 28px) -12px
+    rgb(0 0 0 / calc(var(--p) * 0.55));
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out);
 }
 
-.site-header .wrap {
+/* Past the dock point, a continued downward scroll sends the capsule off
+   the top of the viewport; any upward scroll brings it straight back. */
+.header-dock.is-hidden {
+  transform: translateY(-150%);
+  opacity: 0;
+}
+
+.header-dock__inner {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  min-height: 3.25rem;
+  /* Equal to `.wrap`'s gutter at `--p: 0`, so the bar starts pixel-aligned
+     with the rest of the page; it tightens as the capsule shrinks. */
+  padding-inline: calc(var(--gutter) - var(--p) * (var(--gutter) - 0.9rem));
 }
 
-/* Brand: the mono label with a small orange stamp before it. No monogram. */
+/* Brand: the mono label with a small orange stamp before it — the same dot
+   the intro's "jesús." drops and bounces. It is the one thing that never
+   collapses: at full dock it *is* the capsule's entire left side. */
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: calc(var(--space-2) * (1 - var(--p)));
   color: var(--color-text);
   line-height: 1;
 }
@@ -406,6 +448,11 @@ html.theme-transition *::after {
 }
 
 .brand__label {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: calc(10rem * (1 - var(--p)));
+  opacity: calc(1 - var(--p));
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 500;
@@ -423,9 +470,28 @@ html.theme-transition *::after {
 .site-nav .link-arrow {
   display: none;
   padding: 0.5em 0.6em;
+  gap: calc(0.4em * (1 - var(--p)) + 0.15em);
   font-size: var(--text-sm);
   font-weight: 500;
   line-height: 1;
+}
+
+.link-arrow__icon {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+}
+
+/* The label and the travelling arrow collapse together, leaving only the
+   icon — the compact, icon-only state every nav link settles into once
+   the capsule is fully docked. */
+.link-arrow__text,
+.site-nav .link-arrow .arrow {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: calc(6rem * (1 - var(--p)));
+  opacity: calc(1 - var(--p));
 }
 
 @media (min-width: 48rem) {
