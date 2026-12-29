@@ -31,16 +31,21 @@ const { meta } = t(lang)
 >
   <StoryRail lang={lang} />
   <main id="main">
-    <Hero lang={lang} />
-    <Tape lang={lang} />
+    <div class="hero-pin">
+      <Hero lang={lang} />
+    </div>
 
-    <section class="band band--sheet" data-reveal id="sheet-1">
-      <div class="wrap band__grid">
-        <Cv lang={lang} />
-        <Experience lang={lang} num="01" />
-        <Stack lang={lang} num="02" />
-      </div>
-    </section>
+    <div class="hero-curtain">
+      <Tape lang={lang} />
+
+      <section class="band band--sheet" data-reveal id="sheet-1">
+        <div class="wrap band__grid">
+          <Cv lang={lang} />
+          <Experience lang={lang} num="01" />
+          <Stack lang={lang} num="02" />
+        </div>
+      </section>
+    </div>
 
     <section class="band band--sheet" data-reveal id="sheet-2">
       <div class="wrap band__grid band__grid--second">

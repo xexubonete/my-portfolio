@@ -78,7 +78,6 @@ type Content = {
     items: (Labelled & { href: string; detail: string })[]
     photoAlt: string
   }
-  footer: { builtWith: string }
   notFound: {
     eyebrow: string
     code: string
@@ -342,7 +341,6 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       ],
       photoAlt: 'memoji de Jesús relajado',
     },
-    footer: { builtWith: 'Hecho con Astro' },
     notFound: {
       eyebrow: 'error',
       code: '404',
@@ -513,7 +511,6 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       ],
       photoAlt: 'memoji of Jesús taking it easy',
     },
-    footer: { builtWith: 'Built with Astro' },
     notFound: {
       eyebrow: 'error',
       code: '404',

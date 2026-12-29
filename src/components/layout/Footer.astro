@@ -7,7 +7,7 @@ interface Props {
 }
 
 const { lang, page } = Astro.props
-const { footer, a11y } = t(lang)
+const { a11y } = t(lang)
 const other = otherLang(lang)
 const year = new Date().getFullYear()
 ---
@@ -17,7 +17,6 @@ const year = new Date().getFullYear()
     <span>
       © <span data-year>{year}</span> Jesús Bonete
     </span>
-    <span>{footer.builtWith}</span>
     <span class="site-footer__links">
       <a href={LINKS.github} target="_blank" rel="noopener noreferrer">
         GitHub <span class="sr-only">{a11y.external}</span>

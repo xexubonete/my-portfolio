@@ -381,27 +381,11 @@ html.theme-transition *::after {
      fill. Declared here so it inherits down into `.wrap` and
      `.header-pill` without repeating the mix twice. */
   --header-surface: color-mix(in srgb, var(--color-bg) 88%, white 12%);
-  /* Longhand, not `background:` — the grain image needs to live alongside
-     the colour on this same element (see "Grain texture" below): painting
-     it here, on the header's own background, keeps it crisp regardless of
-     the `backdrop-filter` blur below, which only blurs whatever is behind
-     the header, never its own paint. Scroll-driven, not constant: at rest
-     there is only one capsule (in `.wrap`, below) and the header's own
-     grid (`.site-header::before`) shows straight through, which is the
-     point — nothing behind it needs hiding yet. It ramps up over the same
-     morph window as the two pills so that, by the time they've split
-     apart, it is the thing keeping whatever has scrolled past from
-     showing through the gap between them — the "never covers/obscures
-     unpredictably" failure a permanently transparent strip caused the
-     first time this was tried. */
   background-color: color-mix(
     in srgb,
     var(--color-bg) calc(var(--header-p, 0) * 88%),
     transparent
   );
-  background-image: var(--grain-image);
-  background-size: 180px 180px;
-  background-blend-mode: overlay;
   backdrop-filter: blur(calc(var(--header-p, 0) * 8px));
   border-bottom: 1px solid
     color-mix(
@@ -413,9 +397,13 @@ html.theme-transition *::after {
 
 /* The hero's own drafting grid, echoed behind the header's row so the
    rest-state capsule in `.wrap` reads as floating over the same sheet
-   instead of sitting on a flat bar. A pseudo-element paints before its
-   element's real children, so `.wrap` and the progress line both sit on
-   top of it with no extra stacking rules needed. */
+   instead of sitting on a flat bar — full strength only at rest: it fades
+   out as `--header-p` climbs so there is nothing structured left to clash
+   with the real page grid scrolling underneath once the header is solid
+   (the "static grid during scroll" seam a flat, non-fading copy used to
+   cause). A pseudo-element paints before its element's real children, so
+   `.wrap` and the progress line both sit on top of it with no extra
+   stacking rules needed. */
 .site-header::before {
   content: '';
   position: absolute;
@@ -424,6 +412,27 @@ html.theme-transition *::after {
     linear-gradient(var(--color-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
   background-size: 3rem 3rem;
+  opacity: calc(1 - var(--header-p, 0));
+  pointer-events: none;
+}
+
+/* The header's own grain, the exact opposite fade from the grid above: it
+   only needs to exist once the capsule is solid enough that `backdrop-
+   filter: blur(8px)` (above) would otherwise smear the page's own grain —
+   showing straight through a still-transparent header at rest — into
+   invisibility. A real element rather than `.site-header`'s own ::after:
+   `.wrap` (below) is always its own stacking context (`backdrop-filter`
+   creates one even at 0px of blur), so anything painted as the header's
+   own ::after would land in front of the pill, not behind it; a DOM node
+   placed ahead of `.wrap` in tree order stacks behind it instead, same as
+   `::before` above. */
+.site-header__grain {
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain-image);
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+  opacity: var(--header-p, 0);
   pointer-events: none;
 }
 
@@ -752,6 +761,53 @@ html.theme-transition *::after {
 
 .hero > .wrap {
   position: relative;
+}
+
+/* Curtain reveal — the full-screen cover stays put while the CV/Experience/
+   Stack band rises over it, like a sheet pulled up a drafting table rather
+   than the hero simply scrolling away underneath. Pure CSS: `.hero-pin` is
+   given twice the hero's own on-screen height, so the hero (`position:
+   sticky`) has exactly one more screen's worth of scroll room before it
+   runs out of room to stay stuck and starts moving away for real; the
+   band right after it is pulled up by that same one-screen amount
+   (`margin-top`), so its own top starts the scroll already lined up with
+   the *start* of that spare room instead of appearing only once it's
+   spent — the two together are what make the band's top sweep the whole
+   viewport over exactly that scroll range, covering the still-stuck hero
+   beneath it as it goes (`z-index`), rather than the hero scrolling off
+   and the next band simply following it up. Needs an opaque surface of
+   its own to actually hide the hero under it — the same colour + grain
+   combination `.site-header` already uses for the same reason (`backdrop-
+   filter` elsewhere on the page would otherwise be the fix, but there's no
+   blur here, just one opaque layer on top of another). No JS, nothing to
+   desync: `position: sticky` and a negative margin both resolve from the
+   normal layout box sizes the browser already tracks every frame.
+   Reduced motion gets none of it — plain stacked sections, scrolling
+   normally — both because a pinned-then-covered hero reads as motion the
+   preference asks to skip, and because the fallback (everything simply
+   stacked, which is exactly what these rules suspend) is already the
+   right page for that visitor. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-pin {
+    position: relative;
+    height: calc(2 * (100svh - var(--header-h)));
+  }
+
+  .hero-pin .hero {
+    position: sticky;
+    top: var(--header-h);
+  }
+
+  .hero-curtain {
+    position: relative;
+    z-index: 1;
+    margin-top: calc(-1 * (100svh - var(--header-h)));
+    background-color: var(--color-bg);
+    background-image: var(--grain-image);
+    background-size: 180px 180px;
+    background-blend-mode: overlay;
+    box-shadow: 0 -24px 48px -24px rgb(0 0 0 / 0.5);
+  }
 }
 
 /* The name the intro just formed, echoed huge and faint behind the copy:
@@ -1786,6 +1842,12 @@ html.has-grain body {
 }
 
 .project__note {
+  /* Pushed to the far end of `.project__name`'s own flex line (which
+     fills the row's whole middle column) rather than sitting right after
+     the label — reads as "you are here" marking a fixed right-hand slot
+     every row shares, not a caption tacked onto whichever name happens to
+     precede it. */
+  margin-inline-start: auto;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 400;

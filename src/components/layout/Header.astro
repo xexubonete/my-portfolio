@@ -59,6 +59,17 @@ const CV_PDF: Record<Lang, string> = {
 ---
 
 <header class="site-header" data-pit-wall>
+  {/* A real element, not a third pseudo on `.site-header`: `.wrap` below
+      creates its own stacking context (`backdrop-filter` is set even at
+      0px of blur), so anything painted as `.site-header`'s own ::after
+      would land *in front of* the pill, not behind it. A DOM node placed
+      here, ahead of `.wrap` in tree order, stacks behind it instead,
+      same as `::before` already does for the grid. Opacity rides
+      `--header-p` the opposite way from the grid below: grain only
+      once the header is solid enough (mid-morph onward) to need the
+      backdrop-blur compensation (see recipes.css); at rest it's fully
+      invisible, leaving only the echoed grid showing through. */}
+  <div class="site-header__grain" aria-hidden="true"></div>
   <div class="wrap">
     <div class="header-pill header-pill--brand">
       <a class="brand" href={pagePath(lang, 'home')} aria-label={nav.home}>
@@ -100,7 +111,7 @@ const CV_PDF: Record<Lang, string> = {
         rel="noopener noreferrer"
         aria-label={a11y.openCv}
       >
-        <Glyph name="chevron-down" class="link-arrow__icon icon--down" />
+        <Glyph name="document" class="link-arrow__icon icon--down" />
       </a>
       <LanguageSwitch lang={lang} page={page} label={a11y.switchLanguage} />
     </nav>
