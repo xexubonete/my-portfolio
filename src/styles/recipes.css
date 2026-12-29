@@ -554,6 +554,22 @@ html.theme-transition *::after {
   }
 }
 
+/* Header.astro's `syncCompactWidth` toggles `.is-compact` for one
+   synchronous measurement to read the icon row's collapsed-state width.
+   A CSS transition doesn't apply instantly though — without this, that
+   toggle would only ever measure the *starting* (expanded) frame of the
+   label/CV-icon transitions above, over-measuring the capsule's compact
+   width by the width of the label that hasn't actually collapsed yet.
+   `!important` since it has to beat the specific transitions it's
+   overriding regardless of the reduced-motion media query either side
+   of it. */
+.site-header.is-measuring .wrap,
+.site-header.is-measuring .brand__label,
+.site-header.is-measuring .site-nav .link-arrow__label,
+.site-header.is-measuring .link-arrow--cv {
+  transition: none !important;
+}
+
 /* The CV shortcut: absent from the capsule at rest, fading and scaling in
    once the brand label collapses — the one genuinely new affordance this
    adds once there's room freed up for it. Gated by `.is-compact` (toggled

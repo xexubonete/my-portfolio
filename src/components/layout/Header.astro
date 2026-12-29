@@ -104,25 +104,30 @@ const CV_PDF: Record<Lang, string> = {
     // is this measured content width, not a guessed constant: the real
     // rendered width of the brand mark plus the icon row once the brand
     // and nav labels have collapsed, so the fit is exact at every zoom
-    // level and both languages' "ES"/"EN" glyph. Measured with the
-    // capsule's own transition switched off and forced to `fit-content`
-    // for one reflow — regardless of whether `.is-compact` happens to be
-    // set right now — then put back exactly as it was, so this never
-    // causes a visible flash of the wrong width.
+    // level and both languages' "ES"/"EN" glyph. `.is-measuring` (see
+    // recipes.css) forces `transition: none` on the wrap AND every child
+    // that animates its own max-width/opacity (the brand label, the
+    // GitHub/LinkedIn words, the CV icon) — toggling `.is-compact` while
+    // it's set jumps those straight to their collapsed end state instead
+    // of starting a transition we'd otherwise measure mid-flight (reading
+    // layout synchronously right after adding the class would otherwise
+    // still see the *expanded* label, since a CSS transition only starts
+    // animating from there, it doesn't apply instantly). Whatever
+    // `.is-compact` was before this call is restored before `.is-measuring`
+    // itself comes off, so this never causes a visible flash.
     const syncCompactWidth = () => {
       if (!wrap) return
       const wasCompact = header.classList.contains('is-compact')
-      const prevTransition = wrap.style.transition
       const prevWidth = wrap.style.width
-      wrap.style.transition = 'none'
+      header.classList.add('is-measuring')
       if (!wasCompact) header.classList.add('is-compact')
       wrap.style.width = 'fit-content'
       void wrap.offsetWidth // force layout with the override applied
       const contentWidth = wrap.getBoundingClientRect().width
       wrap.style.width = prevWidth
       if (!wasCompact) header.classList.remove('is-compact')
-      void wrap.offsetWidth // force layout back before restoring the transition
-      wrap.style.transition = prevTransition
+      void wrap.offsetWidth // force layout back before re-enabling transitions
+      header.classList.remove('is-measuring')
       if (contentWidth > 0) {
         header.style.setProperty(
           '--capsule-compact-width',
