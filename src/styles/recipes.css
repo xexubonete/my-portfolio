@@ -417,7 +417,11 @@ html.theme-transition *::after {
   width: min(100% - 2rem, 31rem);
   min-height: 2.85rem;
   padding-inline: 0.8rem 0.45rem;
-  border-color: color-mix(in srgb, var(--color-accent) 32%, var(--color-border));
+  border-color: color-mix(
+    in srgb,
+    var(--color-accent) 32%,
+    var(--color-border)
+  );
   background-color: color-mix(in srgb, var(--color-bg) 94%, transparent);
 }
 
