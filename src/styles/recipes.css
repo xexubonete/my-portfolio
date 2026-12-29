@@ -1120,19 +1120,20 @@ html.has-grain body {
   list-style: none;
 }
 
-/* Every stop is the same fixed-size box — width *and* height — whatever its
-   own title measures: "00 Inicio"/"00 Home" is short, "02 Sobre mí"/
-   "02 About me" is the longest, and none of them may resize the row or
-   nudge its neighbours. The label is always on (it used to hide behind a
-   hover-only reveal, which was exactly the inconsistent-size bug this
-   replaces), sized to fit the longest label with headroom to spare. */
+/* At rest every stop is compact — just its number, the same tiny box for
+   all four. Scrolling into a new stop (or hovering/focusing any of them)
+   flashes its full title open for a few seconds (`.is-revealing`, timed
+   from StoryRail.astro's script) before it collapses back — and while
+   open, every stop's box is the *same* fixed width, whatever its own title
+   measures: "00 Inicio"/"00 Home" is short, "02 Sobre mí"/"02 About me" is
+   the longest, and neither may make its row wider than the others while
+   revealed. */
 .story-rail a {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-2);
-  width: 9rem;
-  height: 1.5rem;
+  padding: 0.3rem 0;
   color: var(--color-text-muted);
 }
 
@@ -1145,6 +1146,7 @@ html.has-grain body {
 
 .story-rail__label {
   flex: none;
+  max-width: 0;
   overflow: hidden;
   white-space: nowrap;
   font-family: var(--font-mono);
@@ -1152,11 +1154,24 @@ html.has-grain body {
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   text-align: right;
+  opacity: 0;
+  transition:
+    max-width var(--duration-base) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
 }
 
 .story-rail a:hover,
 .story-rail a:focus-visible {
   color: var(--color-text);
+}
+
+.story-rail a:hover .story-rail__label,
+.story-rail a:focus-visible .story-rail__label,
+.story-rail a.is-revealing .story-rail__label {
+  /* Same fixed width for every stop while revealed — wide enough for the
+     longest label ("Sobre mí"/"About me") with headroom to spare. */
+  max-width: 9rem;
+  opacity: 1;
 }
 
 .story-rail a.is-current {

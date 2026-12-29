@@ -36,13 +36,12 @@
  * at narrower widths there's no margin to put it in without crowding the
  * single-column sheet, which is already a short, linear scroll.
  *
- * Every entry is one short word ("Stack", "Sobre mí"/"About me"…), so the
- * label stays on-screen all the time rather than behind a hover-only
- * reveal — the earlier cut's box grew only for the current (or hovered)
- * stop and stayed collapsed for the rest, so the row visibly resized
- * itself as the visitor scrolled. `recipes.css` now gives every `<a>` the
- * same fixed width and height regardless of which word it holds, so the
- * four boxes never change size, only which one is tinted current.
+ * At rest every stop is compact (just its number); landing on a new one —
+ * by scrolling, or by hover/focus — flashes its full word open for a few
+ * seconds (`.is-revealing`, timed below) before it collapses back. While
+ * open, every stop's box is the *same* fixed width regardless of which
+ * word it holds ("Stack" is short, "Sobre mí"/"About me" is the longest),
+ * so the row never visibly resizes itself depending on which one is open.
  */
 import { t, type Lang } from '@/i18n'
 
@@ -98,6 +97,26 @@ const groups = [
       if (!items.length) return
 
       var ticking = false
+      // The stop that just became current flashes its full label open for
+      // a few seconds (`is-revealing`), then collapses back to the compact
+      // number-only box — rather than staying open the whole time it's
+      // current. `lastActive` starts `-1` so the very first computation
+      // (page load, before any scroll) counts as a change too.
+      var lastActive = -1
+      var revealTimer = null
+      var REVEAL_MS = 2200
+
+      function reveal(item) {
+        if (revealTimer) clearTimeout(revealTimer)
+        items.forEach(function (other) {
+          other.link.classList.remove('is-revealing')
+        })
+        item.link.classList.add('is-revealing')
+        revealTimer = setTimeout(function () {
+          item.link.classList.remove('is-revealing')
+          revealTimer = null
+        }, REVEAL_MS)
+      }
 
       function update() {
         ticking = false
@@ -124,6 +143,11 @@ const groups = [
         var atBottom =
           window.scrollY + window.innerHeight >= doc.scrollHeight - 1
         if (atBottom) activeIndex = items.length - 1
+
+        if (activeIndex !== lastActive) {
+          lastActive = activeIndex
+          reveal(items[activeIndex])
+        }
 
         items.forEach(function (item, i) {
           var isCurrent = i === activeIndex
