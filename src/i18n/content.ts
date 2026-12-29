@@ -32,12 +32,6 @@ type Content = {
     basedValue: string
     available: string
   }
-  /** Labels for the story rail, the quiet index of the page's stacked
-      landmarks (hero, the two sheet bands, contact). */
-  storyNav: {
-    ariaLabel: string
-    groups: { work: string; profile: string }
-  }
   /** Headline items of the stack, looping on the tape. */
   tape: string[]
   experience: {
@@ -214,10 +208,6 @@ export const CONTENT: Record<'es' | 'en', Content> = {
       basedValue: 'Elda, Alicante (Spain)',
       available: 'En Wayvant',
     },
-    storyNav: {
-      ariaLabel: 'Secciones de la página',
-      groups: { work: 'Stack', profile: 'Sobre mí' },
-    },
     tape,
     experience: {
       title: { plus: 'Experiencia (+{n}a)', exact: 'Experiencia ({n}a)' },
@@ -383,10 +373,6 @@ export const CONTENT: Record<'es' | 'en', Content> = {
     titleBlock: {
       basedValue: 'Elda, Alicante (Spain)',
       available: 'At Wayvant',
-    },
-    storyNav: {
-      ariaLabel: 'Page sections',
-      groups: { work: 'Stack', profile: 'About me' },
     },
     tape,
     experience: {

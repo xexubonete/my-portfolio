@@ -8,7 +8,6 @@ import Profile from '@/components/sections/Profile.astro'
 import Projects from '@/components/sections/Projects.astro'
 import Quote from '@/components/sections/Quote.astro'
 import Stack from '@/components/sections/Stack.astro'
-import StoryRail from '@/components/sections/StoryRail.astro'
 import Tape from '@/components/sections/Tape.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import { t, type Lang } from '@/i18n'
@@ -29,23 +28,18 @@ const { meta } = t(lang)
   title={meta.title}
   description={meta.description}
 >
-  <StoryRail lang={lang} />
   <main id="main">
-    <div class="hero-pin">
-      <Hero lang={lang} />
-    </div>
+    <Hero lang={lang} />
 
-    <div class="hero-curtain">
-      <Tape lang={lang} />
+    <Tape lang={lang} />
 
-      <section class="band band--sheet" data-reveal id="sheet-1">
-        <div class="wrap band__grid">
-          <Cv lang={lang} />
-          <Experience lang={lang} num="01" />
-          <Stack lang={lang} num="02" />
-        </div>
-      </section>
-    </div>
+    <section class="band band--sheet" data-reveal id="sheet-1">
+      <div class="wrap band__grid">
+        <Cv lang={lang} />
+        <Experience lang={lang} num="01" />
+        <Stack lang={lang} num="02" />
+      </div>
+    </section>
 
     <section class="band band--sheet" data-reveal id="sheet-2">
       <div class="wrap band__grid band__grid--second">

@@ -103,10 +103,13 @@
   --content-max: 80rem; /* 1280 */
   --content-narrow: 44rem; /* measure for long prose, ~70ch */
   --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem); /* page side padding */
-  /* The sticky header's rendered height (3.25rem min-height + 1px border):
-     used to size the hero to exactly one screen below it, and to keep an
-     anchor jump's target heading clear of the header. */
-  --header-h: calc(3.25rem + 1px);
+  /* The sticky header's rendered height: the floating capsule's own
+     min-height (3.25rem, border-box, so its border is already inside
+     that figure) plus the fixed gap `.site-header` keeps above it
+     (`--space-4`) so the capsule never sits flush against the viewport's
+     top edge. Used to size the hero to exactly one screen below it, and
+     to keep an anchor jump's target heading clear of the header. */
+  --header-h: calc(3.25rem + var(--space-4));
 
   /* ── Shape and depth ─────────────────────────────────────────────────── */
   --radius-s: 0.25rem; /* 4: tags, chips */

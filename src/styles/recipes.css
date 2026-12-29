@@ -362,156 +362,69 @@ html.theme-transition *::after {
    48rem (two columns) and 64rem (the full three-column sheet).
    ────────────────────────────────────────────────────────────────────────── */
 
-/* Header: "Pit Wall" ─────────────────────────────────────────────────────
-   One scroll-linked number, `--header-p` (0 → 1, written by the script in
-   Header.astro), drives every rule below through calc() — backgrounds,
-   blur, shadow, radius and label widths all move from the same value, so
-   they stay in lockstep whether the visitor scrolls fast, slow, or back
-   up. `var(--header-p, 0)` always has a fallback: a visitor with no JS, or
-   before the script's first tick, gets the flat expanded bar permanently
-   — the calmest possible state, not a half-built one. */
+/* Header: one floating capsule ──────────────────────────────────────────
+   `.site-header` itself carries no surface at all — no background, no
+   blur, no border — so the real page (the hero's drafting grid, whatever
+   band has scrolled underneath) shows straight through around the
+   capsule, in perfect sync with the page's own scroll, at every depth.
+   `.wrap` is the one surface, a constant warm tint lightened off the
+   page's own `--color-bg` (never `--color-surface`, the blue-tinted
+   dark-mode panel colour that has no relation to this hue) — same
+   border, blur and shadow at rest and scrolled, never a second style to
+   cross-fade into. A fixed `padding-block-start` keeps the capsule off
+   the viewport's very top edge at every width; `pointer-events: none`
+   on the header with `auto` restored on `.wrap` keeps that margin, and
+   the empty gutters either side of the capsule, from blocking clicks
+   meant for the page underneath. */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  /* The capsule/pill surface below, lightened straight off the page's own
-     `--color-bg` (#11120f) rather than `--color-surface` (#141b24, a blue
-     navy with no relation to the bg's hue) — the thing that read as a
-     colour lifted from a different palette once the pills gained a solid
-     fill. Declared here so it inherits down into `.wrap` and
-     `.header-pill` without repeating the mix twice. */
-  --header-surface: color-mix(in srgb, var(--color-bg) 88%, white 12%);
-  background-color: color-mix(
-    in srgb,
-    var(--color-bg) calc(var(--header-p, 0) * 88%),
-    transparent
-  );
-  backdrop-filter: blur(calc(var(--header-p, 0) * 8px));
-  border-bottom: 1px solid
-    color-mix(
-      in srgb,
-      var(--color-border) calc(var(--header-p, 0) * 100%),
-      transparent
-    );
-}
-
-/* The hero's own drafting grid, echoed behind the header's row so the
-   rest-state capsule in `.wrap` reads as floating over the same sheet
-   instead of sitting on a flat bar — full strength only at rest: it fades
-   out as `--header-p` climbs so there is nothing structured left to clash
-   with the real page grid scrolling underneath once the header is solid
-   (the "static grid during scroll" seam a flat, non-fading copy used to
-   cause). A pseudo-element paints before its element's real children, so
-   `.wrap` and the progress line both sit on top of it with no extra
-   stacking rules needed. */
-.site-header::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(var(--color-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
-  background-size: 3rem 3rem;
-  opacity: calc(1 - var(--header-p, 0));
+  display: flex;
+  justify-content: center;
+  padding-block-start: var(--space-4);
+  padding-inline: var(--gutter);
   pointer-events: none;
 }
 
-/* The header's own grain, the exact opposite fade from the grid above: it
-   only needs to exist once the capsule is solid enough that `backdrop-
-   filter: blur(8px)` (above) would otherwise smear the page's own grain —
-   showing straight through a still-transparent header at rest — into
-   invisibility. A real element rather than `.site-header`'s own ::after:
-   `.wrap` (below) is always its own stacking context (`backdrop-filter`
-   creates one even at 0px of blur), so anything painted as the header's
-   own ::after would land in front of the pill, not behind it; a DOM node
-   placed ahead of `.wrap` in tree order stacks behind it instead, same as
-   `::before` above. */
-.site-header__grain {
-  position: absolute;
-  inset: 0;
-  background-image: var(--grain-image);
-  background-size: 180px 180px;
-  mix-blend-mode: overlay;
-  opacity: var(--header-p, 0);
-  pointer-events: none;
-}
-
-/* One capsule at rest, capped well under the page column so the grid
-   behind it shows on both sides, then widens back out to the full content
-   row as `--header-p` climbs — the width move that actually reads as the
-   brand and nav splitting apart, handing its own border/blur/shadow off
-   to the two `.header-pill`s inside as it goes. */
 .site-header .wrap {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
   min-height: 3.25rem;
-  width: min(
-    calc(100% - 2 * var(--gutter)),
-    calc(45rem + var(--header-p, 0) * 35rem)
-  );
-  padding-block: calc((1 - var(--header-p, 0)) * 0.35rem);
-  padding-inline: calc((1 - var(--header-p, 0)) * 0.9rem);
+  width: min(100%, 45rem);
+  padding-block: 0.35rem;
+  padding-inline: 0.9rem;
   border-radius: var(--radius-pill);
-  border: 1px solid
-    color-mix(
-      in srgb,
-      var(--color-border) calc((1 - var(--header-p, 0)) * 82%),
-      transparent
-    );
-  background-color: color-mix(
-    in srgb,
-    var(--header-surface) calc((1 - var(--header-p, 0)) * 92%),
-    transparent
-  );
-  backdrop-filter: blur(calc((1 - var(--header-p, 0)) * 14px));
+  border: 1px solid var(--color-border);
+  background-color: color-mix(in srgb, var(--color-bg) 88%, white 12%);
+  backdrop-filter: blur(14px);
   box-shadow:
-    0 10px 28px -16px rgb(0 0 0 / calc((1 - var(--header-p, 0)) * 0.55)),
-    0 2px 4px rgb(0 0 0 / calc((1 - var(--header-p, 0)) * 0.3));
+    0 10px 28px -16px rgb(0 0 0 / 0.55),
+    0 2px 4px rgb(0 0 0 / 0.3);
+  pointer-events: auto;
 }
 
-/* The lap-timer line: a thin accent tracking scroll progress across the
-   *whole* page (not just the short morph window above), so the two
-   islands read as one strip even once split apart. */
+/* The lap-timer line: a thin accent along the capsule's own lower inner
+   edge, tracking scroll progress across the *whole* page — independent
+   of the `.is-compact` threshold below, which only ever hides the brand
+   label and reveals the CV icon. */
 .site-header__progress {
   position: absolute;
-  inset-inline: 0;
-  bottom: 0;
+  inset-inline: 0.9rem;
+  bottom: 3px;
   height: 2px;
+  border-radius: 1px;
   background: var(--color-accent);
   transform-origin: left center;
   transform: scaleX(var(--scroll-frac, 0));
 }
 
-/* Each half of the split: flat and borderless at rest, a floating surface
-   by the end of the morph. */
-.header-pill {
-  display: flex;
-  align-items: center;
-  border-radius: var(--radius-pill);
-  border: 1px solid
-    color-mix(
-      in srgb,
-      var(--color-border) calc(var(--header-p, 0) * 100%),
-      transparent
-    );
-  background-color: color-mix(
-    in srgb,
-    var(--header-surface) calc(var(--header-p, 0) * 92%),
-    transparent
-  );
-  backdrop-filter: blur(calc(var(--header-p, 0) * 10px));
-  box-shadow:
-    0 6px 16px -6px rgb(0 0 0 / calc(var(--header-p, 0) * 0.45)),
-    0 2px 4px rgb(0 0 0 / calc(var(--header-p, 0) * 0.3));
-  padding-inline: calc(0.2rem + var(--header-p, 0) * 0.5rem);
-  padding-block: calc(0.2rem + var(--header-p, 0) * 0.3rem);
-  margin-block: calc(var(--header-p, 0) * 0.4rem);
-}
-
 /* Brand: the mono label with a small orange stamp before it. No monogram
-   — the stamp alone is what's left once the label collapses. */
+   — the stamp alone is what's left once the label collapses past
+   `.is-compact`. */
 .brand {
   display: inline-flex;
   align-items: center;
@@ -538,8 +451,13 @@ html.theme-transition *::after {
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   line-height: 1;
-  max-width: calc((1 - var(--header-p, 0)) * 10rem);
-  opacity: calc(1 - var(--header-p, 0));
+  max-width: 10rem;
+  opacity: 1;
+}
+
+.is-compact .brand__label {
+  max-width: 0;
+  opacity: 0;
 }
 
 .site-nav {
@@ -564,7 +482,7 @@ html.theme-transition *::after {
 /* Icon-only by default: there's no room for "GitHub"/"LinkedIn" in words
    on a 375px screen, so only the brand glyph shows there, at every scroll
    depth. From 48rem up there's room for the word at rest; it still
-   collapses to the same icon-only chip once `--header-p` climbs. */
+   collapses to the same icon-only chip past `.is-compact`. */
 .site-nav .link-arrow__label {
   display: none;
 }
@@ -574,8 +492,13 @@ html.theme-transition *::after {
     display: inline-block;
     overflow: hidden;
     white-space: nowrap;
-    max-width: calc((1 - var(--header-p, 0)) * 6rem);
-    opacity: calc(1 - var(--header-p, 0));
+    max-width: 6rem;
+    opacity: 1;
+  }
+
+  .is-compact .site-nav .link-arrow__label {
+    max-width: 0;
+    opacity: 0;
   }
 }
 
@@ -597,25 +520,42 @@ html.theme-transition *::after {
   }
 }
 
-/* The CV shortcut: absent from the bar at rest, fading and scaling in
-   once the morph starts. Gated by `.is-compact` (toggled in Header.astro
-   right as the fade begins, not at its midpoint) so it leaves the tab
-   order — not just the eye — while it's still essentially invisible. */
+/* The brand label and the GitHub/LinkedIn words collapse instantly under
+   reduced motion — a label disappearing is not the kind of motion the
+   preference asks to remove, only the easing toward it is. */
+@media (prefers-reduced-motion: no-preference) {
+  .brand__label,
+  .site-nav .link-arrow__label,
+  .link-arrow--cv {
+    transition:
+      max-width var(--duration-base) var(--ease-out),
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+  }
+}
+
+/* The CV shortcut: absent from the capsule at rest, fading and scaling in
+   once the brand label collapses — the one genuinely new affordance this
+   adds once there's room freed up for it. Gated by `.is-compact` (toggled
+   in Header.astro past a fixed scroll depth) so it leaves the tab order
+   — not just the eye — while it's still invisible. */
 .link-arrow--cv {
-  opacity: var(--header-p, 0);
-  transform: scale(calc(0.5 + var(--header-p, 0) * 0.5));
+  opacity: 0;
+  transform: scale(0.5);
   visibility: hidden;
 }
 
 .is-compact .link-arrow--cv {
+  opacity: 1;
+  transform: scale(1);
   visibility: visible;
 }
 
 /* Below 48rem the rest-state capsule has no room to also reserve the CV
-   chip's 44px touch target while it's invisible — unlike the desktop
+   chip's 44px touch target while it's invisible, unlike the desktop
    reserved-space trick above (which keeps GitHub/LinkedIn from shifting
-   when it appears), here it's `display: none` until the morph actually
-   needs it, same breakpoint and gate as the touch-target rule above. */
+   when it appears) — here it's `display: none` until `.is-compact` needs
+   it, same breakpoint and gate as the touch-target rule above. */
 @media (max-width: 47.9375rem) {
   .link-arrow--cv {
     display: none;
@@ -625,13 +565,12 @@ html.theme-transition *::after {
     display: inline-flex;
   }
 
-  /* Trims the gaps, the capsule's own inline padding, and the language
-     pill's padding — the three 44px tap targets plus the brand chip
-     already fill a 375px capsule on their own, so the spacing around
-     them has to give, not them. */
+  /* Trims the gaps and the capsule's own inline padding — the three 44px
+     tap targets plus the brand chip already fill a 375px capsule on
+     their own, so the spacing around them has to give, not them. */
   .site-header .wrap {
     gap: var(--space-2);
-    padding-inline: calc((1 - var(--header-p, 0)) * 0.6rem);
+    padding-inline: 0.6rem;
   }
 
   .site-nav {
@@ -761,66 +700,6 @@ html.theme-transition *::after {
 
 .hero > .wrap {
   position: relative;
-}
-
-/* Curtain reveal — the full-screen cover stays put while the CV/Experience/
-   Stack band rises over it, like a sheet pulled up a drafting table rather
-   than the hero simply scrolling away underneath. Pure CSS: `.hero-pin` is
-   given twice the hero's own on-screen height, so the hero (`position:
-   sticky`) has exactly one more screen's worth of scroll room before it
-   runs out of room to stay stuck and starts moving away for real; the
-   band right after it is pulled up by that same one-screen amount
-   (`margin-top`), so its own top starts the scroll already lined up with
-   the *start* of that spare room instead of appearing only once it's
-   spent — the two together are what make the band's top sweep the whole
-   viewport over exactly that scroll range, covering the still-stuck hero
-   beneath it as it goes (`z-index`), rather than the hero scrolling off
-   and the next band simply following it up. Needs an opaque surface of
-   its own to actually hide the hero under it — the same colour + grain
-   combination `.site-header` already uses for the same reason (`backdrop-
-   filter` elsewhere on the page would otherwise be the fix, but there's no
-   blur here, just one opaque layer on top of another). No JS, nothing to
-   desync: `position: sticky` and a negative margin both resolve from the
-   normal layout box sizes the browser already tracks every frame.
-   Reduced motion gets none of it — plain stacked sections, scrolling
-   normally — both because a pinned-then-covered hero reads as motion the
-   preference asks to skip, and because the fallback (everything simply
-   stacked, which is exactly what these rules suspend) is already the
-   right page for that visitor. */
-@media (prefers-reduced-motion: no-preference) {
-  .hero-pin {
-    position: relative;
-    height: calc(2 * (100svh - var(--header-h)));
-  }
-
-  .hero-pin .hero {
-    position: sticky;
-    top: var(--header-h);
-  }
-
-  .hero-curtain {
-    position: relative;
-    z-index: 1;
-    /* Must render at least one full screen tall: `.hero-pin` reserves
-       exactly `margin-top`'s magnitude of extra travel for the sticky hero
-       to rest in once it releases, and only this element's own opaque
-       surface covers that travel. Real content (Tape + the CV/Experience/
-       Stack sheet) is usually taller already, but when it isn't — a short
-       column reflow on a wide viewport, a shorter localisation — the
-       curtain used to end before the hero's resting box did, leaving a
-       sliver where the next band's own (non-opaque) background let the
-       hero show through underneath it. `min-height` makes the curtain's
-       own bottom edge track whichever is taller, content or that reserved
-       travel, so it always fully overlaps the hero's box, never just part
-       of it. */
-    min-height: calc(100svh - var(--header-h));
-    margin-top: calc(-1 * (100svh - var(--header-h)));
-    background-color: var(--color-bg);
-    background-image: var(--grain-image);
-    background-size: 180px 180px;
-    background-blend-mode: overlay;
-    box-shadow: 0 -24px 48px -24px rgb(0 0 0 / 0.5);
-  }
 }
 
 /* The name the intro just formed, echoed huge and faint behind the copy:
@@ -1334,127 +1213,6 @@ html.has-grain body {
   .cursor-glow {
     display: none;
   }
-}
-
-/* Story rail ───────────────────────────────────────────────────────────────
-   Own idea: a reading-progress rail fixed in the right margin once there is
-   room for it beside the sheet (see StoryRail.astro for why it's keyed to
-   four stacked landmarks, not the sheet's individual columns). The track
-   doubles as a progress bar (`--story-fill`, a scaleY driven by overall
-   scroll fraction); the list is the index, current entry lit by `.is-current`. */
-.story-rail {
-  display: none;
-}
-
-@media (min-width: 80rem) {
-  .story-rail {
-    display: flex;
-    align-items: stretch;
-    gap: var(--space-3);
-    position: fixed;
-    top: 50%;
-    right: var(--space-4);
-    z-index: 40;
-    transform: translateY(-50%);
-    /* A frosted backing (same recipe as the sticky header) so the rail
-       stays legible fixed over *any* section scrolled behind it — including
-       the vivid orange quote band, where plain muted text would lose
-       contrast. */
-    padding: var(--space-2);
-    border-radius: var(--radius-m);
-    background: color-mix(in srgb, var(--color-bg) 55%, transparent);
-    backdrop-filter: blur(10px);
-  }
-}
-
-.story-rail__track {
-  position: relative;
-  width: 2px;
-  flex: none;
-  border-radius: 1px;
-  background: var(--color-border);
-}
-
-.story-rail__fill {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: 0;
-  block-size: 100%;
-  transform: scaleY(0);
-  transform-origin: top;
-  border-radius: inherit;
-  background: var(--color-accent);
-  transition: transform var(--duration-fast) var(--ease-out);
-}
-
-.story-rail ol {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-3);
-  list-style: none;
-}
-
-/* At rest every stop is compact — just its number, the same tiny box for
-   all four. Scrolling into a new stop (or hovering/focusing any of them)
-   flashes its full title open for a few seconds (`.is-revealing`, timed
-   from StoryRail.astro's script) before it collapses back — and while
-   open, every stop's box is the *same* fixed width, whatever its own title
-   measures: "00 Inicio"/"00 Home" is short, "02 Sobre mí"/"02 About me" is
-   the longest, and neither may make its row wider than the others while
-   revealed. */
-.story-rail a {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-1);
-  padding: 0.15rem 0;
-  color: var(--color-text-muted);
-}
-
-.story-rail__num {
-  flex: none;
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: var(--tracking-mono);
-}
-
-.story-rail__label {
-  flex: none;
-  max-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  text-align: right;
-  opacity: 0;
-  transition:
-    max-width var(--duration-base) var(--ease-out),
-    opacity var(--duration-fast) var(--ease-out);
-}
-
-.story-rail a:hover,
-.story-rail a:focus-visible {
-  color: var(--color-text);
-}
-
-.story-rail a:hover .story-rail__label,
-.story-rail a:focus-visible .story-rail__label,
-.story-rail a.is-revealing .story-rail__label {
-  /* Same fixed width for every stop while revealed — wide enough for the
-     longest label ("Sobre mí"/"About me") with headroom to spare. */
-  max-width: 7rem;
-  opacity: 1;
-}
-
-.story-rail a.is-current {
-  color: var(--color-accent);
-}
-
-.story-rail a.is-current .story-rail__num {
-  color: var(--color-accent);
 }
 
 /* Tape ─────────────────────────────────────────────────────────────────── */
