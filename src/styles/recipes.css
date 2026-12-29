@@ -407,6 +407,22 @@ html.theme-transition *::after {
   pointer-events: auto;
 }
 
+/* Past `.is-compact`, the brand label is gone and the nav labels have
+   collapsed — at 48rem+ the capsule itself shrinks to match, instead of
+   keeping its rest-state width and leaving the icons stranded at each
+   end with a dead gap between them (`justify-content: space-between`
+   degrades to a plain gap once there's no spare width to distribute).
+   `--capsule-compact-width` is the icons' own measured content width
+   (Header.astro), not a guess, so the fit is exact at every zoom and
+   every language's "ES"/"EN" glyph width. Desktop only — below 48rem the
+   capsule is already icon-only at rest (see the mobile block), so there
+   is nothing left to narrow into. */
+@media (min-width: 48rem) {
+  .site-header.is-compact .wrap {
+    width: min(100%, var(--capsule-compact-width, 20rem));
+  }
+}
+
 /* The lap-timer line: a thin accent along the capsule's own lower inner
    edge, tracking scroll progress across the *whole* page — independent
    of the `.is-compact` threshold below, which only ever hides the brand
@@ -532,6 +548,10 @@ html.theme-transition *::after {
       opacity var(--duration-fast) var(--ease-out),
       transform var(--duration-base) var(--ease-out);
   }
+
+  .site-header .wrap {
+    transition: width var(--duration-base) var(--ease-out);
+  }
 }
 
 /* The CV shortcut: absent from the capsule at rest, fading and scaling in
@@ -567,10 +587,23 @@ html.theme-transition *::after {
 
   /* Trims the gaps and the capsule's own inline padding — the three 44px
      tap targets plus the brand chip already fill a 375px capsule on
-     their own, so the spacing around them has to give, not them. */
+     their own, so the spacing around them has to give, not them. There's
+     no "DOTNET DEVELOPER" word to make room for on a phone-width capsule
+     either way (see `.brand__label` below), so the capsule is always the
+     icons' own fit-content width here, not the desktop rest state's wide
+     pill — nothing to narrow into later, no dead gap to begin with. Its
+     vertical padding drops to nothing too: the 44px tap targets already
+     set the capsule's full height on their own. */
   .site-header .wrap {
     gap: var(--space-2);
+    width: fit-content;
+    min-height: 0;
+    padding-block: 0;
     padding-inline: 0.6rem;
+  }
+
+  .brand__label {
+    display: none;
   }
 
   .site-nav {
@@ -904,6 +937,53 @@ html.theme-transition *::after {
 .hero__actions .link-arrow {
   font-size: var(--text-sm);
   font-weight: 600;
+}
+
+/* Below 30rem (phone widths, 320–480px) every line of the hero — meta,
+   greeting, name, role, tagline, body, actions — has to fit inside one
+   screen's worth of height below the header with nothing scrolled: the
+   whole point of the hero is that it's the only thing the first screen
+   shows. Only the vertical rhythm (padding, margins, line-height) and the
+   portrait shrink here; the headline, the orange "Bonete" and the body
+   copy keep their own real text, just set tighter. */
+@media (max-width: 30rem) {
+  .hero {
+    padding-block: var(--space-3);
+  }
+
+  .hero__meta {
+    padding: 0.4em 0.75em;
+  }
+
+  .hero__top {
+    margin-top: var(--space-3);
+    gap: var(--space-3);
+  }
+
+  .hero__portrait {
+    width: clamp(3.5rem, 2rem + 14vw, 4.5rem);
+    margin: 0;
+  }
+
+  .hero__role {
+    margin-top: var(--space-2);
+  }
+
+  .hero__tagline {
+    margin-top: var(--space-3);
+    font-size: var(--text-xl);
+  }
+
+  .hero__body {
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+  }
+
+  .hero__actions {
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-4);
+  }
 }
 
 /* The icon travels down on hover instead of up-right: it reads as "fetch",

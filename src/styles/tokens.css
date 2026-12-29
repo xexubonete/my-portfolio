@@ -134,6 +134,18 @@
   --duration-reveal: 900ms; /* entrance reveals */
 }
 
+/* Below 48rem the capsule drops its own vertical padding (see
+   `.site-header .wrap` in recipes.css) so its height is exactly the
+   44px tap targets it holds — `--header-h` follows that real height so
+   the hero still sizes to exactly one screen below it. Unlayered here
+   (not in recipes.css) so it actually wins over the layered component
+   rules that read it. */
+@media (max-width: 47.9375rem) {
+  :root {
+    --header-h: calc(2.75rem + var(--space-4));
+  }
+}
+
 /* ── Color: "Night shift" (dark) ───────────────────────────────────────────
    A blue-black, not a grey: the complement of the orange ink, so the accent
    glows instead of merely contrasting. Text is the paper colour, not white. */

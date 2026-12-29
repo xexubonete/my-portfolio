@@ -8,14 +8,20 @@
  * scrolled underneath) shows through around the capsule exactly as it is
  * — nothing synthetic to keep in sync with the page's own scroll.
  *
- * Scrolling only ever does one thing: past `COMPACT_AT` the brand's mono
- * label ("dotnet developer") collapses to nothing (`.is-compact`), the
- * same CSS transition in both directions, leaving the capsule's icons
+ * Scrolling past `COMPACT_AT` collapses the brand's mono label ("dotnet
+ * developer") to nothing (`.is-compact`), leaving the capsule's icons
  * (brand mark, GitHub, LinkedIn, the CV shortcut that fades in, the
- * language switch) — the capsule's own size, position and surface never
- * change. `prefers-reduced-motion` only removes the transition's easing
- * (see recipes.css); the threshold toggle itself still runs, since
- * hiding a label is not motion.
+ * language switch) — and, at 48rem+, the capsule itself narrows from the
+ * rest-state wide pill to exactly that icon row's own width
+ * (`--capsule-compact-width`, measured below, not guessed), so there's
+ * never a dead gap where the label used to be. Both directions share the
+ * same CSS transition; it reverses the moment scroll goes back above the
+ * threshold. `prefers-reduced-motion` only removes the transitions'
+ * easing (see recipes.css); the threshold toggle itself still runs,
+ * since hiding a label or resizing a box to fit it is not the kind of
+ * motion the preference asks to remove. Below 48rem the capsule is
+ * already icon-only and content-width at rest (see recipes.css's mobile
+ * block) — nothing left to narrow into, so its width never changes.
  *
  * A thin accent line along the capsule's lower edge tracks scroll
  * progress across the *whole* page — a quiet reading-progress indicator,
@@ -86,12 +92,44 @@ const CV_PDF: Record<Lang, string> = {
 
 <script>
   const header = document.querySelector<HTMLElement>('[data-site-header]')
+  const wrap = header?.querySelector<HTMLElement>('.wrap') ?? null
 
   if (header) {
     // Below this many scrolled pixels the brand label collapses — short
     // enough that it's done well before the hero clears the fold, long
     // enough that it never flips on the intro's own layout settling.
     const COMPACT_AT = 24
+
+    // The capsule's `.is-compact` width (desktop only — see recipes.css)
+    // is this measured content width, not a guessed constant: the real
+    // rendered width of the brand mark plus the icon row once the brand
+    // and nav labels have collapsed, so the fit is exact at every zoom
+    // level and both languages' "ES"/"EN" glyph. Measured with the
+    // capsule's own transition switched off and forced to `fit-content`
+    // for one reflow — regardless of whether `.is-compact` happens to be
+    // set right now — then put back exactly as it was, so this never
+    // causes a visible flash of the wrong width.
+    const syncCompactWidth = () => {
+      if (!wrap) return
+      const wasCompact = header.classList.contains('is-compact')
+      const prevTransition = wrap.style.transition
+      const prevWidth = wrap.style.width
+      wrap.style.transition = 'none'
+      if (!wasCompact) header.classList.add('is-compact')
+      wrap.style.width = 'fit-content'
+      void wrap.offsetWidth // force layout with the override applied
+      const contentWidth = wrap.getBoundingClientRect().width
+      wrap.style.width = prevWidth
+      if (!wasCompact) header.classList.remove('is-compact')
+      void wrap.offsetWidth // force layout back before restoring the transition
+      wrap.style.transition = prevTransition
+      if (contentWidth > 0) {
+        header.style.setProperty(
+          '--capsule-compact-width',
+          `${Math.ceil(contentWidth)}px`,
+        )
+      }
+    }
 
     let ticking = false
     const update = () => {
@@ -107,9 +145,15 @@ const CV_PDF: Record<Lang, string> = {
       ticking = true
       window.requestAnimationFrame(update)
     }
+    const onResize = () => {
+      onScroll()
+      syncCompactWidth()
+    }
 
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll, { passive: true })
+    window.addEventListener('resize', onResize, { passive: true })
     update()
+    syncCompactWidth()
+    document.fonts?.ready.then(syncCompactWidth).catch(() => {})
   }
 </script>
