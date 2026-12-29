@@ -557,16 +557,15 @@ html.theme-transition *::after {
    the overlay's word becomes part of the page instead of vanishing without
    a trace. Decorative only, clipped by `.hero`'s overflow. One line per
    word, same break as the headline, so the echo reads as the full name
-   "Jesús / Bonete." rather than one long bleeding line. */
+   "Jesús / Bonete" rather than one long bleeding line. */
 .hero__watermark {
   position: absolute;
-  /* Flush with the real headline's left edge (the `.wrap` padding box
-     starts at 0, but its *content* starts `--gutter` further in) — not the
-     wrap's own bleeding edge, which read as misaligned with the name above
-     it. Whatever doesn't fit spills past the hero's right edge, clipped by
-     `.hero`'s own `overflow: clip` (and `html`'s site-wide
-     `overflow-x: clip`), never a scrollbar. */
-  inset-inline-start: var(--gutter);
+  /* Shifted right of the real headline's left edge on purpose — the echo
+     reads better set in from the copy rather than flush with it. Whatever
+     doesn't fit spills past the hero's right edge, clipped by `.hero`'s own
+     `overflow: clip` (and `html`'s site-wide `overflow-x: clip`), never a
+     scrollbar, at any width from 320px to 1920px. */
+  inset-inline-start: calc(var(--gutter) + clamp(2rem, 6vw, 5.5rem));
   inset-block-start: clamp(5rem, 2rem + 8vw, 10rem);
   margin: 0;
   font-family: var(--font-display);
@@ -860,27 +859,32 @@ html.theme-transition *::after {
 .intro--ready .intro__word {
   animation:
     intro-word 260ms var(--ease-out) 60ms both,
-    intro-word-launch 480ms cubic-bezier(0.7, 0, 1, 0.3) 1180ms both;
+    intro-word-launch 480ms cubic-bezier(0.7, 0, 1, 0.3) 1360ms both;
 }
 
-/* `--dot-drop` is set in px by IntroOverlay's script, to the exact distance
-   between the viewport's first pixel (y = 0) and the dot's resting spot —
-   measured live, so the fall starts at the true top edge at every viewport
-   size instead of a fixed guess. The `2.4em` fallback only covers the
-   instant before that measurement lands (or a browser with no Font Loading
-   API); by the time `.intro--ready` can apply, the custom property is
-   already set. */
+/* `--dot-drop` is the exact distance between the viewport's first pixel
+   (y = 0) and the dot's resting spot, set in px by IntroOverlay's script —
+   so the fall's *landing* (and every bounce height, scaled off the same
+   value) always lines up with the true top edge, at every viewport size.
+   `--dot-offscreen` is that same distance plus the dot's own rendered
+   height, so the fall's *start* sits entirely above y = 0 — the dot is not
+   just at the top edge but fully hidden above it, and only becomes visible
+   partway through the drop as it crosses the edge, like something falling
+   from off-screen rather than appearing out of nowhere right at the top.
+   The `2.4em`/`3.6em` fallbacks only cover the instant before that
+   measurement lands (or a browser with no Font Loading API); by the time
+   `.intro--ready` can apply, both custom properties are already set. */
 .intro__dot {
   display: inline-block;
   color: var(--color-accent-vivid);
   opacity: 0;
-  transform: translateY(calc(-1 * var(--dot-drop, 2.4em)));
+  transform: translateY(calc(-1 * var(--dot-offscreen, 3.6em)));
 }
 
 .intro--ready .intro__dot {
   animation:
     intro-dot-in 1ms linear 480ms forwards,
-    intro-dot-fall 640ms linear 480ms both;
+    intro-dot-fall 820ms linear 480ms both;
 }
 
 @keyframes intro-word {
@@ -920,7 +924,7 @@ html.theme-transition *::after {
    neutral default between stops. */
 @keyframes intro-dot-fall {
   0% {
-    transform: translateY(calc(-1 * var(--dot-drop, 2.4em)));
+    transform: translateY(calc(-1 * var(--dot-offscreen, 3.6em)));
     animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
   }
   46% {
@@ -1036,11 +1040,12 @@ html.has-grain body {
   height: 46rem;
   margin: -23rem 0 0 -23rem;
   border-radius: 50%;
-  /* Soft light, not a spotlight: 19% keeps muted-text contrast intact under
-     the glow's centre (measured; was 32%, too strong). */
+  /* Soft light, not a spotlight: dialled down again (was 19%, then 32%
+     before that) — still a soft light, barely a presence, never a
+     spotlight. */
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--color-accent) 19%, transparent) 0%,
+    color-mix(in srgb, var(--color-accent) 11%, transparent) 0%,
     transparent 70%
   );
   filter: blur(70px);
@@ -1075,18 +1080,18 @@ html.has-grain body {
   .story-rail {
     display: flex;
     align-items: stretch;
-    gap: var(--space-4);
+    gap: var(--space-3);
     position: fixed;
     top: 50%;
-    right: var(--space-5);
+    right: var(--space-4);
     z-index: 40;
     transform: translateY(-50%);
     /* A frosted backing (same recipe as the sticky header) so the rail
        stays legible fixed over *any* section scrolled behind it — including
        the vivid orange quote band, where plain muted text would lose
        contrast. */
-    padding: var(--space-3);
-    border-radius: var(--radius-l);
+    padding: var(--space-2);
+    border-radius: var(--radius-m);
     background: color-mix(in srgb, var(--color-bg) 55%, transparent);
     backdrop-filter: blur(10px);
   }
@@ -1116,7 +1121,7 @@ html.has-grain body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: var(--space-5);
+  gap: var(--space-3);
   list-style: none;
 }
 
@@ -1132,15 +1137,15 @@ html.has-grain body {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--space-2);
-  padding: 0.3rem 0;
+  gap: var(--space-1);
+  padding: 0.15rem 0;
   color: var(--color-text-muted);
 }
 
 .story-rail__num {
   flex: none;
   font-family: var(--font-mono);
-  font-size: var(--text-xs);
+  font-size: 0.62rem;
   letter-spacing: var(--tracking-mono);
 }
 
@@ -1150,7 +1155,7 @@ html.has-grain body {
   overflow: hidden;
   white-space: nowrap;
   font-family: var(--font-mono);
-  font-size: var(--text-xs);
+  font-size: 0.62rem;
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   text-align: right;
@@ -1170,7 +1175,7 @@ html.has-grain body {
 .story-rail a.is-revealing .story-rail__label {
   /* Same fixed width for every stop while revealed — wide enough for the
      longest label ("Sobre mí"/"About me") with headroom to spare. */
-  max-width: 9rem;
+  max-width: 7rem;
   opacity: 1;
 }
 

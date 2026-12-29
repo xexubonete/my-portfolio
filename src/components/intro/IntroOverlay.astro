@@ -25,12 +25,15 @@
  * (`scripts/integrations/static-pipeline.mjs`), so the race is won well
  * before the timeout in practice.
  *
- * The dot falls from the very first pixel of the viewport (y = 0), not a
- * fixed guess: right before `.intro--ready` lands, `setDotDrop()` measures
- * the live distance from the top of the screen to the dot's resting spot
- * in "jesús." and writes it to `--dot-drop`, which `recipes.css`'s fall
- * keyframes read — so the drop (and its bounces, scaled off the same
- * value) always starts at the true top edge, at every viewport size.
+ * The dot falls in from fully off-screen above the viewport's top edge, not
+ * a fixed guess and not just appearing at y = 0: right before
+ * `.intro--ready` lands, `setDotDrop()` measures the live distance from the
+ * top of the screen to the dot's resting spot in "jesús." (`--dot-drop`)
+ * plus the dot's own rendered height (`--dot-offscreen`), which
+ * `recipes.css`'s fall keyframes read — so the very first frame has the
+ * dot entirely hidden above the top edge, it only enters as it crosses that
+ * edge, and it still lands and bounces at the true resting spot, at every
+ * viewport size.
  */
 ---
 
@@ -50,13 +53,14 @@
 
     var FONT = '800 7.5rem "Bricolage Grotesque"'
     var FONT_TIMEOUT_MS = 500
-    // The dot lands at ~1120ms (slower fall + a couple of diminishing
-    // bounces instead of stopping dead). recipes.css's `intro-word-launch`
-    // then waits a beat and sends the whole word off the right edge from
-    // 1180ms to 1660ms, like a car leaving the line — so TOTAL_MS gives it
-    // room to clear the screen, plus a short rest, before the fade-out;
-    // still well inside the ~1.5-2.5s budget together with FADE_MS.
-    var TOTAL_MS = 2050
+    // The dot lands at ~1300ms (an even slower fall than before, plus a
+    // couple of diminishing bounces instead of stopping dead).
+    // recipes.css's `intro-word-launch` then waits a beat and sends the
+    // whole word off the right edge from 1360ms to 1840ms, like a car
+    // leaving the line — so TOTAL_MS gives it room to clear the screen,
+    // plus a short rest, before the fade-out; still well inside the
+    // ~1.5-2.5s budget together with FADE_MS.
+    var TOTAL_MS = 2230
     var FADE_MS = 320
     var SKIP_FADE_MS = 150
 
@@ -105,19 +109,26 @@
     window.addEventListener('touchstart', onSkip, { passive: true })
 
     function setDotDrop() {
-      // The dot must fall from the very first pixel of the viewport
-      // (y = 0) down to its resting spot in "jesús.", at every viewport
-      // size — never a fixed guess. Measured live: briefly clear the
-      // dot's own (invisible, opacity:0) transform to read its natural,
-      // untransformed position, then restore it before paint so nothing
-      // ever flashes.
+      // The dot must land exactly at its resting spot in "jesús.", and its
+      // fall must *start* fully off-screen above the top edge — never a
+      // fixed guess for either. Measured live: briefly clear the dot's own
+      // (invisible, opacity:0) transform to read its natural, untransformed
+      // position and height, then restore the transform before paint so
+      // nothing ever flashes.
       var dot = intro.querySelector('.intro__dot')
       if (!dot) return
       var prevTransform = dot.style.transform
       dot.style.transform = 'none'
-      var dropPx = Math.max(0, dot.getBoundingClientRect().top)
+      var rect = dot.getBoundingClientRect()
+      var dropPx = Math.max(0, rect.top)
       dot.style.transform = prevTransform
       intro.style.setProperty('--dot-drop', dropPx + 'px')
+      // Clearing the top edge isn't enough on its own — at `--dot-drop` the
+      // dot's *top* sits exactly at y = 0, but its box still extends down
+      // from there, in view from the first frame. Adding its own rendered
+      // height pushes the whole box above y = 0, so the first frame is
+      // genuinely empty and the dot only enters as it crosses the edge.
+      intro.style.setProperty('--dot-offscreen', dropPx + rect.height + 'px')
     }
 
     function play() {
