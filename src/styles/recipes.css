@@ -738,11 +738,7 @@ html.theme-transition *::after {
      multiplying keeps growth *proportional* (a big baseline grows more
      in absolute px than a small one), unlike adding a flat height term
      to every size alike. */
-  --hero-hfactor: clamp(
-    0.5,
-    calc(1 + (100svh - 800px) / 550px),
-    1.4
-  );
+  --hero-hfactor: clamp(0.5, calc(1 + (100svh - 800px) / 550px), 1.4);
   --hero-pad-top: clamp(
     0.4rem,
     calc((0.75rem + 0.4vw) * var(--hero-hfactor)),
