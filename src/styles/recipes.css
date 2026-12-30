@@ -745,11 +745,22 @@ html.theme-transition *::after {
      calibrated slope that already fits the longer Spanish copy at
      553px. */
   --hero-hfactor: clamp(0.5, calc(1 + (100svh - 800px) / 550px), 1.8);
+  /* `--hero-wdamp`: 1 at 600px wide or narrower, shrinking toward 0.35
+     as the viewport widens past it — on a desktop, the name/tagline/
+     portrait baselines are already pinned at their own width ceiling
+     (reached well under 600px), so the same height just keeps handing
+     them more growth through `--hero-hfactor` alone; a narrow phone's
+     baselines never get that wide-screen boost, so spacing has to work
+     harder there to close the same gap. Without this, the spacing
+     growth below tuned for a narrow phone over-filled a 1440–1920px
+     desktop at the same height. */
+  --hero-wdamp: clamp(0.35, calc(600px / max(100vw, 600px)), 1);
   --hero-sfactor: clamp(
     0.55,
     calc(
-      1 + min(0px, 100svh - 640px) / 220px + max(0px, 100svh - 640px) / 310px +
-        max(0px, 100svh - 1150px) / 150px
+      1 + min(0px, 100svh - 640px) / 220px +
+        (max(0px, 100svh - 640px) / 235px) * var(--hero-wdamp) +
+        max(0px, 100svh - 1150px) / 110px
     ),
     7
   );
@@ -758,12 +769,16 @@ html.theme-transition *::after {
      too would make the *same* `--hero-sfactor` swing produce far more
      absolute pixels on a wide screen than a narrow one, which is what
      made this overshoot on 1440–1920px-wide viewports while still
-     undershooting on 375–430px ones the first time through. */
-  --hero-pad-top: clamp(0.4rem, calc(0.85rem * var(--hero-sfactor)), 6rem);
-  --hero-pad-bottom: clamp(0.3rem, calc(0.7rem * var(--hero-sfactor)), 5rem);
-  --hero-gap-xs: clamp(0.25rem, calc(0.46rem * var(--hero-sfactor)), 2rem);
-  --hero-gap-sm: clamp(0.35rem, calc(0.83rem * var(--hero-sfactor)), 3rem);
-  --hero-gap-md: clamp(0.5rem, calc(1.37rem * var(--hero-sfactor)), 5.5rem);
+     undershooting on 375–430px ones the first time through. Ceilings
+     raised again past the 2560×1440 case's own `--hero-sfactor`
+     (~5.5) so three of the five (`gap-xs`, `gap-sm`, `gap-md`) aren't
+     clamped there before the curve's own extra boost has run its
+     course. */
+  --hero-pad-top: clamp(0.4rem, calc(0.85rem * var(--hero-sfactor)), 7rem);
+  --hero-pad-bottom: clamp(0.3rem, calc(0.7rem * var(--hero-sfactor)), 6rem);
+  --hero-gap-xs: clamp(0.25rem, calc(0.46rem * var(--hero-sfactor)), 3.5rem);
+  --hero-gap-sm: clamp(0.35rem, calc(0.83rem * var(--hero-sfactor)), 5.5rem);
+  --hero-gap-md: clamp(0.5rem, calc(1.37rem * var(--hero-sfactor)), 8.5rem);
   --hero-greet-size: clamp(
     0.95rem,
     calc(var(--text-lg) * var(--hero-hfactor)),
