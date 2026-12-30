@@ -1,0 +1,168 @@
+---
+/**
+ * The entry animation: "jesús" appears, a dot falls into place to form
+ * "jesús.", then the whole word launches off the right edge like a car
+ * leaving the line (`intro-word-launch`, recipes.css), and the overlay
+ * steps aside.
+ *
+ * Entirely opt-in through JS: the inline script in BaseLayout's <head> adds
+ * `show-intro` to <html> *before* this markup paints, but only when motion is
+ * allowed and the session hasn't seen it yet. Without that class this script
+ * never adds `.intro--active`, and the overlay is `display: none` from its
+ * very first rule — so crawlers, no-JS visitors and anyone who already saw
+ * it this session get the page with nothing on top of it: no flash, no
+ * layout shift either way (it is `position: fixed`, out of flow regardless).
+ *
+ * The word itself never paints until the exact display face it uses
+ * (`800 … "Bricolage Grotesque"`, the same descriptor the headline uses) has
+ * finished loading: `.intro__word`/`.intro__dot` only animate once
+ * `.intro--ready` lands on the overlay, and that class is only added from
+ * the `document.fonts.load()` promise's resolution — never from a fallback
+ * render. A short timeout races it: if the font isn't confirmed in time
+ * (slow connection, blocked request), the whole animation is skipped rather
+ * than ever showing the word in the wrong face. The production build
+ * already preloads this exact file on every page that uses it
+ * (`scripts/integrations/static-pipeline.mjs`), so the race is won well
+ * before the timeout in practice.
+ *
+ * The dot falls in from fully off-screen above the viewport's top edge, not
+ * a fixed guess and not just appearing at y = 0: right before
+ * `.intro--ready` lands, `setDotDrop()` measures the live distance from the
+ * top of the screen to the dot's resting spot in "jesús." (`--dot-drop`)
+ * plus the dot's own rendered height (`--dot-offscreen`), which
+ * `recipes.css`'s fall keyframes read — so the very first frame has the
+ * dot entirely hidden above the top edge, it only enters as it crosses that
+ * edge, and it still lands and bounces at the true resting spot, at every
+ * viewport size.
+ */
+---
+
+<div class="intro" aria-hidden="true">
+  <p class="intro__word">
+    jesús<span class="intro__dot">.</span>
+  </p>
+</div>
+
+<script is:inline>
+  ;(function () {
+    var html = document.documentElement
+    if (!html.classList.contains('show-intro')) return
+
+    var intro = document.querySelector('.intro')
+    if (!intro) return
+
+    var FONT = '800 7.5rem "Bricolage Grotesque"'
+    var FONT_TIMEOUT_MS = 500
+    // The dot lands at ~1300ms (an even slower fall than before, plus a
+    // couple of diminishing bounces instead of stopping dead).
+    // recipes.css's `intro-word-launch` then waits a beat and sends the
+    // whole word off the right edge from 1360ms to 1840ms, like a car
+    // leaving the line — so TOTAL_MS gives it room to clear the screen,
+    // plus a short rest, before the fade-out; still well inside the
+    // ~1.5-2.5s budget together with FADE_MS.
+    var TOTAL_MS = 2230
+    var FADE_MS = 320
+    var SKIP_FADE_MS = 150
+
+    var done = false
+    var fontTimer = null
+    var totalTimer = null
+
+    // Shown immediately: an opaque cover with no text painted yet, so there
+    // is never a flash of the real page and no layout shift either way.
+    intro.classList.add('intro--active')
+
+    function clearTimers() {
+      if (fontTimer) clearTimeout(fontTimer)
+      if (totalTimer) clearTimeout(totalTimer)
+    }
+
+    function finish(skipped) {
+      if (done) return
+      done = true
+      clearTimers()
+      try {
+        sessionStorage.setItem('introShown', '1')
+      } catch (_) {}
+      // Unlock scrolling immediately; the overlay's own classes (not this
+      // one) control its fade-out, so this never cuts it short.
+      html.classList.remove('show-intro')
+      window.removeEventListener('keydown', onSkip)
+      window.removeEventListener('wheel', onSkip)
+      window.removeEventListener('touchstart', onSkip)
+      intro.classList.add(skipped ? 'intro--skip' : 'intro--done')
+      setTimeout(
+        function () {
+          intro.classList.add('intro--gone')
+        },
+        skipped ? SKIP_FADE_MS : FADE_MS,
+      )
+    }
+
+    function onSkip() {
+      finish(true)
+    }
+
+    intro.addEventListener('click', onSkip)
+    window.addEventListener('keydown', onSkip, { passive: true })
+    window.addEventListener('wheel', onSkip, { passive: true })
+    window.addEventListener('touchstart', onSkip, { passive: true })
+
+    function setDotDrop() {
+      // The dot must land exactly at its resting spot in "jesús.", and its
+      // fall must *start* fully off-screen above the top edge — never a
+      // fixed guess for either. Measured live: briefly clear the dot's own
+      // (invisible, opacity:0) transform to read its natural, untransformed
+      // position and height, then restore the transform before paint so
+      // nothing ever flashes.
+      var dot = intro.querySelector('.intro__dot')
+      if (!dot) return
+      var prevTransform = dot.style.transform
+      dot.style.transform = 'none'
+      var rect = dot.getBoundingClientRect()
+      var dropPx = Math.max(0, rect.top)
+      dot.style.transform = prevTransform
+      intro.style.setProperty('--dot-drop', dropPx + 'px')
+      // Clearing the top edge isn't enough on its own — at `--dot-drop` the
+      // dot's *top* sits exactly at y = 0, but its box still extends down
+      // from there, in view from the first frame. Adding its own rendered
+      // height pushes the whole box above y = 0, so the first frame is
+      // genuinely empty and the dot only enters as it crosses the edge.
+      intro.style.setProperty('--dot-offscreen', dropPx + rect.height + 'px')
+    }
+
+    function play() {
+      if (done) return
+      setDotDrop()
+      intro.classList.add('intro--ready')
+      totalTimer = setTimeout(function () {
+        finish(false)
+      }, TOTAL_MS)
+    }
+
+    var fontsApi = document.fonts
+    if (fontsApi && typeof fontsApi.load === 'function') {
+      fontTimer = setTimeout(function () {
+        // Never confirmed in time: skip rather than ever paint the word in
+        // a fallback face.
+        finish(false)
+      }, FONT_TIMEOUT_MS)
+
+      fontsApi
+        .load(FONT, 'jesús.')
+        .then(function () {
+          if (done) return
+          clearTimeout(fontTimer)
+          play()
+        })
+        .catch(function () {
+          if (done) return
+          clearTimeout(fontTimer)
+          finish(false)
+        })
+    } else {
+      // No Font Loading API to confirm the face with: skip rather than risk it.
+      finish(false)
+    }
+  })()
+</script>

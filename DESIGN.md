@@ -202,16 +202,27 @@ sun/moon toggle. Everything is vertically centred on one line.
 
 ### `/en` — Home
 
-**Hero** (`design/home.html#hero`). Compact, not full-height. Behind it the
-drafting grid fading downwards. Left: eyebrow `welcome`, then the name as two
-stacked lines of `--text-hero` (60 → 136 px) in condensed Bricolage, `Bonete`
-in orange paint. Right, in its own grid column: the laptop memoji cropped by a
-circle with registration marks, sized to the two lines of the name
-(5.5 → 13 rem). The two are grid items, so they never overlap at any width.
-Under both, the full-width **title block**: four mono fields with hairlines
-(`ROLE · BASED · EXPERIENCE · STATUS ● Available`). Then the intro as three
-columns on desktop: the lead sentence in display type, and the two paragraphs
-at `--text-sm`.
+**Hero** (`design/home.html#hero`, superseded by the `fm/portfolio-diseno-c`
+proposal — see `src/components/sections/Hero.astro`; `design/home.html` was
+not regenerated for it). At least one screen tall below the header
+(`min-height: 100svh - var(--header-h)`): the sheet's bands never peek into
+the fold on load, at any width. Minimal, in the spirit of a status line
+rather than a drafting title block: a small bordered mono pill (`city ·
+status`, no clock — the visitor's own chrome already has one, status set in
+the site's orange ink), `Hola, soy` in body type, the name at `--text-hero` split
+across two lines — first name plain, surname in the accent orange — beside
+the portrait in its own column (registration-mark corners, the same motif
+as the CV sheet), then a plain line with the current role and years of
+experience (no card chrome around it), one display-type tagline, one short
+paragraph (the rest of the former intro copy moved into **05 Profile**'s
+About me), and three actions (write, download the CV, jump to Experience).
+A huge, near-invisible echo of `Jesús Bonete.` sits behind the copy. A quiet
+**story rail** (`StoryRail.astro`) is fixed in the
+right margin from 80 rem up: four entries for the page's stacked landmarks
+(hero, each band, contact — never the sheet's side-by-side columns, which
+can't be told apart by scroll position), its track doubling as a scroll-
+progress bar; current entry and fill both computed from `offsetTop` on a
+rAF-throttled scroll handler, not an IntersectionObserver.
 
 **Tape.** One thin line (`--text-lg`) of the stack's headline items scrolling
 slowly between two ink rules. Pauses on hover; static and wrapped under
@@ -303,17 +314,19 @@ Motion is for **orientation**, never decoration. Every value reads a token so
 (`tokens.css`), and anything that starts hidden must start visible when motion
 is reduced or when JavaScript never runs.
 
-| Where            | What                                                                                                                              | Token                              |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| Page load        | `.rise` elements in the hero rise 20 px and fade in, staggered 80 ms via `--reveal-delay`.                                        | `--duration-reveal`, `--ease-out`  |
-| Scroll           | `[data-reveal]` sections get `.is-visible` once from an IntersectionObserver (12 % bottom margin); their `.reveal` children rise. | `--duration-reveal`                |
-| Hover on links   | The arrow travels up-right 0.15 em; the colour turns orange.                                                                      | `--duration-fast`                  |
-| Hover on buttons | 1 px lift and the ink/orange swap.                                                                                                | `--duration-fast`                  |
-| Theme switch     | Colours cross-fade; layout never moves. Opt-in via `html.theme-transition`.                                                       | `--duration-base`, `--ease-in-out` |
-| Tape             | 40 s linear loop; pauses on hover; static and wrapped under reduced motion.                                                       | —                                  |
-| Chips and tags   | Border and text turn orange on hover; the arrow travels.                                                                          | `--duration-fast`                  |
-| Beacon           | A 2.2 s pulse ring; off under reduced motion.                                                                                     | —                                  |
-| CV sheet         | −1.5° → 0° on hover.                                                                                                              | `--duration-base`, `--ease-spring` |
+| Where            | What                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Token                                                 |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Page load        | `.rise` elements in the hero rise 20 px and fade in, staggered 80 ms via `--reveal-delay`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `--duration-reveal`, `--ease-out`                     |
+| Scroll           | `[data-reveal]` sections get `.is-visible` once from an IntersectionObserver (12 % bottom margin); their `.reveal` children rise.                                                                                                                                                                                                                                                                                                                                                                                                                                         | `--duration-reveal`                                   |
+| Hover on links   | The arrow travels up-right 0.15 em; the colour turns orange.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `--duration-fast`                                     |
+| Hover on buttons | 1 px lift and the ink/orange swap.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `--duration-fast`                                     |
+| Theme switch     | Colours cross-fade; layout never moves. Opt-in via `html.theme-transition`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `--duration-base`, `--ease-in-out`                    |
+| Tape             | 40 s linear loop; pauses on hover; static and wrapped under reduced motion.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | —                                                     |
+| Intro overlay    | The cover shows blank until `document.fonts.load()` confirms the exact display face (preloaded in `<head>`); only then does "jesús" fade in and the dot fall from the viewport's first pixel — a slow, eased drop with a couple of diminishing bounces before it settles, not a static landing — forming "jesús.", ~2.2 s total, before the overlay fades out. A 500 ms font timeout skips the whole thing rather than ever painting a fallback face. Skippable (click/key/scroll/touch), once per `sessionStorage`, never gates no-JS content, off under reduced motion. | fixed durations in `IntroOverlay.astro`/`recipes.css` |
+| Cursor glow      | A blurred radial highlight behind the content tracks the pointer via `--gx`/`--gy` (rAF-throttled `transform`). Fine pointers only, off on touch and under reduced motion.                                                                                                                                                                                                                                                                                                                                                                                                | `--duration-slow`                                     |
+| Story rail       | The track's fill (`scaleY`) reflects overall scroll fraction; the current entry's colour and label follow the four stacked landmarks. Both from one rAF-throttled scroll handler.                                                                                                                                                                                                                                                                                                                                                                                         | `--duration-fast`                                     |
+| Chips and tags   | Border and text turn orange on hover; the arrow travels.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `--duration-fast`                                     |
+| CV sheet         | −1.5° → 0° on hover.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `--duration-base`, `--ease-spring`                    |
 
 Not allowed: parallax, cursor followers, scroll-jacking, auto-playing
 anything louder than the tape, and animating `width`/`height`/`top`/`left`.
@@ -354,11 +367,11 @@ node -e 'const L=h=>{const c=h.slice(1);const[r,g,b]=[0,2,4].map(i=>parseInt(c.s
 - Recipes (`recipes.css`, Tailwind `components` layer): `.wrap`, `.display`,
   `.display-hero`, `.accent-word`, `.eyebrow`, `.section-num`,
   `.section-title`, `.rule`, `.tag`, `.btn` (+ `--accent`, `--outline`,
-  `--ghost`, `.btn__arrow`), `.link-arrow`, `.link`, `.beacon`, `.sheet`,
+  `--ghost`, `.btn__arrow`), `.link-arrow`, `.link`, `.sheet`,
   `.marks`, `.grid-bg`, `.reveal`, `.tape`.
 - Layout (same file): `.site-header` / `.brand` / `.site-nav` / `.lang-switch`
-  / `.theme-toggle`; `.hero` / `.hero__top` / `.hero__name` / `.hero__portrait`
-  / `.title-block` / `.hero__intro` / `.lead` / `.prose`; `.band` /
+  / `.theme-toggle`; `.hero` / `.hero__grid` / `.hero__name` / `.hero__portrait`
+  / `.hero__meta` / `.hero__card` / `.hero__watermark`; `.band` /
   `.band__grid` (+ `--second`) / `.col` / `.section-head` / `.col__foot`;
   `.cv-plate` / `.cv__sheet`; `.exp` / `.exp__row`; `.stack` / `.stack__group`;
   `.projects` / `.project`; `.goals__intro` / `.goals` / `.goal`; `.profile` /
