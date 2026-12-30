@@ -727,71 +727,68 @@ html.theme-transition *::after {
      Each still clamps to a floor and a ceiling, so no size ever inverts
      (grows on a smaller screen) or breaks its own readability floor
      (the body copy's floor is 14px, 0.875rem). */
-  /* The one height term: a plain multiplier, 1 at a representative
-     838px-tall viewport, shrinking toward 0.62 on a short one (a 720px
-     laptop, a phone's visible area under its browser chrome) and
-     growing toward 1.4 on a tall one — a length divided by a length is
-     a unitless number in `calc()`, so this reads straight of `100svh`
-     without a breakpoint table. Every size below is its own width-only
-     baseline (several reuse the site's existing fluid type scale)
-     times this one factor, then clamped to its own floor and ceiling —
-     multiplying keeps growth *proportional* (a big baseline grows more
-     in absolute px than a small one), unlike adding a flat height term
-     to every size alike. */
-  --hero-hfactor: clamp(0.5, calc(1 + (100svh - 800px) / 550px), 1.4);
-  --hero-pad-top: clamp(
-    0.4rem,
-    calc((0.75rem + 0.4vw) * var(--hero-hfactor)),
-    3.5rem
+  /* Two height terms, not one — a conservative one for every *font*
+     size and a much steeper one for *spacing* (padding, margins) —
+     because they can absorb height-driven growth at very different
+     rates. A font grows into wrapped lines: push a paragraph's size up
+     a little on a narrow phone and it costs a disproportionate number
+     of extra lines, so `--hero-hfactor` stays on the same calibrated,
+     gentle slope the type scale was already tuned against (still ~0.65
+     at a short 553px viewport, still capped well short of looking
+     oversized on a roomy one). Spacing has no such wrap risk and far
+     more headroom in its own ceilings below, so `--hero-sfactor` can
+     swing much harder — it's the one that actually closes most of the
+     gap a short phone/tablet (667–950px) or a tall desktop
+     (1920–2560px) would otherwise leave under the buttons. Both are
+     still plain length-divided-by-length unitless numbers in `calc()`,
+     no breakpoint table, and both shrink below 640px on the same
+     calibrated slope that already fits the longer Spanish copy at
+     553px. */
+  --hero-hfactor: clamp(0.5, calc(1 + (100svh - 800px) / 550px), 1.8);
+  --hero-sfactor: clamp(
+    0.55,
+    calc(
+      1 + min(0px, 100svh - 640px) / 220px + max(0px, 100svh - 640px) / 310px +
+        max(0px, 100svh - 1150px) / 150px
+    ),
+    7
   );
-  --hero-pad-bottom: clamp(
-    0.3rem,
-    calc((0.6rem + 0.3vw) * var(--hero-hfactor)),
-    2.75rem
-  );
-  --hero-gap-xs: clamp(
-    0.25rem,
-    calc((0.4rem + 0.15vw) * var(--hero-hfactor)),
-    1.1rem
-  );
-  --hero-gap-sm: clamp(
-    0.35rem,
-    calc((0.75rem + 0.2vw) * var(--hero-hfactor)),
-    1.75rem
-  );
-  --hero-gap-md: clamp(
-    0.5rem,
-    calc((1.25rem + 0.3vw) * var(--hero-hfactor)),
-    3.25rem
-  );
+  /* Height-only baselines (no `vw` term) — spacing's own job is to close
+     the height-driven gap under the buttons; adding a width term here
+     too would make the *same* `--hero-sfactor` swing produce far more
+     absolute pixels on a wide screen than a narrow one, which is what
+     made this overshoot on 1440–1920px-wide viewports while still
+     undershooting on 375–430px ones the first time through. */
+  --hero-pad-top: clamp(0.4rem, calc(0.85rem * var(--hero-sfactor)), 6rem);
+  --hero-pad-bottom: clamp(0.3rem, calc(0.7rem * var(--hero-sfactor)), 5rem);
+  --hero-gap-xs: clamp(0.25rem, calc(0.46rem * var(--hero-sfactor)), 2rem);
+  --hero-gap-sm: clamp(0.35rem, calc(0.83rem * var(--hero-sfactor)), 3rem);
+  --hero-gap-md: clamp(0.5rem, calc(1.37rem * var(--hero-sfactor)), 5.5rem);
   --hero-greet-size: clamp(
     0.95rem,
     calc(var(--text-lg) * var(--hero-hfactor)),
-    1.6rem
+    2.2rem
   );
   --hero-name-size: clamp(
     2.2rem,
     calc(var(--text-hero) * var(--hero-hfactor)),
-    9rem
+    13rem
   );
   --hero-portrait-size: clamp(
     3.2rem,
     calc(clamp(5.4rem, 3rem + 12vw, 13.2rem) * var(--hero-hfactor)),
-    15rem
+    21rem
   );
   --hero-tagline-size: clamp(
     1.05rem,
     calc(var(--text-2xl) * var(--hero-hfactor)),
-    2.6rem
+    3.6rem
   );
-  /* Floors at 0.875rem (14px) whatever `--hero-hfactor` does — the one
-     size in this scale that never shrinks past its own readability
-     floor. */
-  --hero-body-size: clamp(
-    0.875rem,
-    calc(0.85rem * var(--hero-hfactor)),
-    1.0625rem
-  );
+  /* Floors at 0.875rem (14px) whatever the factors do — the one size in
+     this scale that never shrinks past its own readability floor, and
+     the one that stays on the gentle font factor, not the steep
+     spacing one, so it never wraps into a wall of extra lines. */
+  --hero-body-size: clamp(0.875rem, calc(0.85rem * var(--hero-hfactor)), 1.0625rem);
   /* Anchored to the top, not centred: on a short-wide screen (a laptop)
      there's rarely spare height to split either way, but on a tall
      narrow one (a phone well past its own content's natural height) a
