@@ -10,18 +10,18 @@
  *
  * Scrolling past `COMPACT_AT` collapses the brand's mono label ("dotnet
  * developer") to nothing (`.is-compact`), leaving the capsule's icons
- * (brand mark, GitHub, LinkedIn, the CV shortcut that fades in, the
- * language switch) — and, at 48rem+, the capsule itself narrows from the
- * rest-state wide pill to exactly that icon row's own width
- * (`--capsule-compact-width`, measured below, not guessed), so there's
- * never a dead gap where the label used to be. Both directions share the
- * same CSS transition; it reverses the moment scroll goes back above the
- * threshold. `prefers-reduced-motion` only removes the transitions'
- * easing (see recipes.css); the threshold toggle itself still runs,
- * since hiding a label or resizing a box to fit it is not the kind of
- * motion the preference asks to remove. Below 48rem the capsule is
- * already icon-only and content-width at rest (see recipes.css's mobile
- * block) — nothing left to narrow into, so its width never changes.
+ * (brand mark, GitHub, LinkedIn, the language switch) — and, at 48rem+,
+ * the capsule itself narrows from the rest-state wide pill to exactly
+ * that icon row's own width (`--capsule-compact-width`, measured below,
+ * not guessed), so there's never a dead gap where the label used to be.
+ * Both directions share the same CSS transition; it reverses the moment
+ * scroll goes back above the threshold. `prefers-reduced-motion` only
+ * removes the transitions' easing (see recipes.css); the threshold
+ * toggle itself still runs, since hiding a label or resizing a box to fit
+ * it is not the kind of motion the preference asks to remove. Below
+ * 48rem the capsule is already icon-only and content-width at rest (its
+ * width never changes there, so there's nothing to narrow into on
+ * scroll either — see recipes.css's mobile block).
  *
  * A thin accent line along the capsule's lower edge tracks scroll
  * progress across the *whole* page — a quiet reading-progress indicator,
@@ -38,11 +38,6 @@ interface Props {
 
 const { lang, page } = Astro.props
 const { nav, a11y } = t(lang)
-
-const CV_PDF: Record<Lang, string> = {
-  es: '/CV_Jesus_Bonete_ES.pdf',
-  en: '/CV_Jesus_Bonete_EN.pdf',
-}
 ---
 
 <header class="site-header" data-site-header>
@@ -71,18 +66,6 @@ const CV_PDF: Record<Lang, string> = {
         <Glyph name="linkedin" class="link-arrow__icon" />
         <span class="link-arrow__label">LinkedIn</span>
         <span class="sr-only">{a11y.external}</span>
-      </a>
-      {/* Absent from the capsule at rest — fades and scales in once the
-          brand label collapses (see the script and recipes.css). */}
-      <a
-        class="link-arrow link-arrow--cv"
-        href={CV_PDF[lang]}
-        download
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={a11y.openCv}
-      >
-        <Glyph name="document" class="link-arrow__icon icon--down" />
       </a>
       <LanguageSwitch lang={lang} page={page} label={a11y.switchLanguage} />
     </nav>
