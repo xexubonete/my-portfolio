@@ -1862,11 +1862,16 @@ html.has-grain body {
 
 /* A chip with no link keeps its own box. A linked chip's box lives on the
    anchor instead, so the whole visible chip (border, padding, background)
-   is the clickable area, not just its text content. */
+   is the clickable area, not just its text content. Not a link, so it
+   gets the same `cursor: default` as `.tag`/`.stack .tag` — otherwise
+   the browser's own text cursor shows over its label, implying it's
+   selectable copy rather than a chip, same as any other non-link chip
+   on the page. */
 .chips li:not(:has(a)) {
   padding: 0.3em 0.6em;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-s);
+  cursor: default;
 }
 
 .chips a {
