@@ -803,7 +803,11 @@ html.theme-transition *::after {
      this scale that never shrinks past its own readability floor, and
      the one that stays on the gentle font factor, not the steep
      spacing one, so it never wraps into a wall of extra lines. */
-  --hero-body-size: clamp(0.875rem, calc(0.85rem * var(--hero-hfactor)), 1.0625rem);
+  --hero-body-size: clamp(
+    0.875rem,
+    calc(0.85rem * var(--hero-hfactor)),
+    1.0625rem
+  );
   /* Anchored to the top, not centred: on a short-wide screen (a laptop)
      there's rarely spare height to split either way, but on a tall
      narrow one (a phone well past its own content's natural height) a
